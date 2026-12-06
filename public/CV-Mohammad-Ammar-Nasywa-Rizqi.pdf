@@ -1,0 +1,173 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >> >> /Contents 7 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Length 7568 >>
+stream
+0.07 0.10 0.16 rg
+BT /F2 18.5 Tf 46.00 795.89 Td (MOHAMMAD AMMAR NASYWA RIZQI) Tj ET
+0.12 0.29 0.58 rg
+BT /F1 10 Tf 46.00 779.89 Td (Mahasiswa S1 Teknologi Informasi \(Semester 5\)  |  Full Stack Web Developer Enthusiast) Tj ET
+0.39 0.45 0.55 rg
+BT /F1 8.8 Tf 46.00 764.89 Td (Lamongan, Jawa Timur  |  +62 857-9161-6232  |  mammarnr05@gmail.com) Tj ET
+0.39 0.45 0.55 rg
+BT /F1 8.4 Tf 46.00 752.39 Td (GitHub: github.com/ammar22-dev  |  LinkedIn: linkedin.com/in/mohammad-ammar-nasywa-rizqi-ammar-0a166636a) Tj ET
+1.1 w 0.15 0.23 0.35 RG 46.00 743.39 m 549.28 743.39 l S
+0.12 0.29 0.58 rg
+BT /F2 9.5 Tf 46.00 725.39 Td (RINGKASAN) Tj ET
+0.75 w 0.82 0.85 0.90 RG 46.00 720.89 m 549.28 720.89 l S
+0.20 0.25 0.33 rg
+BT /F1 9.1 Tf 46.00 707.89 Td (Mahasiswa semester lima program studi Teknologi Informasi di Institut Teknologi dan Bisnis Ahmad Dahlan Lamongan) Tj ET
+0.20 0.25 0.33 rg
+BT /F1 9.1 Tf 46.00 694.69 Td (yang berfokus pada pengembangan aplikasi web Full Stack. Berpengalaman membangun sistem informasi sekolah) Tj ET
+0.20 0.25 0.33 rg
+BT /F1 9.1 Tf 46.00 681.49 Td (multi-peran \(Admin, Guru, Siswa\), sistem peminjaman inventaris, CMS organisasi, serta portal kelas berbasis web) Tj ET
+0.20 0.25 0.33 rg
+BT /F1 9.1 Tf 46.00 668.29 Td (menggunakan PHP, MySQL, JavaScript, Tailwind CSS, dan ekosistem React/Node.js.) Tj ET
+0.12 0.29 0.58 rg
+BT /F2 9.5 Tf 46.00 641.09 Td (PENDIDIKAN) Tj ET
+0.75 w 0.82 0.85 0.90 RG 46.00 636.59 m 549.28 636.59 l S
+0.07 0.10 0.16 rg
+BT /F2 10 Tf 46.00 623.59 Td (Institut Teknologi dan Bisnis Ahmad Dahlan Lamongan) Tj ET
+0.39 0.45 0.55 rg
+BT /F1 8.8 Tf 458.90 623.59 Td (Lamongan, Jawa Timur) Tj ET
+0.20 0.25 0.33 rg
+BT /F3 9.2 Tf 46.00 610.59 Td (Sarjana Teknologi Informasi \(S1 Teknologi Informasi\)) Tj ET
+0.12 0.29 0.58 rg
+BT /F2 8.8 Tf 474.83 610.59 Td (Semester 5 \(Aktif\)) Tj ET
+0.39 0.45 0.55 rg
+BT /F1 8.7 Tf 46.00 597.09 Td (Mata Kuliah Relevan: Pemrograman Web, Sistem Manajemen Basis Data, Algoritma & Struktur Data, Pemrograman Berorientasi) Tj ET
+0.39 0.45 0.55 rg
+BT /F1 8.7 Tf 46.00 584.89 Td (Objek, Rekayasa Perangkat Lunak, dan Jaringan Komputer.) Tj ET
+0.12 0.29 0.58 rg
+BT /F2 9.5 Tf 46.00 558.69 Td (PROYEK PENGEMBANGAN WEB) Tj ET
+0.75 w 0.82 0.85 0.90 RG 46.00 554.19 m 549.28 554.19 l S
+0.07 0.10 0.16 rg
+BT /F2 9.8 Tf 46.00 541.19 Td (SIAKAD SMAN 3 Lamongan \(Sistem Informasi Akademik Multi-Role\)) Tj ET
+0.39 0.45 0.55 rg
+BT /F2 8.8 Tf 528.83 541.19 Td (2026) Tj ET
+0.12 0.29 0.58 rg
+BT /F3 8.5 Tf 46.00 528.99 Td (Teknologi: PHP, MySQL, JavaScript, Tailwind CSS, HTML) Tj ET
+0.12 0.29 0.58 rg 50.00 518.49 2.4 2.4 re f
+0.20 0.25 0.33 rg
+BT /F1 8.8 Tf 59.00 516.19 Td (Membangun sistem informasi akademik dengan 3 hak akses terpisah \(Admin, Guru, Siswa\) untuk memisahkan pengelolaan) Tj ET
+0.20 0.25 0.33 rg
+BT /F1 8.8 Tf 59.00 503.99 Td (data master, aktivitas mengajar, dan akses informasi siswa.) Tj ET
+0.12 0.29 0.58 rg 50.00 492.89 2.4 2.4 re f
+0.20 0.25 0.33 rg
+BT /F1 8.8 Tf 59.00 490.59 Td (Mengembangkan modul Data Guru, Data Siswa, 36 rombongan belajar, mata pelajaran, penugasan wali kelas, tahun ajaran,) Tj ET
+0.20 0.25 0.33 rg
+BT /F1 8.8 Tf 59.00 478.39 Td (jadwal aktif, presensi, input nilai, materi ajar, serta Kartu Pelajar digital.) Tj ET
+0.12 0.29 0.58 rg 50.00 467.29 2.4 2.4 re f
+0.20 0.25 0.33 rg
+BT /F1 8.8 Tf 59.00 464.99 Td (Menyediakan dasbor ringkasan real-time, grafik distribusi kehadiran siswa per kelas, kalender akademik, dan fitur unduh) Tj ET
+0.20 0.25 0.33 rg
+BT /F1 8.8 Tf 59.00 452.79 Td (laporan.) Tj ET
+0.07 0.10 0.16 rg
+BT /F2 9.8 Tf 46.00 434.39 Td (Sistem Peminjaman Barang & Peralatan Sekolah \(Unit Sarpras\)) Tj ET
+0.39 0.45 0.55 rg
+BT /F2 8.8 Tf 528.83 434.39 Td (2026) Tj ET
+0.12 0.29 0.58 rg
+BT /F3 8.5 Tf 46.00 422.19 Td (Teknologi: PHP, MySQL, JavaScript, Tailwind CSS, HTML) Tj ET
+0.12 0.29 0.58 rg 50.00 411.69 2.4 2.4 re f
+0.20 0.25 0.33 rg
+BT /F1 8.8 Tf 59.00 409.39 Td (Merancang aplikasi manajemen inventaris dan sirkulasi peminjaman peralatan sekolah dengan login multi-peran \(Admin) Tj ET
+0.20 0.25 0.33 rg
+BT /F1 8.8 Tf 59.00 397.19 Td (Sarpras, Guru, dan Siswa\).) Tj ET
+0.12 0.29 0.58 rg 50.00 386.09 2.4 2.4 re f
+0.20 0.25 0.33 rg
+BT /F1 8.8 Tf 59.00 383.79 Td (Mengimplementasikan katalog barang, batas kuota aktif \(maks. 3 slot per peminjam\), alur verifikasi persetujuan hingga) Tj ET
+0.20 0.25 0.33 rg
+BT /F1 8.8 Tf 59.00 371.59 Td (pengembalian, serta pemantauan keterlambatan jadwal.) Tj ET
+0.12 0.29 0.58 rg 50.00 360.49 2.4 2.4 re f
+0.20 0.25 0.33 rg
+BT /F1 8.8 Tf 59.00 358.19 Td (Melengkapi panel admin dengan manajemen kategori/inventaris barang, Laporan Rekap, dan Log Aktivitas untuk) Tj ET
+0.20 0.25 0.33 rg
+BT /F1 8.8 Tf 59.00 345.99 Td (transparansi audit.) Tj ET
+0.07 0.10 0.16 rg
+BT /F2 9.8 Tf 46.00 327.59 Td (SMAGAPALA: Website Profil Organisasi & Admin CMS) Tj ET
+0.39 0.45 0.55 rg
+BT /F2 8.8 Tf 528.83 327.59 Td (2026) Tj ET
+0.12 0.29 0.58 rg
+BT /F3 8.5 Tf 46.00 315.39 Td (Teknologi: PHP, MySQL, JavaScript, Tailwind CSS, HTML) Tj ET
+0.12 0.29 0.58 rg 50.00 304.89 2.4 2.4 re f
+0.20 0.25 0.33 rg
+BT /F1 8.8 Tf 59.00 302.59 Td (Membangun website publik 6 halaman \(Beranda, Profil, Kegiatan, Galeri, Anggota, Kontak & Pendaftaran\) dengan pencarian) Tj ET
+0.20 0.25 0.33 rg
+BT /F1 8.8 Tf 59.00 290.39 Td (serta filter kategori untuk SISPALA SMAN 3 Lamongan.) Tj ET
+0.12 0.29 0.58 rg 50.00 279.29 2.4 2.4 re f
+0.20 0.25 0.33 rg
+BT /F1 8.8 Tf 59.00 276.99 Td (Mengembangkan Admin Console CMS agar pengurus dapat mengelola publikasi kegiatan per divisi, galeri foto, struktur) Tj ET
+0.20 0.25 0.33 rg
+BT /F1 8.8 Tf 59.00 264.79 Td (kepengurusan, logo website, dan pesan masuk secara mandiri.) Tj ET
+0.07 0.10 0.16 rg
+BT /F2 9.8 Tf 46.00 246.39 Td (Kelas Teknologi Informasi: Portal Kelas & Admin Panel) Tj ET
+0.39 0.45 0.55 rg
+BT /F2 8.8 Tf 528.83 246.39 Td (2026) Tj ET
+0.12 0.29 0.58 rg
+BT /F3 8.5 Tf 46.00 234.19 Td (Teknologi: PHP, MySQL, JavaScript, Tailwind CSS, HTML) Tj ET
+0.12 0.29 0.58 rg 50.00 223.69 2.4 2.4 re f
+0.20 0.25 0.33 rg
+BT /F1 8.8 Tf 59.00 221.39 Td (Mengembangkan portal kelas TI Semester 5 meliputi direktori mahasiswa \(pencarian nama/NIM dengan tampilan kartu dan) Tj ET
+0.20 0.25 0.33 rg
+BT /F1 8.8 Tf 59.00 209.19 Td (tabel\), jadwal kuliah siap cetak, piket lab, mading pengumuman, galeri, dan profil dosen wali.) Tj ET
+0.12 0.29 0.58 rg 50.00 198.09 2.4 2.4 re f
+0.20 0.25 0.33 rg
+BT /F1 8.8 Tf 59.00 195.79 Td (Membangun Dashboard Admin pengurus kelas dengan tombol akses cepat untuk memperbarui data mahasiswa, jadwal,) Tj ET
+0.20 0.25 0.33 rg
+BT /F1 8.8 Tf 59.00 183.59 Td (pengumuman, dan dokumentasi galeri.) Tj ET
+0.12 0.29 0.58 rg
+BT /F2 9.5 Tf 46.00 156.19 Td (KEAHLIAN TEKNIS) Tj ET
+0.75 w 0.82 0.85 0.90 RG 46.00 151.69 m 549.28 151.69 l S
+0.07 0.10 0.16 rg
+BT /F2 9 Tf 46.00 138.69 Td (Frontend) Tj ET
+0.20 0.25 0.33 rg
+BT /F1 9 Tf 154.00 138.69 Td (HTML, CSS, JavaScript, React, Tailwind CSS) Tj ET
+0.07 0.10 0.16 rg
+BT /F2 9 Tf 46.00 125.19 Td (Backend) Tj ET
+0.20 0.25 0.33 rg
+BT /F1 9 Tf 154.00 125.19 Td (PHP, Node.js, Express.js) Tj ET
+0.07 0.10 0.16 rg
+BT /F2 9 Tf 46.00 111.69 Td (Database) Tj ET
+0.20 0.25 0.33 rg
+BT /F1 9 Tf 154.00 111.69 Td (MySQL, PostgreSQL, MongoDB) Tj ET
+0.07 0.10 0.16 rg
+BT /F2 9 Tf 46.00 98.19 Td (Tools & Alur Kerja) Tj ET
+0.20 0.25 0.33 rg
+BT /F1 9 Tf 154.00 98.19 Td (Git, GitHub, VS Code, Postman, Figma) Tj ET
+0.65 w 0.82 0.85 0.90 RG 46.00 78.69 m 549.28 78.69 l S
+0.39 0.45 0.55 rg
+BT /F1 8.6 Tf 46.00 65.69 Td (Ketersediaan: Terbuka untuk kesempatan magang Full Stack / Web Developer \(on-site, hybrid, maupun remote\).) Tj ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000267 00000 n 
+0000000364 00000 n 
+0000000466 00000 n 
+0000000571 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+8190
+%%EOF
