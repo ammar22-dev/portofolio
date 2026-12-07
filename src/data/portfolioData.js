@@ -33,7 +33,7 @@ export const PROFILE = {
     whatsappDisplay: '+62 857-9161-6232',
     github: 'https://github.com/ammar22-dev',
     githubHandle: 'github.com/ammar22-dev',
-    linkedin: 'https://www.linkedin.com/in/mohammad-ammar-nasywa-rizqi-ammar-0a166636a/',
+    linkedin: 'https://www.linkedin.com/in/mohammad-ammar-nayswa-rizqi-ammar-0a166636a/',
     linkedinHandle: 'Mohammad Ammar Nasywa Rizqi',
     instagram: 'https://instagram.com/mamrnr.05',
     instagramHandle: '@mamrnr.05',
