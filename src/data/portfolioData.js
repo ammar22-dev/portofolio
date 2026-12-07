@@ -171,7 +171,8 @@ export const PROJECTS = [
       },
     ],
     aspectClass: 'aspect-[16/9]',
-    githubUrl: 'https://github.com/ammar22-dev',
+    repoVisibility: 'private',
+    githubUrl: '',
     liveUrl: '',
   },
   {
@@ -213,7 +214,8 @@ export const PROJECTS = [
       },
     ],
     aspectClass: 'aspect-[16/10]',
-    githubUrl: 'https://github.com/ammar22-dev',
+    repoVisibility: 'private',
+    githubUrl: '',
     liveUrl: '',
   },
   {
@@ -275,7 +277,8 @@ export const PROJECTS = [
       },
     ],
     aspectClass: 'aspect-[16/10]',
-    githubUrl: 'https://github.com/ammar22-dev',
+    repoVisibility: 'private',
+    githubUrl: '',
     liveUrl: '',
   },
   {
@@ -342,7 +345,8 @@ export const PROJECTS = [
       },
     ],
     aspectClass: 'aspect-[16/10]',
-    githubUrl: 'https://github.com/ammar22-dev',
+    repoVisibility: 'private',
+    githubUrl: '',
     liveUrl: '',
   },
 ];
@@ -446,92 +450,57 @@ export const PROCESS_STEPS = [
   {
     step: '01',
     title: 'Perencanaan',
-    shortLabel: 'PLAN',
     summary:
-      'Memetakan masalah nyata, daftar peran pengguna (misalnya Admin, Guru, Siswa), ruang lingkup fitur inti, dan struktur halaman.',
-    deliverables: [
-      'Daftar kebutuhan & alur pengguna',
-      'Pembagian hak akses per peran',
-      'Rencana halaman & struktur data',
-    ],
+      'Memetakan masalah nyata, daftar peran pengguna (seperti Admin, Guru, dan Siswa), hak akses tiap modul, serta batasan fitur inti sebelum mulai menulis kode.',
+    example: 'Contoh nyata: pemisahan alur kerja Admin, Guru, dan Siswa pada SIAKAD & Sarpras.',
     tools: ['GitHub'],
   },
   {
     step: '02',
     title: 'UI/UX',
-    shortLabel: 'UI/UX',
     summary:
-      'Menyusun wireframe, tata letak dasbor atau halaman publik, hierarki tipografi, serta memastikan antarmuka nyaman dipakai di desktop maupun ponsel.',
-    deliverables: [
-      'Sketsa wireframe tiap halaman',
-      'Konsistensi warna & tipografi',
-      'Tata letak responsif mobile–desktop',
-    ],
+      'Menyusun wireframe, struktur sidebar atau navigasi publik, hierarki data di tabel maupun kartu, dan memastikan tata letak nyaman dibuka dari layar ponsel.',
+    example: 'Contoh nyata: tampilan publik editorial SMAGAPALA yang tetap konsisten dengan panel Admin CMS.',
     tools: ['Figma'],
   },
   {
     step: '03',
     title: 'Frontend',
-    shortLabel: 'FRONT',
     summary:
-      'Mengubah desain menjadi antarmuka interaktif dengan komponen yang bersih, formulir tervalidasi, pencarian data, serta filter yang responsif.',
-    deliverables: [
-      'Halaman & komponen antarmuka',
-      'Interaksi pencarian, filter & modal',
-      'Validasi formulir di sisi klien',
-    ],
+      'Membangun komponen antarmuka yang responsif, interaksi pencarian dan filter data, modal detail, serta validasi input langsung di sisi klien.',
+    example: 'Contoh nyata: pencarian mahasiswa nama/NIM dan pengalih mode Kartu/Tabel di Portal Kelas TI.',
     tools: ['HTML', 'CSS', 'JavaScript', 'React', 'Tailwind CSS'],
   },
   {
     step: '04',
     title: 'Backend',
-    shortLabel: 'BACK',
     summary:
-      'Menulis logika server, sistem login multi-peran, operasi CRUD, pengelolaan sesi, dan endpoint API yang terstruktur.',
-    deliverables: [
-      'Autentikasi & pembatasan hak akses',
-      'Logika CRUD & validasi server',
-      'Endpoint REST API / rute aplikasi',
-    ],
-    tools: ['Node.js', 'Express.js', 'PHP'],
+      'Mengimplementasikan autentikasi berbasis peran, validasi sisi server, operasi CRUD, aturan bisnis seperti kuota pinjam, serta endpoint REST API.',
+    example: 'Contoh nyata: validasi kuota maksimal 3 barang aktif dan alur verifikasi admin di sistem Sarpras.',
+    tools: ['PHP', 'Node.js', 'Express.js'],
   },
   {
     step: '05',
     title: 'Database',
-    shortLabel: 'DATA',
     summary:
-      'Merancang tabel relasional atau koleksi dokumen agar data master, transaksi, jadwal, dan log aktivitas tersimpan konsisten tanpa duplikasi.',
-    deliverables: [
-      'Skema tabel & relasi antar entitas',
-      'Kueri pencarian & rekap laporan',
-      'Konsistensi data & migrasi awal',
-    ],
+      'Merancang tabel dan relasi antar entitas agar data master, transaksi, jadwal, serta log aktivitas tersimpan konsisten dan cepat saat dicari atau direkap.',
+    example: 'Contoh nyata: relasi tahun ajaran, 36 rombel, penugasan wali kelas, presensi, dan nilai di MySQL.',
     tools: ['MySQL', 'PostgreSQL', 'MongoDB'],
   },
   {
     step: '06',
     title: 'Pengujian',
-    shortLabel: 'TEST',
     summary:
-      'Menguji alur login tiap peran, validasi input, respons endpoint di Postman, serta tampilan di berbagai lebar layar sebelum dirilis.',
-    deliverables: [
-      'Uji skenario peran Admin/Guru/Siswa',
-      'Verifikasi respons API di Postman',
-      'Pengecekan tampilan mobile & desktop',
-    ],
+      'Menguji alur login lintas peran, kasus input kosong atau berlebih, respons endpoint API di Postman, serta pengecekan tampilan di berbagai ukuran layar.',
+    example: 'Contoh nyata: uji batas akses antar portal Admin/Guru/Siswa dan validasi input formulir.',
     tools: ['Postman', 'VS Code'],
   },
   {
     step: '07',
     title: 'Deployment',
-    shortLabel: 'DEPLOY',
     summary:
-      'Merapikan riwayat commit di GitHub, mengoptimalkan build produksi, mengatur konfigurasi environment, dan memastikan aplikasi berjalan stabil.',
-    deliverables: [
-      'Repositori Git yang rapi',
-      'Optimasi aset & build produksi',
-      'Pengecekan akhir di lingkungan live',
-    ],
+      'Menjaga riwayat commit tetap rapi di Git, mengoptimalkan aset build produksi, memisahkan konfigurasi lingkungan, dan memverifikasi aplikasi berjalan stabil.',
+    example: 'Contoh nyata: build produksi Vite tanpa error/warning serta manajemen repositori privat di GitHub.',
     tools: ['Git', 'GitHub'],
   },
 ];

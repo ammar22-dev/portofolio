@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, ExternalLink, FileCode2 } from 'lucide-react';
-import { PROFILE, PROJECT_CATEGORIES, PROJECTS } from '../data/portfolioData';
+import { ArrowUpRight, ExternalLink, FileCode2, Lock } from 'lucide-react';
+import { PROJECT_CATEGORIES, PROJECTS } from '../data/portfolioData';
 import { ProjectModal } from './ProjectModal';
 import { Reveal } from './Reveal';
 import { SectionHeader } from './SectionHeader';
@@ -220,20 +220,23 @@ export function Projects() {
                     </button>
 
                     <div className="flex flex-wrap items-center gap-4">
-                      {featuredProject.githubUrl && (
-                        <a
-                          href={featuredProject.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 py-1.5 text-xs font-medium text-[#A1A7B0] hover:text-[#F3F4F2] transition-colors duration-200"
-                        >
-                          <GithubIcon className="w-3.5 h-3.5" />
-                          <span>
-                            {featuredProject.githubUrl === PROFILE.links.github
-                              ? 'Profil GitHub'
-                              : 'GitHub'}
-                          </span>
-                        </a>
+                      {featuredProject.repoVisibility === 'private' ? (
+                        <span className="inline-flex items-center gap-1.5 py-1.5 font-mono text-[11px] text-[#6E7580]">
+                          <Lock className="w-3.5 h-3.5 text-[#67B7B2]" aria-hidden="true" />
+                          <span>Private Repo</span>
+                        </span>
+                      ) : (
+                        featuredProject.githubUrl && (
+                          <a
+                            href={featuredProject.githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 py-1.5 text-xs font-medium text-[#A1A7B0] hover:text-[#F3F4F2] transition-colors duration-200"
+                          >
+                            <GithubIcon className="w-3.5 h-3.5" />
+                            <span>GitHub</span>
+                          </a>
+                        )
                       )}
                       {featuredProject.liveUrl && (
                         <a
@@ -389,21 +392,24 @@ export function Projects() {
                       </button>
 
                       <div className="flex items-center gap-3.5">
-                        {project.githubUrl && (
-                          <a
-                            href={project.githubUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`Repositori GitHub ${project.name}`}
-                            className="inline-flex items-center gap-1 py-1.5 text-xs text-[#A1A7B0] hover:text-[#F3F4F2] transition-colors duration-200"
-                          >
-                            <GithubIcon className="w-3.5 h-3.5" />
-                            <span>
-                              {project.githubUrl === PROFILE.links.github
-                                ? 'GitHub'
-                                : 'Kode'}
-                            </span>
-                          </a>
+                        {project.repoVisibility === 'private' ? (
+                          <span className="inline-flex items-center gap-1 py-1.5 font-mono text-[11px] text-[#6E7580]">
+                            <Lock className="w-3 h-3 text-[#67B7B2]" aria-hidden="true" />
+                            <span>Private</span>
+                          </span>
+                        ) : (
+                          project.githubUrl && (
+                            <a
+                              href={project.githubUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Repositori GitHub ${project.name}`}
+                              className="inline-flex items-center gap-1 py-1.5 text-xs text-[#A1A7B0] hover:text-[#F3F4F2] transition-colors duration-200"
+                            >
+                              <GithubIcon className="w-3.5 h-3.5" />
+                              <span>Kode</span>
+                            </a>
+                          )
                         )}
                         {project.liveUrl && (
                           <a

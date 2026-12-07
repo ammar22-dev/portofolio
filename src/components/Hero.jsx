@@ -114,32 +114,32 @@ export function Hero() {
               </div>
             </motion.div>
 
-            {/* Primary & Secondary CTAs with Tactile Micro-Motion */}
+            {/* Primary & Secondary CTAs — sleek 2-column row on mobile, inline on sm+ */}
             <motion.div
               {...fadeProps(0.25)}
-              className="mt-7 sm:mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-3.5"
+              className="mt-7 sm:mt-8 grid grid-cols-1 min-[350px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2.5 sm:gap-3.5"
             >
               <a
                 href="#projects"
-                className="group w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-lg text-sm font-semibold bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#D97745]/25 active:translate-y-0 transition-all duration-200"
+                className="group min-h-[44px] sm:min-h-[46px] inline-flex items-center justify-center gap-2 px-3.5 sm:px-6 py-2.5 sm:py-3 rounded-lg text-[13px] min-[375px]:text-sm font-semibold whitespace-nowrap bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#D97745]/25 active:translate-y-0 transition-all duration-200"
               >
                 <span>Jelajahi Proyek</span>
                 <ArrowRight
-                  className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                  className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1"
                   aria-hidden="true"
                 />
               </a>
               <a
                 href="#contact"
-                className="group w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-lg text-sm font-semibold bg-[#191D23] text-[#F3F4F2] border border-[#262B33] hover:border-[#67B7B2]/70 hover:text-[#67B7B2] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
+                className="group min-h-[44px] sm:min-h-[46px] inline-flex items-center justify-center gap-2 px-3.5 sm:px-6 py-2.5 sm:py-3 rounded-lg text-[13px] min-[375px]:text-sm font-semibold whitespace-nowrap bg-[#191D23] text-[#F3F4F2] border border-[#262B33] hover:border-[#67B7B2]/70 hover:text-[#67B7B2] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
               >
-                <Mail className="w-4 h-4 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
+                <Mail className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
                 <span>Hubungi Saya</span>
               </a>
               <a
                 href={PROFILE.cvPath}
                 download={PROFILE.cvFilename}
-                className="group w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-3 rounded-lg text-sm font-medium text-[#A1A7B0] hover:text-[#F3F4F2] hover:bg-[#13161A]/80 border border-[#262B33]/70 sm:border-transparent transition-all duration-200"
+                className="group hidden sm:inline-flex min-h-[44px] items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-medium text-[#A1A7B0] hover:text-[#F3F4F2] hover:bg-[#13161A]/80 transition-all duration-200"
               >
                 <Download
                   className="w-4 h-4 text-[#67B7B2] transition-transform duration-200 group-hover:translate-y-0.5"
@@ -149,16 +149,27 @@ export function Hero() {
               </a>
             </motion.div>
 
-            {/* GitHub & LinkedIn Links */}
+            {/* Compact Inline Quick Links (Unduh CV inline on mobile + GitHub & LinkedIn) */}
             <motion.div
               {...fadeProps(0.3)}
-              className="mt-6 flex flex-wrap items-center gap-5"
+              className="mt-5 sm:mt-6 flex flex-wrap items-center gap-x-5 gap-y-2"
             >
+              <a
+                href={PROFILE.cvPath}
+                download={PROFILE.cvFilename}
+                className="group inline-flex sm:hidden items-center gap-1.5 py-1 text-sm font-medium text-[#F3F4F2] hover:text-[#67B7B2] transition-colors duration-200"
+              >
+                <Download
+                  className="w-4 h-4 text-[#67B7B2]"
+                  aria-hidden="true"
+                />
+                <span>Unduh CV</span>
+              </a>
               <a
                 href={PROFILE.links.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 py-1 text-sm text-[#A1A7B0] hover:text-[#F3F4F2] transition-colors duration-200"
+                className="group inline-flex items-center gap-1.5 py-1 text-sm text-[#A1A7B0] hover:text-[#F3F4F2] transition-colors duration-200"
               >
                 <GithubIcon className="w-4 h-4 text-[#67B7B2] transition-transform duration-200 group-hover:-translate-y-0.5" />
                 <span>GitHub</span>
@@ -167,7 +178,7 @@ export function Hero() {
                 href={PROFILE.links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 py-1 text-sm text-[#A1A7B0] hover:text-[#F3F4F2] transition-colors duration-200"
+                className="group inline-flex items-center gap-1.5 py-1 text-sm text-[#A1A7B0] hover:text-[#F3F4F2] transition-colors duration-200"
               >
                 <LinkedinIcon className="w-4 h-4 text-[#67B7B2] transition-transform duration-200 group-hover:-translate-y-0.5" />
                 <span>LinkedIn</span>

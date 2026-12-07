@@ -18,9 +18,47 @@ const INITIAL_FORM = {
   email: '',
   subject: '',
   message: '',
+  website: '', // Honeypot anti-bot
 };
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const FIELD_LIMITS = {
+  name: { min: 2, max: 80 },
+  email: { max: 120 },
+  subject: { min: 3, max: 120 },
+  message: { min: 15, max: 1000 },
+};
+
+// Regex linear-time (aman terhadap ReDoS)
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+// Bersihkan karakter kontrol ASCII (0x00–0x1F dan 0x7F) tanpa control-regex
+const stripControlChars = (value, { allowNewline = false } = {}) => {
+  let result = '';
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (allowNewline && code === 10) {
+      result += '\n';
+    } else if (code < 32 || code === 127) {
+      if (!allowNewline) result += ' ';
+    } else {
+      result += value[i];
+    }
+  }
+  return result;
+};
+
+// Sanitasi input satu baris (mencegah newline/header injection)
+const sanitizeSingleLine = (value, maxLength) =>
+  stripControlChars(value, { allowNewline: false })
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength);
+
+// Sanitasi pesan multi-baris dengan tetap menjaga pemisah baris (\n)
+const sanitizeMessage = (value, maxLength) =>
+  stripControlChars(value.replace(/\r\n?/g, '\n'), { allowNewline: true })
+    .trim()
+    .slice(0, maxLength);
 
 export function Contact() {
   const [form, setForm] = useState(INITIAL_FORM);
@@ -69,25 +107,44 @@ export function Contact() {
 
   const validate = (values) => {
     const nextErrors = {};
-    if (!values.name.trim() || values.name.trim().length < 2) {
-      nextErrors.name = 'Silakan masukkan nama Anda (minimal 2 karakter).';
+    const cleanName = sanitizeSingleLine(values.name, FIELD_LIMITS.name.max);
+    const cleanEmail = sanitizeSingleLine(values.email, FIELD_LIMITS.email.max);
+    const cleanSubject = sanitizeSingleLine(values.subject, FIELD_LIMITS.subject.max);
+    const cleanMessage = sanitizeMessage(values.message, FIELD_LIMITS.message.max);
+
+    if (!cleanName || cleanName.length < FIELD_LIMITS.name.min) {
+      nextErrors.name = `Silakan masukkan nama Anda (minimal ${FIELD_LIMITS.name.min} karakter).`;
+    } else if (values.name.length > FIELD_LIMITS.name.max) {
+      nextErrors.name = `Nama maksimal ${FIELD_LIMITS.name.max} karakter.`;
     }
-    if (!values.email.trim()) {
+
+    if (!cleanEmail) {
       nextErrors.email = 'Silakan masukkan alamat email Anda.';
-    } else if (!EMAIL_PATTERN.test(values.email.trim())) {
+    } else if (cleanEmail.length > FIELD_LIMITS.email.max) {
+      nextErrors.email = `Email maksimal ${FIELD_LIMITS.email.max} karakter.`;
+    } else if (!EMAIL_PATTERN.test(cleanEmail)) {
       nextErrors.email = 'Silakan masukkan format alamat email yang valid.';
     }
-    if (!values.subject.trim() || values.subject.trim().length < 3) {
-      nextErrors.subject = 'Silakan isi subjek pesan secara singkat.';
+
+    if (!cleanSubject || cleanSubject.length < FIELD_LIMITS.subject.min) {
+      nextErrors.subject = `Silakan isi subjek pesan (minimal ${FIELD_LIMITS.subject.min} karakter).`;
+    } else if (values.subject.length > FIELD_LIMITS.subject.max) {
+      nextErrors.subject = `Subjek maksimal ${FIELD_LIMITS.subject.max} karakter.`;
     }
-    if (!values.message.trim() || values.message.trim().length < 15) {
-      nextErrors.message = 'Silakan tulis pesan minimal 15 karakter.';
+
+    if (!cleanMessage || cleanMessage.length < FIELD_LIMITS.message.min) {
+      nextErrors.message = `Silakan tulis pesan minimal ${FIELD_LIMITS.message.min} karakter.`;
+    } else if (values.message.length > FIELD_LIMITS.message.max) {
+      nextErrors.message = `Pesan maksimal ${FIELD_LIMITS.message.max} karakter.`;
     }
+
     return nextErrors;
   };
 
   const handleChange = (field) => (e) => {
-    const value = e.target.value;
+    const limit = FIELD_LIMITS[field]?.max;
+    const rawValue = e.target.value;
+    const value = limit ? rawValue.slice(0, limit) : rawValue;
     setForm((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors((prev) => {
@@ -100,13 +157,27 @@ export function Contact() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    // Tolak diam-diam jika honeypot terisi oleh bot spam
+    if (form.website.trim() !== '') {
+      setForm(INITIAL_FORM);
+      return;
+    }
+
     const validationErrors = validate(form);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
 
-    setLastPayload({ ...form });
+    const safePayload = {
+      name: sanitizeSingleLine(form.name, FIELD_LIMITS.name.max),
+      email: sanitizeSingleLine(form.email, FIELD_LIMITS.email.max),
+      subject: sanitizeSingleLine(form.subject, FIELD_LIMITS.subject.max),
+      message: sanitizeMessage(form.message, FIELD_LIMITS.message.max),
+    };
+
+    setLastPayload(safePayload);
     setSubmitted(true);
     setErrors({});
     setForm(INITIAL_FORM);
@@ -288,6 +359,20 @@ export function Contact() {
                   noValidate
                   className="p-4 sm:p-8 space-y-4 sm:space-y-5"
                 >
+                  {/* Honeypot field tersembunyi untuk menjaring bot spam */}
+                  <div className="hidden" aria-hidden="true">
+                    <label htmlFor="contact-website">Website</label>
+                    <input
+                      id="contact-website"
+                      name="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={form.website}
+                      onChange={handleChange('website')}
+                    />
+                  </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                     {/* Name */}
                     <div>
@@ -302,6 +387,7 @@ export function Contact() {
                         name="name"
                         type="text"
                         autoComplete="name"
+                        maxLength={FIELD_LIMITS.name.max}
                         value={form.name}
                         onChange={handleChange('name')}
                         aria-invalid={Boolean(errors.name)}
@@ -335,6 +421,7 @@ export function Contact() {
                         name="email"
                         type="email"
                         autoComplete="email"
+                        maxLength={FIELD_LIMITS.email.max}
                         value={form.email}
                         onChange={handleChange('email')}
                         aria-invalid={Boolean(errors.email)}
@@ -368,6 +455,7 @@ export function Contact() {
                       id="contact-subject"
                       name="subject"
                       type="text"
+                      maxLength={FIELD_LIMITS.subject.max}
                       value={form.subject}
                       onChange={handleChange('subject')}
                       aria-invalid={Boolean(errors.subject)}
@@ -390,16 +478,28 @@ export function Contact() {
 
                   {/* Message */}
                   <div>
-                    <label
-                      htmlFor="contact-message"
-                      className="block font-mono text-[11px] uppercase tracking-[0.12em] text-[#A1A7B0] mb-2"
-                    >
-                      Pesan
-                    </label>
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <label
+                        htmlFor="contact-message"
+                        className="block font-mono text-[11px] uppercase tracking-[0.12em] text-[#A1A7B0]"
+                      >
+                        Pesan
+                      </label>
+                      <span
+                        className={`font-mono text-[11px] ${
+                          form.message.length >= FIELD_LIMITS.message.max
+                            ? 'text-[#D97745]'
+                            : 'text-[#6E7580]'
+                        }`}
+                      >
+                        {form.message.length} / {FIELD_LIMITS.message.max}
+                      </span>
+                    </div>
                     <textarea
                       id="contact-message"
                       name="message"
                       rows={5}
+                      maxLength={FIELD_LIMITS.message.max}
                       value={form.message}
                       onChange={handleChange('message')}
                       aria-invalid={Boolean(errors.message)}

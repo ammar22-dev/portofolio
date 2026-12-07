@@ -6,10 +6,11 @@ import {
   ChevronRight,
   ExternalLink,
   Layers,
+  Lock,
+  Mail,
   Wrench,
   X,
 } from 'lucide-react';
-import { PROFILE } from '../data/portfolioData';
 import { GithubIcon } from './SocialIcons';
 
 export function ProjectModal({ project, onClose }) {
@@ -250,28 +251,41 @@ export function ProjectModal({ project, onClose }) {
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 shrink-0">
-                  {project.githubUrl && (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-[#191D23] text-[#F3F4F2] border border-[#262B33] hover:border-[#67B7B2] hover:text-[#67B7B2] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
-                    >
-                      <GithubIcon className="w-4 h-4" />
-                      <span>
-                        {project.githubUrl === PROFILE.links.github
-                          ? 'Profil GitHub'
-                          : 'Repositori GitHub'}
+                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
+                  {project.repoVisibility === 'private' ? (
+                    <>
+                      <span className="min-h-[42px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-mono uppercase tracking-wider bg-[#0C0E10] text-[#A1A7B0] border border-[#262B33]">
+                        <Lock className="w-3.5 h-3.5 text-[#67B7B2]" aria-hidden="true" />
+                        <span>Repositori Privat</span>
                       </span>
-                    </a>
+                      <a
+                        href="#contact"
+                        onClick={onClose}
+                        className="min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
+                      >
+                        <Mail className="w-4 h-4" aria-hidden="true" />
+                        <span>Minta Demo</span>
+                      </a>
+                    </>
+                  ) : (
+                    project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-[#191D23] text-[#F3F4F2] border border-[#262B33] hover:border-[#67B7B2] hover:text-[#67B7B2] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
+                      >
+                        <GithubIcon className="w-4 h-4" />
+                        <span>Repositori GitHub</span>
+                      </a>
+                    )
                   )}
                   {project.liveUrl && (
                     <a
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
+                      className="min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
                     >
                       <ExternalLink className="w-4 h-4" aria-hidden="true" />
                       <span>Live Demo</span>
