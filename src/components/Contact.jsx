@@ -205,7 +205,7 @@ export function Contact() {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="py-16 sm:py-20 lg:py-28 bg-[#0C0E10]"
+      className="py-12 sm:py-14 lg:py-16 bg-[#0C0E10]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <SectionHeader
@@ -218,11 +218,11 @@ export function Contact() {
           Saluran Kontak dan Formulir Pesan
         </h3>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Left Column: Open Hairline Direct Channels (asymmetrical contrast with elevated form) */}
-          <Reveal className="lg:col-span-5 space-y-6 min-w-0">
+          <Reveal className="lg:col-span-5 space-y-4 min-w-0">
             <div>
-              <div className="pb-3 border-b border-[#262B33] flex flex-wrap items-center justify-between gap-2">
+              <div className="pb-2.5 border-b border-[#262B33] flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#67B7B2]">
                   Saluran Langsung
                 </span>
@@ -237,7 +237,7 @@ export function Contact() {
                   return (
                     <li
                       key={channel.label}
-                      className="flex items-center justify-between gap-2.5 sm:gap-3 py-3.5 transition-colors"
+                      className="flex items-center justify-between gap-2.5 py-2.5 transition-colors"
                     >
                       <a
                         href={channel.href}
@@ -296,7 +296,7 @@ export function Contact() {
           {/* Right Column: Validated Contact Form */}
           <Reveal delay={0.08} className="lg:col-span-7 min-w-0">
             <div className="bg-[#13161A] border border-[#262B33] rounded-xl overflow-hidden shadow-lg shadow-black/20">
-              <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-[#191D23] border-b border-[#262B33] flex flex-wrap items-center justify-between gap-2">
+              <div className="px-4 py-3 sm:px-5 sm:py-3.5 bg-[#191D23] border-b border-[#262B33] flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#67B7B2]">
                   Kirim Pesan
                 </span>
@@ -309,7 +309,7 @@ export function Contact() {
                 <div
                   role="status"
                   aria-live="polite"
-                  className="p-4 sm:p-8 space-y-5"
+                  className="p-4 sm:p-6 space-y-4"
                 >
                   <div className="flex items-start gap-3 sm:gap-3.5 p-4 sm:p-5 rounded bg-[#0C0E10] border border-[#D97745]/50">
                     <CheckCircle2
@@ -357,7 +357,7 @@ export function Contact() {
                 <form
                   onSubmit={handleSubmit}
                   noValidate
-                  className="p-4 sm:p-8 space-y-4 sm:space-y-5"
+                  className="p-4 sm:p-6 space-y-3.5"
                 >
                   {/* Honeypot field tersembunyi untuk menjaring bot spam */}
                   <div className="hidden" aria-hidden="true">
@@ -373,7 +373,7 @@ export function Contact() {
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     {/* Name */}
                     <div>
                       <label
@@ -498,14 +498,14 @@ export function Contact() {
                     <textarea
                       id="contact-message"
                       name="message"
-                      rows={5}
+                      rows={3}
                       maxLength={FIELD_LIMITS.message.max}
                       value={form.message}
                       onChange={handleChange('message')}
                       aria-invalid={Boolean(errors.message)}
                       aria-describedby={errors.message ? 'contact-message-error' : undefined}
                       placeholder="Tuliskan detail proyek, tim, atau kesempatan magang yang ingin Anda diskusikan..."
-                      className={`w-full px-3.5 sm:px-4 py-3 rounded-lg text-base sm:text-sm bg-[#0C0E10] text-[#F3F4F2] placeholder:text-[#6E7580] border transition-all duration-200 resize-y focus:outline-none focus:border-[#67B7B2] focus:ring-2 focus:ring-[#67B7B2]/15 ${
+                      className={`w-full px-3.5 sm:px-4 py-2.5 rounded-lg text-base sm:text-sm bg-[#0C0E10] text-[#F3F4F2] placeholder:text-[#6E7580] border transition-all duration-200 resize-y focus:outline-none focus:border-[#67B7B2] focus:ring-2 focus:ring-[#67B7B2]/15 ${
                         errors.message ? 'border-red-400/80' : 'border-[#262B33]'
                       }`}
                     />

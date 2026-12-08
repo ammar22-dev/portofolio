@@ -8,8 +8,8 @@ export function Footer() {
 
   return (
     <footer className="bg-[#0C0E10] border-t border-[#262B33] overflow-x-clip">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-12">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 sm:pb-10 border-b border-[#262B33]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-7 sm:py-8">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 pb-6 border-b border-[#262B33]">
           {/* Identity */}
           <div className="md:col-span-5 min-w-0">
             <div className="flex items-center gap-3">
@@ -100,7 +100,7 @@ export function Footer() {
         </div>
 
         {/* Bottom Copyright Strip */}
-        <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-3 text-xs text-[#6E7580]">
+        <div className="pt-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#6E7580]">
           <p className="leading-relaxed">
             © {CURRENT_YEAR} {PROFILE.name}. Seluruh hak cipta dilindungi.
           </p>

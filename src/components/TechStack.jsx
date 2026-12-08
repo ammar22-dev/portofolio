@@ -8,55 +8,56 @@ export function TechStack() {
     <section
       id="stack"
       aria-labelledby="stack-heading"
-      className="py-16 sm:py-20 lg:py-28 bg-[#13161A]/65 border-b border-[#262B33]"
+      className="py-12 sm:py-14 lg:py-16 bg-[#13161A]/65 border-b border-[#262B33]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <SectionHeader
           eyebrow="TEKNOLOGI"
           title="Teknologi & Perangkat yang Digunakan"
-          description="Bahasa pemrograman, framework, basis data, dan tools yang benar-benar saya pelajari dan gunakan pada proyek kuliah maupun proyek pribadi."
+          description="Bahasa pemrograman, framework, basis data, dan tools yang digunakan pada proyek kuliah maupun proyek pribadi."
         />
 
         <h3 id="stack-heading" className="sr-only">
           Keahlian Teknis Berdasarkan Lapisan Pengembangan
         </h3>
 
-        {/* Open Architectural Hairline Rows — eliminates card-inside-card clutter */}
-        <div className="border-t border-[#262B33] divide-y divide-[#262B33]">
+        {/* Compact 2x2 Architectural Grid — all 4 categories visible without long vertical scrolling */}
+        <div className="border-t border-[#262B33] pt-6 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-7">
           {TECH_STACK.map((group, groupIdx) => (
             <Reveal
               key={group.id}
-              delay={groupIdx * 0.05}
-              className="py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start"
+              delay={groupIdx * 0.04}
+              className="min-w-0 pb-6 md:pb-0 border-b border-[#262B33] last:border-b-0 last:pb-0 md:border-b-0"
             >
-              {/* Left Category Label & Summary */}
-              <div className="lg:col-span-4 min-w-0">
-                <h4 className="font-display text-xl font-semibold text-[#F3F4F2]">
+              <div className="flex items-baseline justify-between gap-3">
+                <h4 className="font-display text-lg font-semibold text-[#F3F4F2]">
                   {group.category}
                 </h4>
-                <p className="mt-2 text-sm text-[#A1A7B0] leading-relaxed max-w-sm">
-                  {group.summary}
-                </p>
+                <span className="font-mono text-[11px] text-[#6E7580] shrink-0">
+                  {group.items.length} tools
+                </span>
               </div>
+              <p className="mt-1 text-xs sm:text-sm text-[#A1A7B0] leading-relaxed">
+                {group.summary}
+              </p>
 
-              {/* Right Clean Technology Grid */}
-              <div className="lg:col-span-8 grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="mt-3.5 flex flex-wrap gap-2">
                 {group.items.map((tech) => (
                   <div
                     key={tech.name}
-                    className="group flex items-center gap-3 px-3.5 py-3 rounded-xl bg-[#0C0E10]/75 border border-[#262B33] hover:border-[#373E4A] hover:bg-[#191D23]/75 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/20 transition-all duration-200 min-w-0"
+                    title={`${tech.name} — ${tech.role}`}
+                    className="group inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#0C0E10]/80 border border-[#262B33] hover:border-[#67B7B2]/45 hover:bg-[#191D23]/80 transition-colors duration-200 max-w-full"
                   >
-                    <div className="w-9 h-9 rounded-lg bg-[#191D23] border border-[#262B33] group-hover:border-[#67B7B2]/40 flex items-center justify-center shrink-0 transition-colors duration-200">
-                      <TechIcon name={tech.icon} className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#F3F4F2] leading-snug break-words">
-                        {tech.name}
-                      </p>
-                      <p className="font-mono text-[11px] text-[#A1A7B0] leading-snug break-words">
-                        {tech.role}
-                      </p>
-                    </div>
+                    <TechIcon
+                      name={tech.icon}
+                      className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-110"
+                    />
+                    <span className="text-xs sm:text-[13px] font-medium text-[#F3F4F2] leading-snug">
+                      {tech.name}
+                    </span>
+                    <span className="hidden sm:inline font-mono text-[10px] text-[#6E7580] leading-snug">
+                      · {tech.role}
+                    </span>
                   </div>
                 ))}
               </div>

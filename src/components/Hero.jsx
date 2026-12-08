@@ -25,7 +25,7 @@ export function Hero() {
     <section
       id="top"
       aria-label="Perkenalan"
-      className="relative pt-24 pb-16 sm:pt-32 sm:pb-20 lg:pt-40 lg:pb-28 border-b border-[#262B33] tech-grid-bg overflow-hidden"
+      className="relative pt-22 pb-12 sm:pt-26 sm:pb-14 lg:pt-28 lg:pb-16 border-b border-[#262B33] tech-grid-bg overflow-hidden"
     >
       {/* Subtle atmospheric top-right ambient depth — strictly within palette */}
       <div
@@ -38,13 +38,13 @@ export function Hero() {
       />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Column: Editorial Identity & Copy */}
           <div className="lg:col-span-7 flex flex-col min-w-0">
             {/* Compact Eyebrow & Location */}
             <motion.div
               {...fadeProps(0)}
-              className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-4"
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3"
             >
               <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#67B7B2]">
                 {PROFILE.greeting}
@@ -57,11 +57,11 @@ export function Hero() {
             </motion.div>
 
             {/* Name & Role */}
-            <motion.div {...fadeProps(0.05)} className="mb-3">
-              <p className="font-display text-lg min-[390px]:text-xl sm:text-2xl font-semibold text-[#F3F4F2] tracking-tight">
+            <motion.div {...fadeProps(0.05)} className="mb-2">
+              <p className="font-display text-lg sm:text-xl font-semibold text-[#F3F4F2] tracking-tight">
                 {PROFILE.name}
               </p>
-              <p className="mt-1 font-mono text-xs sm:text-sm font-medium text-[#67B7B2]">
+              <p className="mt-0.5 font-mono text-xs sm:text-sm font-medium text-[#67B7B2]">
                 {PROFILE.role}
               </p>
             </motion.div>
@@ -69,7 +69,7 @@ export function Hero() {
             {/* Primary Headline */}
             <motion.h1
               {...fadeProps(0.1)}
-              className="mt-2 font-display text-[1.9rem] min-[375px]:text-[2.2rem] sm:text-5xl lg:text-[3.35rem] font-bold text-[#F3F4F2] leading-[1.1] sm:leading-[1.06] tracking-tight"
+              className="mt-1.5 font-display text-[1.8rem] min-[375px]:text-[2.05rem] sm:text-4xl lg:text-[2.95rem] font-bold text-[#F3F4F2] leading-[1.1] tracking-tight"
             >
               {PROFILE.headline}
             </motion.h1>
@@ -77,7 +77,7 @@ export function Hero() {
             {/* Description */}
             <motion.p
               {...fadeProps(0.15)}
-              className="mt-5 sm:mt-6 text-[#A1A7B0] text-[0.95rem] sm:text-lg leading-relaxed max-w-2xl"
+              className="mt-4 text-[#A1A7B0] text-sm sm:text-base leading-relaxed max-w-2xl"
             >
               {PROFILE.description}
             </motion.p>
@@ -85,7 +85,7 @@ export function Hero() {
             {/* Open Hairline Academic Strip */}
             <motion.div
               {...fadeProps(0.2)}
-              className="mt-7 sm:mt-8 py-4 border-y border-[#262B33] grid grid-cols-1 sm:grid-cols-2 gap-4"
+              className="mt-5 sm:mt-6 py-3.5 border-y border-[#262B33] grid grid-cols-1 sm:grid-cols-2 gap-3.5"
             >
               <div className="flex items-start gap-3 min-w-0">
                 <GraduationCap
@@ -117,7 +117,7 @@ export function Hero() {
             {/* Primary & Secondary CTAs — sleek 2-column row on mobile, inline on sm+ */}
             <motion.div
               {...fadeProps(0.25)}
-              className="mt-7 sm:mt-8 grid grid-cols-1 min-[350px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2.5 sm:gap-3.5"
+              className="mt-5 sm:mt-6 grid grid-cols-1 min-[350px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2.5 sm:gap-3"
             >
               <a
                 href="#projects"
@@ -152,7 +152,7 @@ export function Hero() {
             {/* Compact Inline Quick Links (Unduh CV inline on mobile + GitHub & LinkedIn) */}
             <motion.div
               {...fadeProps(0.3)}
-              className="mt-5 sm:mt-6 flex flex-wrap items-center gap-x-5 gap-y-2"
+              className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2"
             >
               <a
                 href={PROFILE.cvPath}
@@ -186,10 +186,10 @@ export function Hero() {
             </motion.div>
           </div>
 
-          {/* Right Column: Fluid Portrait Card */}
+          {/* Right Column: Fluid Portrait Card (compact max-w so Hero fits above the fold) */}
           <motion.div
             {...fadeProps(0.16)}
-            className="lg:col-span-5 lg:pl-6 w-full max-w-sm sm:max-w-md mx-auto lg:max-w-none lg:mx-0"
+            className="lg:col-span-5 w-full max-w-[300px] sm:max-w-[340px] lg:max-w-[360px] mx-auto lg:ml-auto lg:mr-0"
           >
             <div className="group bg-[#13161A] border border-[#262B33] hover:border-[#373E4A] rounded-xl overflow-hidden shadow-xl shadow-black/30 hover:-translate-y-1 transition-all duration-300">
               <div className="relative aspect-square w-full overflow-hidden bg-[#0C0E10]">
