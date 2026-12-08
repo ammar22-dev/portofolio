@@ -1,10 +1,17 @@
 import { ArrowUp, Mail } from 'lucide-react';
+import { RouteLink } from '../context/RouterContext';
+import { useRouter } from '../context/useRouter';
 import { NAV_ITEMS, PROFILE } from '../data/portfolioData';
 import { GithubIcon, InstagramIcon, LinkedinIcon } from './SocialIcons';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
 export function Footer() {
+  const { currentPath } = useRouter();
+
+  const handleScrollTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <footer className="bg-[#0C0E10] border-t border-[#262B33] overflow-x-clip">
@@ -32,16 +39,24 @@ export function Footer() {
               Navigasi
             </p>
             <ul className="grid grid-cols-2 gap-y-1.5 gap-x-4 text-sm">
-              {NAV_ITEMS.map((item) => (
-                <li key={item.href}>
-                  <a
-                    href={item.href}
-                    className="inline-block py-1 text-[#A1A7B0] hover:text-[#F3F4F2] transition-colors"
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
+              {NAV_ITEMS.map((item) => {
+                const isActive = currentPath === item.path;
+                return (
+                  <li key={item.path}>
+                    <RouteLink
+                      to={item.path}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`inline-block py-1 transition-colors ${
+                        isActive
+                          ? 'text-[#67B7B2] font-medium'
+                          : 'text-[#A1A7B0] hover:text-[#F3F4F2]'
+                      }`}
+                    >
+                      {item.label}
+                    </RouteLink>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
@@ -89,13 +104,14 @@ export function Footer() {
               </div>
             </div>
 
-            <a
-              href="#top"
-              className="group inline-flex items-center gap-1.5 py-1.5 font-mono text-xs uppercase tracking-wider text-[#A1A7B0] hover:text-[#67B7B2] transition-colors"
+            <button
+              type="button"
+              onClick={handleScrollTop}
+              className="group inline-flex items-center gap-1.5 py-1.5 font-mono text-xs uppercase tracking-wider text-[#A1A7B0] hover:text-[#67B7B2] transition-colors cursor-pointer"
             >
               <span>Kembali ke Atas</span>
               <ArrowUp className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" aria-hidden="true" />
-            </a>
+            </button>
           </div>
         </div>
 

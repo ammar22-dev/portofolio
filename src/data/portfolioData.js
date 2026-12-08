@@ -41,12 +41,10 @@ export const PROFILE = {
 };
 
 export const NAV_ITEMS = [
-  { label: 'Proyek', href: '#projects' },
-  { label: 'Tentang', href: '#about' },
-  { label: 'Teknologi', href: '#stack' },
-  { label: 'Pendidikan', href: '#education' },
-  { label: 'Proses', href: '#process' },
-  { label: 'Kontak', href: '#contact' },
+  { label: 'Beranda', path: '/' },
+  { label: 'Proyek', path: '/proyek' },
+  { label: 'Tentang', path: '/tentang' },
+  { label: 'Kontak', path: '/kontak' },
 ];
 
 export const ABOUT_CONTENT = {

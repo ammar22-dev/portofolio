@@ -7,7 +7,7 @@ import { Reveal } from './Reveal';
 import { SectionHeader } from './SectionHeader';
 import { GithubIcon } from './SocialIcons';
 
-export function Projects() {
+export function Projects({ standalone = false }) {
   const [selectedCategory, setSelectedCategory] = useState('Semua');
   const [activeProject, setActiveProject] = useState(null);
   const [shotIndexes, setShotIndexes] = useState({});
@@ -26,7 +26,11 @@ export function Projects() {
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="py-12 sm:py-14 lg:py-16 bg-[#13161A]/65 border-b border-[#262B33]"
+      className={`${
+        standalone
+          ? 'pt-24 pb-14 sm:pt-28 sm:pb-16 lg:pt-28 lg:pb-18 bg-[#0C0E10]'
+          : 'py-12 sm:py-14 lg:py-16 bg-[#13161A]/65 border-b border-[#262B33]'
+      }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <SectionHeader

@@ -6,6 +6,7 @@ import {
   Mail,
   MapPin,
 } from 'lucide-react';
+import { RouteLink } from '../context/RouterContext';
 import { PROFILE } from '../data/portfolioData';
 import { GithubIcon, LinkedinIcon } from './SocialIcons';
 
@@ -119,8 +120,8 @@ export function Hero() {
               {...fadeProps(0.25)}
               className="mt-5 sm:mt-6 grid grid-cols-1 min-[350px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2.5 sm:gap-3"
             >
-              <a
-                href="#projects"
+              <RouteLink
+                to="/proyek"
                 className="group min-h-[44px] sm:min-h-[46px] inline-flex items-center justify-center gap-2 px-3.5 sm:px-6 py-2.5 sm:py-3 rounded-lg text-[13px] min-[375px]:text-sm font-semibold whitespace-nowrap bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#D97745]/25 active:translate-y-0 transition-all duration-200"
               >
                 <span>Jelajahi Proyek</span>
@@ -128,14 +129,14 @@ export function Hero() {
                   className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1"
                   aria-hidden="true"
                 />
-              </a>
-              <a
-                href="#contact"
+              </RouteLink>
+              <RouteLink
+                to="/kontak"
                 className="group min-h-[44px] sm:min-h-[46px] inline-flex items-center justify-center gap-2 px-3.5 sm:px-6 py-2.5 sm:py-3 rounded-lg text-[13px] min-[375px]:text-sm font-semibold whitespace-nowrap bg-[#191D23] text-[#F3F4F2] border border-[#262B33] hover:border-[#67B7B2]/70 hover:text-[#67B7B2] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
               >
                 <Mail className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
                 <span>Hubungi Saya</span>
-              </a>
+              </RouteLink>
               <a
                 href={PROFILE.cvPath}
                 download={PROFILE.cvFilename}

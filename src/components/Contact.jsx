@@ -60,7 +60,7 @@ const sanitizeMessage = (value, maxLength) =>
     .trim()
     .slice(0, maxLength);
 
-export function Contact() {
+export function Contact({ standalone = false }) {
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
@@ -205,7 +205,11 @@ export function Contact() {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="py-12 sm:py-14 lg:py-16 bg-[#0C0E10]"
+      className={`${
+        standalone
+          ? 'pt-24 pb-14 sm:pt-28 sm:pb-16 lg:pt-28 lg:pb-18'
+          : 'py-12 sm:py-14 lg:py-16'
+      } bg-[#0C0E10]`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <SectionHeader

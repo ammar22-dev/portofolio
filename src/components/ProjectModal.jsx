@@ -11,6 +11,7 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
+import { RouteLink } from '../context/RouterContext';
 import { GithubIcon } from './SocialIcons';
 
 export function ProjectModal({ project, onClose }) {
@@ -258,14 +259,14 @@ export function ProjectModal({ project, onClose }) {
                         <Lock className="w-3.5 h-3.5 text-[#67B7B2]" aria-hidden="true" />
                         <span>Repositori Privat</span>
                       </span>
-                      <a
-                        href="#contact"
+                      <RouteLink
+                        to="/kontak"
                         onClick={onClose}
                         className="min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
                       >
                         <Mail className="w-4 h-4" aria-hidden="true" />
                         <span>Minta Demo</span>
-                      </a>
+                      </RouteLink>
                     </>
                   ) : (
                     project.githubUrl && (

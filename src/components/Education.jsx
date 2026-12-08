@@ -10,6 +10,7 @@ import {
   MapPin,
   Users,
 } from 'lucide-react';
+import { RouteLink } from '../context/RouterContext';
 import { EDITABLE_RECORDS, EDUCATION } from '../data/portfolioData';
 import { Reveal } from './Reveal';
 import { SectionHeader } from './SectionHeader';
@@ -223,8 +224,8 @@ export function Education() {
                         </div>
                         {activeRecord.showContactCta && (
                           <div>
-                            <a
-                              href="#contact"
+                            <RouteLink
+                              to="/kontak"
                               className="group w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-mono uppercase tracking-wider font-semibold bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#D97745]/25 active:translate-y-0 transition-all duration-200"
                             >
                               <span>Hubungi Saya</span>
@@ -232,7 +233,7 @@ export function Education() {
                                 className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
                                 aria-hidden="true"
                               />
-                            </a>
+                            </RouteLink>
                           </div>
                         )}
                       </div>

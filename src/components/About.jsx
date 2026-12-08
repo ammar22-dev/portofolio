@@ -12,12 +12,16 @@ const PROFILE_SPECS = [
   { label: 'Status', value: PROFILE.availability },
 ];
 
-export function About() {
+export function About({ standalone = false }) {
   return (
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="py-12 sm:py-14 lg:py-16 bg-[#0C0E10] border-b border-[#262B33]"
+      className={`${
+        standalone
+          ? 'pt-24 pb-12 sm:pt-28 sm:pb-14 lg:pt-28 lg:pb-16'
+          : 'py-12 sm:py-14 lg:py-16'
+      } bg-[#0C0E10] border-b border-[#262B33]`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <SectionHeader

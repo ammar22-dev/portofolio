@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import { RouteLink } from '../context/RouterContext';
 import { PROCESS_STEPS } from '../data/portfolioData';
 import { Reveal } from './Reveal';
 import { SectionHeader } from './SectionHeader';
@@ -8,7 +9,7 @@ export function DevProcess() {
     <section
       id="process"
       aria-labelledby="process-heading"
-      className="py-12 sm:py-14 lg:py-16 bg-[#13161A]/65 border-b border-[#262B33]"
+      className="py-12 sm:py-14 lg:py-16 bg-[#13161A]/65"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <SectionHeader
@@ -75,8 +76,8 @@ export function DevProcess() {
                 Terbuka untuk magang Web Developer, proyek kuliah bersama, maupun pengembangan sistem internal.
               </p>
             </div>
-            <a
-              href="#contact"
+            <RouteLink
+              to="/kontak"
               className="group inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#D97745] hover:text-[#E58856] transition-colors"
             >
               <span>Diskusikan Proyek</span>
@@ -84,7 +85,7 @@ export function DevProcess() {
                 className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
                 aria-hidden="true"
               />
-            </a>
+            </RouteLink>
           </Reveal>
         </div>
       </div>

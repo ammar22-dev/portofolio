@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import { Download, Menu, X } from 'lucide-react';
+import { RouteLink } from '../context/RouterContext';
+import { useRouter } from '../context/useRouter';
 import { NAV_ITEMS, PROFILE } from '../data/portfolioData';
 
 export function Navbar() {
+  const { currentPath } = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('');
   const [scrolled, setScrolled] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
@@ -19,17 +21,6 @@ export function Navbar() {
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 16);
-
-      const scrollPos = window.scrollY + 160;
-      let current = '';
-      for (const item of NAV_ITEMS) {
-        const id = item.href.replace('#', '');
-        const el = document.getElementById(id);
-        if (el && el.offsetTop <= scrollPos) {
-          current = item.href;
-        }
-      }
-      setActiveSection(current);
     };
 
     handleScroll();
@@ -76,8 +67,8 @@ export function Navbar() {
         className="max-w-7xl mx-auto px-4 sm:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-3"
       >
         {/* Brand Monogram */}
-        <a
-          href="#top"
+        <RouteLink
+          to="/"
           onClick={handleNavClick}
           className="group flex items-center gap-2.5 sm:gap-3 min-w-0 focus-visible:outline-2 focus-visible:outline-[#67B7B2] rounded-lg"
         >
@@ -92,17 +83,18 @@ export function Navbar() {
               Full Stack Dev
             </span>
           </div>
-        </a>
+        </RouteLink>
 
         {/* Desktop Links with Fluid Shared Spring Indicator */}
         <ul className="hidden lg:flex items-center gap-1">
           {NAV_ITEMS.map((item) => {
-            const isActive = activeSection === item.href;
+            const isActive = currentPath === item.path;
             return (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  className={`relative isolate px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
+              <li key={item.path}>
+                <RouteLink
+                  to={item.path}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`relative isolate px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
                     isActive
                       ? 'text-[#F3F4F2]'
                       : 'text-[#A1A7B0] hover:text-[#F3F4F2]'
@@ -117,7 +109,7 @@ export function Navbar() {
                     />
                   )}
                   <span className="relative z-10">{item.label}</span>
-                </a>
+                </RouteLink>
               </li>
             );
           })}
@@ -180,11 +172,12 @@ export function Navbar() {
             >
               <ul className="space-y-1.5">
                 {NAV_ITEMS.map((item) => {
-                  const isActive = activeSection === item.href;
+                  const isActive = currentPath === item.path;
                   return (
-                    <li key={item.href}>
-                      <a
-                        href={item.href}
+                    <li key={item.path}>
+                      <RouteLink
+                        to={item.path}
+                        aria-current={isActive ? 'page' : undefined}
                         onClick={handleNavClick}
                         className={`flex items-center justify-between px-4 min-h-[44px] py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
                           isActive
@@ -193,7 +186,7 @@ export function Navbar() {
                         }`}
                       >
                         <span>{item.label}</span>
-                      </a>
+                      </RouteLink>
                     </li>
                   );
                 })}
