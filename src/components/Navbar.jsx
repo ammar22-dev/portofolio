@@ -102,7 +102,7 @@ export function Navbar() {
               <li key={item.href}>
                 <a
                   href={item.href}
-                  className={`relative px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
+                  className={`relative isolate px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
                     isActive
                       ? 'text-[#F3F4F2]'
                       : 'text-[#A1A7B0] hover:text-[#F3F4F2]'
@@ -113,10 +113,10 @@ export function Navbar() {
                       layoutId="nav-active-pill"
                       transition={{ type: 'spring', stiffness: 360, damping: 32 }}
                       aria-hidden="true"
-                      className="absolute inset-0 rounded-lg bg-[#191D23] border border-[#262B33] -z-10"
+                      className="absolute inset-0 z-0 rounded-lg bg-[#191D23] border border-[#262B33]"
                     />
                   )}
-                  <span>{item.label}</span>
+                  <span className="relative z-10">{item.label}</span>
                 </a>
               </li>
             );

@@ -67,9 +67,9 @@ export function Projects() {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setSelectedCategory(category)}
-                  className={`relative min-h-[40px] px-3.5 sm:px-4 py-2 rounded-lg text-xs font-mono tracking-wide uppercase transition-colors duration-200 cursor-pointer ${
+                  className={`relative isolate min-h-[40px] px-3.5 sm:px-4 py-2 rounded-lg text-xs font-mono tracking-wide uppercase transition-colors duration-200 cursor-pointer ${
                     isSelected
-                      ? 'text-[#0C0E10] font-semibold'
+                      ? 'text-[#0C0E10] font-semibold border border-[#D97745]'
                       : 'bg-[#0C0E10]/70 text-[#A1A7B0] border border-[#262B33] hover:text-[#F3F4F2] hover:border-[#373E4A]'
                   }`}
                 >
@@ -78,7 +78,7 @@ export function Projects() {
                       layoutId="project-filter-pill"
                       transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                       aria-hidden="true"
-                      className="absolute inset-0 rounded-lg bg-[#D97745] shadow-md shadow-[#D97745]/25 -z-10"
+                      className="absolute inset-0 z-0 rounded-lg bg-[#D97745] shadow-md shadow-[#D97745]/25"
                     />
                   )}
                   <span className="relative z-10">
