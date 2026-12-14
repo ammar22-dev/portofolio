@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
-import { Download, Menu, X } from 'lucide-react';
+import { FileText, Menu, X } from 'lucide-react';
 import { RouteLink } from '../context/RouterContext';
 import { useRouter } from '../context/useRouter';
 import { NAV_ITEMS, PROFILE } from '../data/portfolioData';
@@ -118,12 +118,12 @@ export function Navbar() {
         {/* Right Actions */}
         <div className="hidden lg:flex items-center gap-3 shrink-0">
           <a
-            href={PROFILE.cvPath}
-            download={PROFILE.cvFilename}
+            href={PROFILE.cvRequestMailto}
+            title="Kirim email untuk meminta CV"
             className="group inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-mono font-medium tracking-wide uppercase bg-[#191D23] text-[#F3F4F2] border border-[#262B33] hover:border-[#67B7B2]/70 hover:text-[#67B7B2] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
           >
-            <Download className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-y-0.5" aria-hidden="true" />
-            Unduh CV
+            <FileText className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" aria-hidden="true" />
+            Minta CV
           </a>
         </div>
 
@@ -193,13 +193,12 @@ export function Navbar() {
               </ul>
               <div className="mt-4 pt-4 border-t border-[#262B33]">
                 <a
-                  href={PROFILE.cvPath}
-                  download={PROFILE.cvFilename}
+                  href={PROFILE.cvRequestMailto}
                   onClick={handleNavClick}
                   className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-mono font-semibold tracking-wide uppercase bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] active:scale-[0.99] transition-all duration-200"
                 >
-                  <Download className="w-4 h-4" aria-hidden="true" />
-                  Unduh CV (PDF)
+                  <FileText className="w-4 h-4" aria-hidden="true" />
+                  Minta CV via Email
                 </a>
               </div>
             </motion.div>

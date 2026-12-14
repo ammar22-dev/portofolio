@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
-  Download,
+  FileText,
   GraduationCap,
   Mail,
   MapPin,
@@ -138,33 +138,33 @@ export function Hero() {
                 <span>Hubungi Saya</span>
               </RouteLink>
               <a
-                href={PROFILE.cvPath}
-                download={PROFILE.cvFilename}
+                href={PROFILE.cvRequestMailto}
+                title="Kirim email untuk meminta CV"
                 className="group hidden sm:inline-flex min-h-[44px] items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-medium text-[#A1A7B0] hover:text-[#F3F4F2] hover:bg-[#13161A]/80 transition-all duration-200"
               >
-                <Download
-                  className="w-4 h-4 text-[#67B7B2] transition-transform duration-200 group-hover:translate-y-0.5"
+                <FileText
+                  className="w-4 h-4 text-[#67B7B2] transition-transform duration-200 group-hover:-translate-y-0.5"
                   aria-hidden="true"
                 />
-                <span>Unduh CV</span>
+                <span>Minta CV</span>
               </a>
             </motion.div>
 
-            {/* Compact Inline Quick Links (Unduh CV inline on mobile + GitHub & LinkedIn) */}
+            {/* Compact Inline Quick Links (Minta CV inline on mobile + GitHub & LinkedIn) */}
             <motion.div
               {...fadeProps(0.3)}
               className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2"
             >
               <a
-                href={PROFILE.cvPath}
-                download={PROFILE.cvFilename}
+                href={PROFILE.cvRequestMailto}
+                title="Kirim email untuk meminta CV"
                 className="group inline-flex sm:hidden items-center gap-1.5 py-1 text-sm font-medium text-[#F3F4F2] hover:text-[#67B7B2] transition-colors duration-200"
               >
-                <Download
+                <FileText
                   className="w-4 h-4 text-[#67B7B2]"
                   aria-hidden="true"
                 />
-                <span>Unduh CV</span>
+                <span>Minta CV</span>
               </a>
               <a
                 href={PROFILE.links.github}
