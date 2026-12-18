@@ -31,7 +31,7 @@ const FIELD_LIMITS = {
 // Regex linear-time (aman terhadap ReDoS)
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-// Bersihkan karakter kontrol ASCII (0x00–0x1F dan 0x7F) tanpa control-regex
+// Bersihkan karakter kontrol ASCII (0x00-0x1F dan 0x7F) tanpa control-regex
 const stripControlChars = (value, { allowNewline = false } = {}) => {
   let result = '';
   for (let i = 0; i < value.length; i += 1) {
@@ -65,7 +65,7 @@ export function Contact({ standalone = false }) {
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [lastPayload, setLastPayload] = useState(null);
-  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copyStatus, setCopyStatus] = useState('idle'); // 'idle' | 'copied' | 'error'
 
   const channels = [
     {
@@ -185,11 +185,14 @@ export function Contact({ standalone = false }) {
 
   const handleCopyEmail = async () => {
     try {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+        throw new Error('Clipboard API tidak tersedia');
+      }
       await navigator.clipboard.writeText(PROFILE.links.email);
-      setCopiedEmail(true);
-      window.setTimeout(() => setCopiedEmail(false), 2000);
+      setCopyStatus('copied');
+      window.setTimeout(() => setCopyStatus('idle'), 2500);
     } catch {
-      // Fallback ignored if clipboard permission unavailable
+      setCopyStatus('error');
     }
   };
 
@@ -201,36 +204,38 @@ export function Contact({ standalone = false }) {
       )}`
     : `mailto:${PROFILE.links.email}`;
 
+  const inputBaseClass =
+    'w-full min-h-[44px] px-3.5 sm:px-4 py-2.5 rounded-lg text-base sm:text-sm bg-[#0C0E10] text-[#F3F4F2] placeholder:text-[#8A929F] border transition-colors duration-150 focus:border-[#67B7B2]';
+
   return (
     <section
       id="contact"
       aria-labelledby="contact-heading"
       className={`${
         standalone
-          ? 'pt-24 pb-14 sm:pt-28 sm:pb-16 lg:pt-28 lg:pb-18'
-          : 'py-12 sm:py-14 lg:py-16'
+          ? 'pt-24 pb-16 sm:pt-28 sm:pb-20'
+          : 'py-14 sm:py-16 lg:py-20'
       } bg-[#0C0E10]`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <SectionHeader
-          eyebrow="KONTAK"
+          as={standalone ? 'h1' : 'h2'}
+          id="contact-heading"
+          index="01"
+          eyebrow="Kontak"
           title="Hubungi Saya"
           description="Silakan hubungi saya untuk kesempatan magang, diskusi proyek web, atau kolaborasi."
         />
 
-        <h3 id="contact-heading" className="sr-only">
-          Saluran Kontak dan Formulir Pesan
-        </h3>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-          {/* Left Column: Open Hairline Direct Channels (asymmetrical contrast with elevated form) */}
-          <Reveal className="lg:col-span-5 space-y-4 min-w-0">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-7 lg:gap-10 items-start">
+          {/* Left Column: Open Hairline Direct Channels */}
+          <Reveal className="md:col-span-5 space-y-4 min-w-0">
             <div>
               <div className="pb-2.5 border-b border-[#262B33] flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#67B7B2]">
+                <span className="text-sm font-semibold text-[#F3F4F2]">
                   Saluran Langsung
                 </span>
-                <span className="font-mono text-[11px] text-[#6E7580]">
+                <span className="font-mono text-xs text-[#8A929F]">
                   WIB (UTC+7)
                 </span>
               </div>
@@ -241,25 +246,25 @@ export function Contact({ standalone = false }) {
                   return (
                     <li
                       key={channel.label}
-                      className="flex items-center justify-between gap-2.5 py-2.5 transition-colors"
+                      className="flex items-center justify-between gap-2.5 py-2.5"
                     >
                       <a
                         href={channel.href}
                         target={channel.external ? '_blank' : undefined}
                         rel={channel.external ? 'noopener noreferrer' : undefined}
-                        className="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1 group py-0.5"
+                        className="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1 group min-h-[44px] py-1 rounded-lg active:opacity-80"
                       >
-                        <div className="w-10 h-10 sm:w-9 sm:h-9 rounded-lg bg-[#13161A] border border-[#262B33] group-hover:border-[#D97745] group-hover:-translate-y-0.5 flex items-center justify-center shrink-0 transition-all duration-200">
+                        <div className="w-11 h-11 rounded-lg bg-[#13161A] border border-[#262B33] group-hover:border-[#D97745] flex items-center justify-center shrink-0 transition-colors duration-150">
                           <Icon
-                            className="w-4 h-4 text-[#67B7B2]"
+                            className="w-4 h-4 text-[#A9B0BA] group-hover:text-[#F3F4F2] transition-colors"
                             aria-hidden="true"
                           />
                         </div>
                         <div className="min-w-0">
-                          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E7580]">
+                          <p className="text-xs text-[#8A929F]">
                             {channel.label}
                           </p>
-                          <p className="text-[0.85rem] sm:text-sm font-medium text-[#F3F4F2] group-hover:text-[#67B7B2] transition-colors truncate">
+                          <p className="text-sm font-medium text-[#F3F4F2] group-hover:text-[#D97745] transition-colors truncate">
                             {channel.value}
                           </p>
                         </div>
@@ -270,16 +275,16 @@ export function Contact({ standalone = false }) {
                           type="button"
                           onClick={handleCopyEmail}
                           aria-label="Salin alamat email"
-                          className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-mono text-[#A1A7B0] hover:text-[#F3F4F2] bg-[#13161A] border border-[#262B33] hover:border-[#373E4A] active:scale-95 transition-all duration-200 shrink-0 cursor-pointer"
+                          className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium text-[#A9B0BA] hover:text-[#F3F4F2] bg-[#13161A] border border-[#262B33] hover:border-[#373E4A] active:scale-95 transition-all duration-150 shrink-0"
                         >
-                          {copiedEmail ? (
+                          {copyStatus === 'copied' ? (
                             <>
-                              <Check className="w-3.5 h-3.5 text-[#34D399]" />
+                              <Check className="w-3.5 h-3.5 text-[#34D399]" aria-hidden="true" />
                               <span className="text-[#34D399]">Tersalin</span>
                             </>
                           ) : (
                             <>
-                              <Copy className="w-3.5 h-3.5" />
+                              <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>Salin</span>
                             </>
                           )}
@@ -289,22 +294,36 @@ export function Contact({ standalone = false }) {
                   );
                 })}
               </ul>
+
+              {copyStatus === 'error' && (
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className="mt-2.5 flex items-start gap-2 text-xs text-[#F87171]"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>
+                    Gagal menyalin otomatis. Silakan salin manual:{' '}
+                    <span className="font-mono text-[#F3F4F2]">{PROFILE.links.email}</span>
+                  </span>
+                </p>
+              )}
             </div>
 
-            <p className="text-sm text-[#A1A7B0] leading-relaxed">
+            <p className="text-sm text-[#A9B0BA] leading-relaxed">
               Berdomisili di <strong className="text-[#F3F4F2] font-medium">{PROFILE.location}</strong>.
               Tersedia untuk kolaborasi jarak jauh (remote), proyek pengembangan web, maupun magang on-site atau hybrid.
             </p>
           </Reveal>
 
           {/* Right Column: Validated Contact Form */}
-          <Reveal delay={0.08} className="lg:col-span-7 min-w-0">
-            <div className="bg-[#13161A] border border-[#262B33] rounded-xl overflow-hidden shadow-lg shadow-black/20">
-              <div className="px-4 py-3 sm:px-5 sm:py-3.5 bg-[#191D23] border-b border-[#262B33] flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#67B7B2]">
+          <Reveal delay={0.05} className="md:col-span-7 min-w-0">
+            <div className="bg-[#13161A] border border-[#262B33] rounded-xl overflow-hidden">
+              <div className="px-4 py-3.5 sm:px-6 bg-[#191D23] border-b border-[#262B33] flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm font-semibold text-[#F3F4F2]">
                   Kirim Pesan
                 </span>
-                <span className="font-mono text-[10px] sm:text-[11px] text-[#6E7580]">
+                <span className="text-xs text-[#8A929F]">
                   Balasan via email
                 </span>
               </div>
@@ -315,35 +334,35 @@ export function Contact({ standalone = false }) {
                   aria-live="polite"
                   className="p-4 sm:p-6 space-y-4"
                 >
-                  <div className="flex items-start gap-3 sm:gap-3.5 p-4 sm:p-5 rounded bg-[#0C0E10] border border-[#D97745]/50">
+                  <div className="flex items-start gap-3 sm:gap-3.5 p-4 sm:p-5 rounded-lg bg-[#0C0E10] border border-[#D97745]/50">
                     <CheckCircle2
-                      className="w-5 h-5 text-[#67B7B2] shrink-0 mt-0.5"
+                      className="w-5 h-5 text-[#34D399] shrink-0 mt-0.5"
                       aria-hidden="true"
                     />
                     <div className="min-w-0">
-                      <h4 className="font-display text-lg font-semibold text-[#F3F4F2]">
+                      <h3 className="font-display text-lg font-semibold text-[#F3F4F2]">
                         Pesan Siap Dikirim
-                      </h4>
-                      <p className="mt-1.5 text-sm text-[#A1A7B0] leading-relaxed">
+                      </h3>
+                      <p className="mt-1.5 text-sm text-[#A9B0BA] leading-relaxed">
                         Terima kasih, <span className="text-[#F3F4F2] font-medium">{lastPayload.name}</span>.
                         Pesan Anda telah tervalidasi dan disiapkan. Anda dapat langsung membukanya di aplikasi email melalui tombol di bawah atau mengirim pesan lainnya.
                       </p>
                     </div>
                   </div>
 
-                  <div className="p-4 rounded bg-[#191D23] border border-[#262B33] text-xs font-mono space-y-1.5 text-[#A1A7B0] break-words">
+                  <div className="p-4 rounded-lg bg-[#191D23] border border-[#262B33] text-xs font-mono space-y-1.5 text-[#A9B0BA] break-words">
                     <p>
-                      <span className="text-[#6E7580]">DARI:</span> {lastPayload.name} &lt;{lastPayload.email}&gt;
+                      <span className="text-[#8A929F]">DARI:</span> {lastPayload.name} &lt;{lastPayload.email}&gt;
                     </p>
                     <p>
-                      <span className="text-[#6E7580]">SUBJEK:</span> {lastPayload.subject}
+                      <span className="text-[#8A929F]">SUBJEK:</span> {lastPayload.subject}
                     </p>
                   </div>
 
                   <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                     <a
                       href={mailtoDispatchHref}
-                      className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded text-sm font-semibold bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] transition-colors"
+                      className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] active:scale-[0.98] transition-all duration-150"
                     >
                       <Mail className="w-4 h-4" aria-hidden="true" />
                       <span>Buka di Aplikasi Email</span>
@@ -351,7 +370,7 @@ export function Contact({ standalone = false }) {
                     <button
                       type="button"
                       onClick={() => setSubmitted(false)}
-                      className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded text-sm font-medium bg-[#191D23] text-[#F3F4F2] border border-[#262B33] hover:border-[#67B7B2] transition-colors cursor-pointer"
+                      className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium bg-[#191D23] text-[#F3F4F2] border border-[#262B33] hover:border-[#373E4A] active:scale-[0.98] transition-all duration-150"
                     >
                       Kirim Pesan Lain
                     </button>
@@ -361,7 +380,7 @@ export function Contact({ standalone = false }) {
                 <form
                   onSubmit={handleSubmit}
                   noValidate
-                  className="p-4 sm:p-6 space-y-3.5"
+                  className="p-4 sm:p-6 space-y-4"
                 >
                   {/* Honeypot field tersembunyi untuk menjaring bot spam */}
                   <div className="hidden" aria-hidden="true">
@@ -377,12 +396,12 @@ export function Contact({ standalone = false }) {
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Name */}
                     <div>
                       <label
                         htmlFor="contact-name"
-                        className="block font-mono text-[11px] uppercase tracking-[0.12em] text-[#A1A7B0] mb-2"
+                        className="block text-sm font-medium text-[#A9B0BA] mb-2"
                       >
                         Nama Lengkap
                       </label>
@@ -397,14 +416,14 @@ export function Contact({ standalone = false }) {
                         aria-invalid={Boolean(errors.name)}
                         aria-describedby={errors.name ? 'contact-name-error' : undefined}
                         placeholder="Nama Anda"
-                        className={`w-full min-h-[44px] px-3.5 sm:px-4 py-2.5 rounded-lg text-base sm:text-sm bg-[#0C0E10] text-[#F3F4F2] placeholder:text-[#6E7580] border transition-all duration-200 focus:outline-none focus:border-[#67B7B2] focus:ring-2 focus:ring-[#67B7B2]/15 ${
-                          errors.name ? 'border-red-400/80' : 'border-[#262B33]'
+                        className={`${inputBaseClass} ${
+                          errors.name ? 'border-[#F87171]/80' : 'border-[#262B33]'
                         }`}
                       />
                       {errors.name && (
                         <p
                           id="contact-name-error"
-                          className="mt-1.5 flex items-center gap-1.5 text-xs text-red-400"
+                          className="mt-1.5 flex items-center gap-1.5 text-xs text-[#F87171]"
                         >
                           <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                           <span>{errors.name}</span>
@@ -416,7 +435,7 @@ export function Contact({ standalone = false }) {
                     <div>
                       <label
                         htmlFor="contact-email"
-                        className="block font-mono text-[11px] uppercase tracking-[0.12em] text-[#A1A7B0] mb-2"
+                        className="block text-sm font-medium text-[#A9B0BA] mb-2"
                       >
                         Alamat Email
                       </label>
@@ -431,14 +450,14 @@ export function Contact({ standalone = false }) {
                         aria-invalid={Boolean(errors.email)}
                         aria-describedby={errors.email ? 'contact-email-error' : undefined}
                         placeholder="nama@perusahaan.com"
-                        className={`w-full min-h-[44px] px-3.5 sm:px-4 py-2.5 rounded-lg text-base sm:text-sm bg-[#0C0E10] text-[#F3F4F2] placeholder:text-[#6E7580] border transition-all duration-200 focus:outline-none focus:border-[#67B7B2] focus:ring-2 focus:ring-[#67B7B2]/15 ${
-                          errors.email ? 'border-red-400/80' : 'border-[#262B33]'
+                        className={`${inputBaseClass} ${
+                          errors.email ? 'border-[#F87171]/80' : 'border-[#262B33]'
                         }`}
                       />
                       {errors.email && (
                         <p
                           id="contact-email-error"
-                          className="mt-1.5 flex items-center gap-1.5 text-xs text-red-400"
+                          className="mt-1.5 flex items-center gap-1.5 text-xs text-[#F87171]"
                         >
                           <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                           <span>{errors.email}</span>
@@ -451,7 +470,7 @@ export function Contact({ standalone = false }) {
                   <div>
                     <label
                       htmlFor="contact-subject"
-                      className="block font-mono text-[11px] uppercase tracking-[0.12em] text-[#A1A7B0] mb-2"
+                      className="block text-sm font-medium text-[#A9B0BA] mb-2"
                     >
                       Subjek
                     </label>
@@ -465,14 +484,14 @@ export function Contact({ standalone = false }) {
                       aria-invalid={Boolean(errors.subject)}
                       aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
                       placeholder="Kesempatan magang, diskusi proyek, atau kolaborasi"
-                      className={`w-full min-h-[44px] px-3.5 sm:px-4 py-2.5 rounded-lg text-base sm:text-sm bg-[#0C0E10] text-[#F3F4F2] placeholder:text-[#6E7580] border transition-all duration-200 focus:outline-none focus:border-[#67B7B2] focus:ring-2 focus:ring-[#67B7B2]/15 ${
-                        errors.subject ? 'border-red-400/80' : 'border-[#262B33]'
+                      className={`${inputBaseClass} ${
+                        errors.subject ? 'border-[#F87171]/80' : 'border-[#262B33]'
                       }`}
                     />
                     {errors.subject && (
                       <p
                         id="contact-subject-error"
-                        className="mt-1.5 flex items-center gap-1.5 text-xs text-red-400"
+                        className="mt-1.5 flex items-center gap-1.5 text-xs text-[#F87171]"
                       >
                         <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>{errors.subject}</span>
@@ -485,15 +504,15 @@ export function Contact({ standalone = false }) {
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <label
                         htmlFor="contact-message"
-                        className="block font-mono text-[11px] uppercase tracking-[0.12em] text-[#A1A7B0]"
+                        className="block text-sm font-medium text-[#A9B0BA]"
                       >
                         Pesan
                       </label>
                       <span
-                        className={`font-mono text-[11px] ${
+                        className={`font-mono text-xs ${
                           form.message.length >= FIELD_LIMITS.message.max
                             ? 'text-[#D97745]'
-                            : 'text-[#6E7580]'
+                            : 'text-[#8A929F]'
                         }`}
                       >
                         {form.message.length} / {FIELD_LIMITS.message.max}
@@ -509,14 +528,14 @@ export function Contact({ standalone = false }) {
                       aria-invalid={Boolean(errors.message)}
                       aria-describedby={errors.message ? 'contact-message-error' : undefined}
                       placeholder="Tuliskan detail proyek, tim, atau kesempatan magang yang ingin Anda diskusikan..."
-                      className={`w-full px-3.5 sm:px-4 py-2.5 rounded-lg text-base sm:text-sm bg-[#0C0E10] text-[#F3F4F2] placeholder:text-[#6E7580] border transition-all duration-200 resize-y focus:outline-none focus:border-[#67B7B2] focus:ring-2 focus:ring-[#67B7B2]/15 ${
-                        errors.message ? 'border-red-400/80' : 'border-[#262B33]'
+                      className={`w-full px-3.5 sm:px-4 py-2.5 rounded-lg text-base sm:text-sm bg-[#0C0E10] text-[#F3F4F2] placeholder:text-[#8A929F] border transition-colors duration-150 resize-y focus:border-[#67B7B2] ${
+                        errors.message ? 'border-[#F87171]/80' : 'border-[#262B33]'
                       }`}
                     />
                     {errors.message && (
                       <p
                         id="contact-message-error"
-                        className="mt-1.5 flex items-center gap-1.5 text-xs text-red-400"
+                        className="mt-1.5 flex items-center gap-1.5 text-xs text-[#F87171]"
                       >
                         <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>{errors.message}</span>
@@ -526,14 +545,14 @@ export function Contact({ standalone = false }) {
 
                   {/* Submit Button */}
                   <div className="pt-2 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3.5 sm:gap-4">
-                    <p className="text-xs text-[#6E7580]">
-                      Pesan akan diteruskan langsung ke {PROFILE.links.email}
+                    <p className="text-xs text-[#8A929F]">
+                      Pesan akan diteruskan ke {PROFILE.links.email}
                     </p>
                     <button
                       type="submit"
-                      className="group w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#D97745]/25 active:translate-y-0 transition-all duration-200 cursor-pointer"
+                      className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] active:scale-[0.98] transition-all duration-150"
                     >
-                      <Send className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                      <Send className="w-4 h-4" aria-hidden="true" />
                       <span>Kirim Pesan</span>
                     </button>
                   </div>

@@ -1,7 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { About } from './components/About';
 import { Contact } from './components/Contact';
-import { DevProcess } from './components/DevProcess';
 import { Education } from './components/Education';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
@@ -26,7 +25,6 @@ function PageView() {
             <About standalone />
             <TechStack />
             <Education />
-            <DevProcess />
           </>
         );
       case '/kontak':

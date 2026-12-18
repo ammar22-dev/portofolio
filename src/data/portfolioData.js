@@ -1,5 +1,5 @@
 /**
- * Data Terpusat Portofolio — Mohammad Ammar Nasywa Rizqi
+ * Data Terpusat Portofolio: Mohammad Ammar Nasywa Rizqi
  *
  * Ubah file ini untuk memperbarui data profil, mengganti foto profil,
  * menambahkan tautan proyek asli, atau mengisi catatan organisasi,
@@ -10,11 +10,11 @@ export const PROFILE = {
   greeting: 'HALO, SAYA',
   name: 'Mohammad Ammar Nasywa Rizqi',
   shortName: 'M. Ammar',
-  monogram: 'MAR',
+  monogram: 'MA',
   role: 'Full Stack Web Developer Enthusiast',
   headline: 'Mengembangkan Aplikasi Web Full Stack yang Fungsional dan Modern.',
   description:
-    'Saya adalah mahasiswa Teknologi Informasi di Institut Teknologi dan Bisnis Ahmad Dahlan Lamongan yang saat ini menempuh semester lima. Saya antusias mengembangkan aplikasi web modern, mengeksplorasi teknologi frontend dan backend, serta membangun solusi digital yang praktis.',
+    'Membangun aplikasi web yang rapi dari sisi antarmuka hingga basis data, mulai dari sistem informasi multi-peran hingga portal organisasi yang langsung digunakan.',
   university: 'Institut Teknologi dan Bisnis Ahmad Dahlan Lamongan',
   universityShort: 'ITB Ahmad Dahlan Lamongan',
   major: 'Teknologi Informasi',
@@ -24,6 +24,8 @@ export const PROFILE = {
   focus: 'Pengembangan Web Full Stack',
   availability: 'Terbuka untuk Magang & Kolaborasi Proyek',
   photo: '/images/profile-ammar.jpg',
+  photoWidth: 1024,
+  photoHeight: 1024,
   photoAlt: 'Potret Mohammad Ammar Nasywa Rizqi, mahasiswa Teknologi Informasi',
   cvRequestMailto:
     'mailto:mammarnr05@gmail.com?subject=Permintaan%20CV%20-%20Mohammad%20Ammar%20Nasywa%20Rizqi&body=Halo%20Ammar%2C%0A%0ASaya%20tertarik%20setelah%20melihat%20portofolio%20Anda%20dan%20ingin%20meminta%20salinan%20CV%20terbaru.%0A%0ANama%20%2F%20Perusahaan%3A%20%0AKeperluan%20(Magang%20%2F%20Proyek%20%2F%20Lainnya)%3A%20%0A%0ATerima%20kasih.',
@@ -48,11 +50,10 @@ export const NAV_ITEMS = [
 ];
 
 export const ABOUT_CONTENT = {
-  lead: 'Saya fokus membangun aplikasi web yang dipakai untuk mempermudah pekerjaan sehari-hari, mulai dari sistem akademik sekolah hingga portal kelas dan organisasi.',
+  lead: 'Saya membangun aplikasi web yang dipakai untuk mempermudah pekerjaan sehari-hari, mulai dari sistem akademik sekolah hingga portal kelas dan organisasi.',
   paragraphs: [
-    'Saat ini saya menjalani semester lima di program studi Teknologi Informasi, Institut Teknologi dan Bisnis Ahmad Dahlan Lamongan. Dari perkuliahan, saya mempelajari dasar pemrograman, struktur data, perancangan basis data, dan rekayasa perangkat lunak, lalu langsung mempraktikkannya lewat proyek web nyata.',
-    'Saya mendalami Full Stack Web Development karena ingin memahami alur aplikasi secara utuh. Di sisi frontend, saya menyusun antarmuka responsif menggunakan HTML, CSS, JavaScript, React, dan Tailwind CSS. Di sisi backend dan basis data, saya mengerjakan autentikasi multi-peran (Admin, Guru, Siswa), pengelolaan data master, hingga manajemen konten menggunakan PHP, Node.js, Express.js, MySQL, PostgreSQL, dan MongoDB.',
-    'Cara kerja saya sederhana: pahami dulu alur pengguna dan relasi datanya di atas kertas atau Figma, bangun fitur inti sampai berjalan stabil, lalu rapikan detail tampilan dan responsivitasnya. Ke depan, saya ingin bergabung dengan tim pengembangan sebagai Full Stack Web Developer untuk terus belajar di skala produksi.',
+    'Fokus utama saya adalah memahami alur aplikasi secara utuh. Di sisi antarmuka, saya menyusun tampilan responsif dengan HTML, CSS, JavaScript, React, dan Tailwind CSS. Di sisi server dan data, saya mengerjakan autentikasi multi-peran (Admin, Guru, Siswa), pengelolaan data master, hingga CMS menggunakan PHP, Node.js, Express.js, MySQL, PostgreSQL, dan MongoDB.',
+    'Cara kerja saya langsung pada inti masalah: petakan peran pengguna dan relasi datanya terlebih dahulu, bangun fitur utama hingga stabil, lalu rapikan detail tampilan dan kenyamanan pakai di layar ponsel maupun desktop.',
   ],
   principles: [
     {
@@ -168,7 +169,9 @@ export const PROJECTS = [
         caption: 'Dashboard Siswa: jadwal pelajaran harian, ringkasan nilai dan rapor, rekap kehadiran, materi ajar, serta Kartu Pelajar digital.',
       },
     ],
-    aspectClass: 'aspect-[16/9]',
+    aspectClass: 'aspect-[1024/486]',
+    imageWidth: 1024,
+    imageHeight: 486,
     repoVisibility: 'private',
     githubUrl: '',
     liveUrl: '',
@@ -211,7 +214,9 @@ export const PROJECTS = [
         caption: 'Dashboard Siswa: akses katalog inventaris sekolah, pengajuan peminjaman sesuai kuota aktif, dan pemantauan status persetujuan.',
       },
     ],
-    aspectClass: 'aspect-[16/10]',
+    aspectClass: 'aspect-[1024/486]',
+    imageWidth: 1024,
+    imageHeight: 486,
     repoVisibility: 'private',
     githubUrl: '',
     liveUrl: '',
@@ -274,7 +279,9 @@ export const PROJECTS = [
         caption: 'Admin Console CMS: manajemen kegiatan, galeri foto, anggota dan pengurus, pesan masuk, distribusi kegiatan per divisi, serta pengaturan website.',
       },
     ],
-    aspectClass: 'aspect-[16/10]',
+    aspectClass: 'aspect-[1024/486]',
+    imageWidth: 1024,
+    imageHeight: 486,
     repoVisibility: 'private',
     githubUrl: '',
     liveUrl: '',
@@ -342,7 +349,9 @@ export const PROJECTS = [
         caption: 'Dashboard Admin Kelas: ringkasan data kelas, tombol Akses Cepat pengelolaan konten, serta daftar pengumuman dan foto galeri terbaru.',
       },
     ],
-    aspectClass: 'aspect-[16/10]',
+    aspectClass: 'aspect-[1024/486]',
+    imageWidth: 1024,
+    imageHeight: 486,
     repoVisibility: 'private',
     githubUrl: '',
     liveUrl: '',
@@ -369,14 +378,14 @@ export const EDUCATION = {
 
 /**
  * Catatan Pengalaman & Pengembangan (Dapat Diedit)
- * Dijaga tetap autentik — tanpa pengalaman organisasi, magang, atau sertifikat fiktif.
+ * Dijaga tetap autentik: tanpa pengalaman organisasi, magang, atau sertifikat fiktif.
  * Tambahkan objek ke array `entries` pada masing-masing kategori seiring pencapaian baru.
  *
  * Struktur entri:
  * {
  *   title: 'Judul Peran atau Program',
  *   organization: 'Nama Organisasi / Lembaga',
- *   period: '2026 — Sekarang',
+ *   period: '2026 - Sekarang',
  *   description: 'Ringkasan tanggung jawab atau capaian.',
  *   tags: ['Tag 1', 'Tag 2']
  * }
@@ -394,7 +403,7 @@ export const EDITABLE_RECORDS = [
       {
         title: 'Pengembangan Sistem Informasi & Portal Web Multi-Peran',
         organization: 'Institut Teknologi dan Bisnis Ahmad Dahlan Lamongan',
-        period: 'Semester 4 — Semester 5',
+        period: 'Semester 4 - Semester 5',
         description:
           'Membangun empat aplikasi web fungsional meliputi SIAKAD SMAN 3 Lamongan (Admin, Guru, Siswa), Sistem Peminjaman Barang Sekolah, Website & Admin CMS SMAGAPALA, serta Portal Kelas Teknologi Informasi Semester 5.',
         tags: ['PHP', 'MySQL', 'JavaScript', 'Tailwind CSS', 'React'],

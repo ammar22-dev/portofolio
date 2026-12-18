@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import { FileText, Menu, X } from 'lucide-react';
 import { RouteLink } from '../context/RouterContext';
@@ -10,6 +10,9 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+  const toggleBtnRef = useRef(null);
+  const firstDrawerLinkRef = useRef(null);
+  const wasOpenRef = useRef(false);
 
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
@@ -30,10 +33,12 @@ export function Navbar() {
 
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setMobileOpen(false);
+      if (e.key === 'Escape' && mobileOpen) {
+        setMobileOpen(false);
+      }
     };
     const onResize = () => {
-      if (window.innerWidth >= 1024) setMobileOpen(false);
+      if (window.innerWidth >= 768) setMobileOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', onResize, { passive: true });
@@ -41,7 +46,19 @@ export function Navbar() {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('resize', onResize);
     };
-  }, []);
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    if (mobileOpen) {
+      wasOpenRef.current = true;
+      window.requestAnimationFrame(() => {
+        firstDrawerLinkRef.current?.focus();
+      });
+    } else if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      toggleBtnRef.current?.focus();
+    }
+  }, [mobileOpen]);
 
   const handleNavClick = () => {
     setMobileOpen(false);
@@ -49,15 +66,15 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 inset-x-0 z-50 transition-colors duration-200 ${
         scrolled || mobileOpen
-          ? 'bg-[#0C0E10]/94 backdrop-blur-md border-b border-[#262B33] shadow-lg shadow-black/20'
-          : 'bg-[#0C0E10]/75 backdrop-blur-sm border-b border-[#262B33]/50'
+          ? 'bg-[#0C0E10]/94 backdrop-blur-md border-b border-[#262B33] shadow-lg shadow-black/25'
+          : 'bg-[#0C0E10] border-b border-[#262B33]/60'
       }`}
     >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#D97745] focus:text-[#0C0E10] focus:rounded-lg text-sm font-medium"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-[#D97745] focus:text-[#0C0E10] focus:rounded-lg text-sm font-medium"
       >
         Lewati ke konten utama
       </a>
@@ -70,23 +87,23 @@ export function Navbar() {
         <RouteLink
           to="/"
           onClick={handleNavClick}
-          className="group flex items-center gap-2.5 sm:gap-3 min-w-0 focus-visible:outline-2 focus-visible:outline-[#67B7B2] rounded-lg"
+          className="group min-h-[44px] flex items-center gap-2.5 sm:gap-3 min-w-0 rounded-lg active:opacity-85 transition-opacity"
         >
-          <span className="w-9 h-9 rounded-lg bg-[#191D23] border border-[#262B33] group-hover:border-[#67B7B2]/70 group-hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center font-mono text-xs font-semibold text-[#67B7B2] shrink-0">
-            MA
+          <span className="w-9 h-9 rounded-lg bg-[#191D23] border border-[#262B33] group-hover:border-[#D97745]/70 transition-colors duration-200 flex items-center justify-center font-mono text-xs font-semibold text-[#F3F4F2] shrink-0">
+            {PROFILE.monogram}
           </span>
           <div className="flex flex-col min-w-0">
             <span className="font-display text-sm font-semibold text-[#F3F4F2] tracking-tight leading-none truncate">
               {PROFILE.shortName}
             </span>
-            <span className="font-mono text-[10px] tracking-[0.14em] text-[#A1A7B0] uppercase mt-1 leading-none truncate">
-              Full Stack Dev
+            <span className="text-xs text-[#8A929F] mt-1 leading-none truncate">
+              Full Stack Developer
             </span>
           </div>
         </RouteLink>
 
-        {/* Desktop Links with Fluid Shared Spring Indicator */}
-        <ul className="hidden lg:flex items-center gap-1">
+        {/* Tablet & Desktop Links (visible from md / 768px upward) */}
+        <ul className="hidden md:flex items-center gap-1">
           {NAV_ITEMS.map((item) => {
             const isActive = currentPath === item.path;
             return (
@@ -94,10 +111,10 @@ export function Navbar() {
                 <RouteLink
                   to={item.path}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative isolate px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
+                  className={`relative isolate inline-flex items-center min-h-[44px] px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 active:opacity-80 ${
                     isActive
                       ? 'text-[#F3F4F2]'
-                      : 'text-[#A1A7B0] hover:text-[#F3F4F2]'
+                      : 'text-[#A9B0BA] hover:text-[#F3F4F2]'
                   }`}
                 >
                   {isActive && (
@@ -116,27 +133,38 @@ export function Navbar() {
         </ul>
 
         {/* Right Actions */}
-        <div className="hidden lg:flex items-center gap-3 shrink-0">
+        <div className="hidden md:flex items-center gap-3 shrink-0">
           <a
             href={PROFILE.cvRequestMailto}
             title="Kirim email untuk meminta CV"
-            className="group inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-mono font-medium tracking-wide uppercase bg-[#191D23] text-[#F3F4F2] border border-[#262B33] hover:border-[#67B7B2]/70 hover:text-[#67B7B2] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg text-sm font-medium bg-[#191D23] text-[#F3F4F2] border border-[#262B33] hover:border-[#373E4A] hover:bg-[#1F242C] active:scale-[0.98] transition-all duration-150"
           >
-            <FileText className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" aria-hidden="true" />
-            Minta CV
+            <FileText className="w-4 h-4 text-[#A9B0BA]" aria-hidden="true" />
+            <span>Minta CV</span>
           </a>
         </div>
 
-        {/* Mobile Toggle (44x44px touch target) */}
+        {/* Mobile Toggle with visible label (44px+ touch target) */}
         <button
+          ref={toggleBtnRef}
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
           aria-controls="mobile-menu"
           aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-          className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg bg-[#13161A] border border-[#262B33] text-[#F3F4F2] hover:border-[#D97745] active:scale-95 transition-all duration-200 shrink-0 cursor-pointer"
+          className="md:hidden inline-flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-3 rounded-lg bg-[#13161A] border border-[#262B33] text-sm font-medium text-[#F3F4F2] hover:border-[#373E4A] active:scale-[0.98] transition-all duration-150 shrink-0"
         >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          {mobileOpen ? (
+            <>
+              <X className="w-4 h-4" aria-hidden="true" />
+              <span>Tutup</span>
+            </>
+          ) : (
+            <>
+              <Menu className="w-4 h-4" aria-hidden="true" />
+              <span>Menu</span>
+            </>
+          )}
         </button>
       </nav>
 
@@ -145,11 +173,11 @@ export function Navbar() {
         <motion.div
           aria-hidden="true"
           style={{ scaleX: smoothProgress, transformOrigin: '0% 50%' }}
-          className="h-[2px] w-full bg-[#67B7B2]/80"
+          className="h-[2px] w-full bg-[#D97745]/85"
         />
       )}
 
-      {/* Animated Mobile Backdrop & Drawer */}
+      {/* Animated Mobile Backdrop & Drawer (solid translucent scrim, no extra blur) */}
       <AnimatePresence>
         {mobileOpen && (
           <>
@@ -158,31 +186,32 @@ export function Navbar() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.18 }}
               onClick={() => setMobileOpen(false)}
-              className="lg:hidden fixed inset-0 top-16 sm:top-[72px] bg-[#0C0E10]/70 backdrop-blur-[2px] z-40"
+              className="md:hidden fixed inset-0 top-16 sm:top-[72px] bg-[#0C0E10]/75 z-40"
             />
             <motion.div
               id="mobile-menu"
-              initial={prefersReducedMotion ? false : { opacity: 0, y: -10 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:hidden relative z-50 bg-[#0C0E10] border-b border-[#262B33] px-4 sm:px-8 pb-6 pt-3 max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-4.5rem)] overflow-y-auto shadow-xl shadow-black/40"
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="md:hidden relative z-50 bg-[#0C0E10] border-b border-[#262B33] px-4 sm:px-8 pb-6 pt-3 max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-4.5rem)] overflow-y-auto shadow-xl shadow-black/40"
             >
               <ul className="space-y-1.5">
-                {NAV_ITEMS.map((item) => {
+                {NAV_ITEMS.map((item, idx) => {
                   const isActive = currentPath === item.path;
                   return (
                     <li key={item.path}>
                       <RouteLink
+                        ref={idx === 0 ? firstDrawerLinkRef : undefined}
                         to={item.path}
                         aria-current={isActive ? 'page' : undefined}
                         onClick={handleNavClick}
-                        className={`flex items-center justify-between px-4 min-h-[44px] py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+                        className={`flex items-center justify-between px-4 min-h-[44px] py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 active:bg-[#191D23] ${
                           isActive
-                            ? 'bg-[#191D23] text-[#F3F4F2] border-l-2 border-[#67B7B2]'
-                            : 'text-[#A1A7B0] hover:text-[#F3F4F2] hover:bg-[#13161A] hover:translate-x-1'
+                            ? 'bg-[#191D23] text-[#F3F4F2] border-l-2 border-[#D97745]'
+                            : 'text-[#A9B0BA] hover:text-[#F3F4F2] hover:bg-[#13161A]'
                         }`}
                       >
                         <span>{item.label}</span>
@@ -195,10 +224,10 @@ export function Navbar() {
                 <a
                   href={PROFILE.cvRequestMailto}
                   onClick={handleNavClick}
-                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-mono font-semibold tracking-wide uppercase bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] active:scale-[0.99] transition-all duration-200"
+                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] active:scale-[0.99] transition-all duration-150"
                 >
                   <FileText className="w-4 h-4" aria-hidden="true" />
-                  Minta CV via Email
+                  <span>Minta CV via Email</span>
                 </a>
               </div>
             </motion.div>

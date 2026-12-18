@@ -1,23 +1,45 @@
-import { Reveal } from './Reveal';
+export function SectionHeader({
+  as = 'h2',
+  id,
+  index,
+  eyebrow,
+  title,
+  description,
+}) {
+  const Heading = as === 'h1' ? 'h1' : 'h2';
+  const headingSize =
+    as === 'h1'
+      ? 'text-[clamp(1.85rem,3.8vw,2.75rem)] font-bold'
+      : 'text-[clamp(1.4rem,2.5vw,1.95rem)] font-semibold';
 
-export function SectionHeader({ eyebrow, title, description }) {
   return (
-    <Reveal className="mb-6 sm:mb-8">
-      {eyebrow && (
-        <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#67B7B2] uppercase mb-1.5 sm:mb-2">
-          {eyebrow}
-        </p>
+    <div className="mb-7 sm:mb-9">
+      {(eyebrow || index) && (
+        <div className="flex items-center gap-2.5 mb-2.5">
+          {index && (
+            <span className="font-mono text-xs text-[#8A929F]">{index}</span>
+          )}
+          <span className="h-px w-6 bg-[#D97745]" aria-hidden="true" />
+          {eyebrow && (
+            <span className="text-xs font-medium text-[#A9B0BA]">
+              {eyebrow}
+            </span>
+          )}
+        </div>
       )}
-      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-2.5 sm:gap-4">
-        <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#F3F4F2] tracking-tight leading-tight">
+      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3 sm:gap-4">
+        <Heading
+          id={id}
+          className={`font-display ${headingSize} text-[#F3F4F2] tracking-tight leading-tight`}
+        >
           {title}
-        </h2>
+        </Heading>
         {description && (
-          <p className="text-[#A1A7B0] text-sm max-w-lg leading-relaxed">
+          <p className="text-[#A9B0BA] text-sm sm:text-[0.95rem] max-w-lg leading-relaxed">
             {description}
           </p>
         )}
       </div>
-    </Reveal>
+    </div>
   );
 }

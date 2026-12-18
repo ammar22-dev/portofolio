@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   CheckCircle2,
@@ -14,24 +14,70 @@ import {
 import { RouteLink } from '../context/RouterContext';
 import { GithubIcon } from './SocialIcons';
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not(:disabled), textarea:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])';
+
 export function ProjectModal({ project, onClose }) {
   const [shotIndex, setShotIndex] = useState(0);
   const prefersReducedMotion = useReducedMotion();
+  const dialogRef = useRef(null);
+  const closeBtnRef = useRef(null);
+  const tabRefs = useRef([]);
 
   useEffect(() => {
     if (!project) return;
 
+    const previouslyFocused = document.activeElement;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
+    const focusTimer = window.requestAnimationFrame(() => {
+      closeBtnRef.current?.focus();
+    });
+
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll(FOCUSABLE_SELECTOR)
+        ).filter((el) => el.offsetParent !== null);
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (e.shiftKey) {
+          if (
+            document.activeElement === first ||
+            !dialogRef.current.contains(document.activeElement)
+          ) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (
+          document.activeElement === last ||
+          !dialogRef.current.contains(document.activeElement)
+        ) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
+
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
+      window.cancelAnimationFrame(focusTimer);
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
+      if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
+        previouslyFocused.focus();
+      }
     };
   }, [project, onClose]);
 
@@ -60,6 +106,20 @@ export function ProjectModal({ project, onClose }) {
     setShotIndex((prev) => (prev + 1) % shots.length);
   };
 
+  const handleTabKeyDown = (e, currentIdx) => {
+    let nextIdx = null;
+    if (e.key === 'ArrowRight') nextIdx = (currentIdx + 1) % shots.length;
+    else if (e.key === 'ArrowLeft') nextIdx = (currentIdx - 1 + shots.length) % shots.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = shots.length - 1;
+
+    if (nextIdx !== null) {
+      e.preventDefault();
+      setShotIndex(nextIdx);
+      tabRefs.current[nextIdx]?.focus();
+    }
+  };
+
   return (
     <AnimatePresence>
       {project && currentShot && (
@@ -70,35 +130,37 @@ export function ProjectModal({ project, onClose }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-6 bg-[#0C0E10]/82 backdrop-blur-xs"
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-6 bg-[#0C0E10]/85"
           onClick={onClose}
         >
           <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96, y: 14 }}
+            ref={dialogRef}
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.97, y: 10 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="relative w-full max-w-4xl max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto bg-[#13161A] border border-[#373E4A] rounded-xl shadow-2xl shadow-black/60"
+            exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.98, y: 8 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="relative w-full max-w-4xl max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto bg-[#13161A] border border-[#373E4A] rounded-xl shadow-2xl shadow-black/60"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Sticky Header */}
-            <div className="sticky top-0 z-10 px-4 py-3 sm:px-6 sm:py-4 bg-[#13161A]/96 backdrop-blur-sm border-b border-[#262B33] flex items-center justify-between gap-3">
+            {/* Modal Sticky Header (solid surface, no extra blur) */}
+            <div className="sticky top-0 z-10 px-4 py-3 sm:px-6 sm:py-4 bg-[#13161A] border-b border-[#262B33] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-[#67B7B2] px-2.5 py-1 rounded-md bg-[#191D23] border border-[#262B33] shrink-0">
+                <span className="text-xs font-medium text-[#F3F4F2] px-2.5 py-1 rounded-md bg-[#191D23] border border-[#262B33] shrink-0">
                   Studi Kasus
                 </span>
-                <span className="font-mono text-[11px] sm:text-xs text-[#A1A7B0] truncate">
+                <span className="font-mono text-xs text-[#A9B0BA] truncate">
                   {project.type} · {project.year}
                 </span>
               </div>
               <button
+                ref={closeBtnRef}
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup studi kasus"
-                className="inline-flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-lg bg-[#191D23] border border-[#262B33] text-[#A1A7B0] hover:text-[#F3F4F2] hover:border-[#67B7B2] active:scale-95 transition-all duration-200 shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-[#191D23] border border-[#262B33] text-[#A9B0BA] hover:text-[#F3F4F2] hover:border-[#373E4A] active:scale-95 transition-all duration-150 shrink-0"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
@@ -106,39 +168,46 @@ export function ProjectModal({ project, onClose }) {
             <div className="p-4 sm:p-8 space-y-6 sm:space-y-8">
               {/* Title & Description */}
               <div>
-                <h3
+                <h2
                   id="case-study-title"
                   className="font-display text-xl sm:text-3xl font-bold text-[#F3F4F2] tracking-tight leading-snug"
                 >
                   {project.name}
-                </h3>
-                <p className="mt-2.5 sm:mt-3 text-[#A1A7B0] text-sm sm:text-base leading-relaxed">
+                </h2>
+                <p className="mt-2.5 sm:mt-3 text-[#A9B0BA] text-sm sm:text-base leading-relaxed">
                   {project.shortDescription}
                 </p>
               </div>
 
-              {/* High-Res Screenshot & Smooth Gallery */}
+              {/* High-Res Screenshot & Accessible Gallery */}
               <div className="space-y-3">
                 {hasMultipleShots && (
-                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <div
                       role="tablist"
                       aria-label="Pilih tampilan layar"
-                      className="inline-flex flex-wrap items-center gap-1.5"
+                      className="inline-flex flex-wrap items-center gap-2"
                     >
                       {shots.map((shot, idx) => {
                         const isSelected = idx === safeIndex;
                         return (
                           <button
                             key={shot.label}
+                            ref={(el) => {
+                              tabRefs.current[idx] = el;
+                            }}
+                            id={`modal-shot-tab-${idx}`}
                             type="button"
                             role="tab"
                             aria-selected={isSelected}
+                            aria-controls="modal-shot-panel"
+                            tabIndex={isSelected ? 0 : -1}
                             onClick={() => setShotIndex(idx)}
-                            className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-mono uppercase tracking-wider border transition-all duration-200 cursor-pointer ${
+                            onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                            className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors duration-150 active:scale-[0.98] ${
                               isSelected
-                                ? 'bg-[#D97745] text-[#0C0E10] font-semibold border-[#D97745] shadow-sm'
-                                : 'bg-[#0C0E10] text-[#A1A7B0] border-[#262B33] hover:text-[#F3F4F2] hover:border-[#373E4A]'
+                                ? 'bg-[#D97745] text-[#0C0E10] font-semibold border-[#D97745]'
+                                : 'bg-[#0C0E10] text-[#A9B0BA] border-[#262B33] hover:text-[#F3F4F2] hover:border-[#373E4A]'
                             }`}
                           >
                             {shot.label}
@@ -147,44 +216,54 @@ export function ProjectModal({ project, onClose }) {
                       })}
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={handlePrev}
                         aria-label="Tampilan sebelumnya"
-                        className="w-9 h-9 rounded-lg bg-[#0C0E10] border border-[#262B33] hover:border-[#67B7B2] text-[#A1A7B0] hover:text-[#F3F4F2] active:scale-95 flex items-center justify-center transition-all duration-200 cursor-pointer"
+                        className="w-11 h-11 rounded-lg bg-[#0C0E10] border border-[#262B33] hover:border-[#373E4A] text-[#A9B0BA] hover:text-[#F3F4F2] active:scale-95 flex items-center justify-center transition-all duration-150"
                       >
-                        <ChevronLeft className="w-4 h-4" />
+                        <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
                         onClick={handleNext}
                         aria-label="Tampilan berikutnya"
-                        className="w-9 h-9 rounded-lg bg-[#0C0E10] border border-[#262B33] hover:border-[#67B7B2] text-[#A1A7B0] hover:text-[#F3F4F2] active:scale-95 flex items-center justify-center transition-all duration-200 cursor-pointer"
+                        className="w-11 h-11 rounded-lg bg-[#0C0E10] border border-[#262B33] hover:border-[#373E4A] text-[#A9B0BA] hover:text-[#F3F4F2] active:scale-95 flex items-center justify-center transition-all duration-150"
                       >
-                        <ChevronRight className="w-4 h-4" />
+                        <ChevronRight className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
                 )}
 
-                <div className="rounded-xl overflow-hidden border border-[#262B33] bg-[#0C0E10]">
+                <div
+                  id="modal-shot-panel"
+                  role={hasMultipleShots ? 'tabpanel' : undefined}
+                  aria-labelledby={hasMultipleShots ? `modal-shot-tab-${safeIndex}` : undefined}
+                  className={`rounded-xl overflow-hidden border border-[#262B33] bg-[#0C0E10] ${
+                    project.aspectClass || 'aspect-[1024/486]'
+                  }`}
+                >
                   <AnimatePresence mode="wait">
                     <motion.img
                       key={currentShot.src}
                       src={currentShot.src}
-                      alt={`Tangkapan layar antarmuka ${project.name} — ${currentShot.label}`}
-                      initial={prefersReducedMotion ? false : { opacity: 0.25 }}
+                      alt={`Tangkapan layar antarmuka ${project.name} - ${currentShot.label}`}
+                      width={project.imageWidth || 1024}
+                      height={project.imageHeight || 486}
+                      decoding="async"
+                      initial={prefersReducedMotion ? false : { opacity: 0.3 }}
                       animate={{ opacity: 1 }}
-                      exit={prefersReducedMotion ? undefined : { opacity: 0.25 }}
-                      transition={{ duration: 0.2, ease: 'easeOut' }}
-                      className="w-full h-auto block"
+                      exit={prefersReducedMotion ? undefined : { opacity: 0.3 }}
+                      transition={{ duration: 0.18, ease: 'easeOut' }}
+                      className="w-full h-full object-cover block"
                     />
                   </AnimatePresence>
                 </div>
 
                 {currentShot.caption && (
-                  <p className="text-xs sm:text-sm text-[#A1A7B0] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#A9B0BA] leading-relaxed">
                     {currentShot.caption}
                   </p>
                 )}
@@ -193,21 +272,21 @@ export function ProjectModal({ project, onClose }) {
               {/* Problem & Architecture Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                 <div className="p-5 rounded-xl bg-[#191D23] border border-[#262B33]">
-                  <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-[#67B7B2] mb-2.5">
-                    <Wrench className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Masalah yang Diselesaikan</span>
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[#F3F4F2] mb-2.5">
+                    <Wrench className="w-4 h-4 text-[#A9B0BA]" aria-hidden="true" />
+                    <h3>Masalah yang Diselesaikan</h3>
                   </div>
-                  <p className="text-sm text-[#A1A7B0] leading-relaxed">
+                  <p className="text-sm text-[#A9B0BA] leading-relaxed">
                     {project.problem}
                   </p>
                 </div>
 
                 <div className="p-5 rounded-xl bg-[#191D23] border border-[#262B33]">
-                  <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-[#67B7B2] mb-2.5">
-                    <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Arsitektur Teknis</span>
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[#F3F4F2] mb-2.5">
+                    <Layers className="w-4 h-4 text-[#A9B0BA]" aria-hidden="true" />
+                    <h3>Arsitektur Teknis</h3>
                   </div>
-                  <p className="text-sm text-[#A1A7B0] leading-relaxed">
+                  <p className="text-sm text-[#A9B0BA] leading-relaxed">
                     {project.architecture}
                   </p>
                 </div>
@@ -215,9 +294,9 @@ export function ProjectModal({ project, onClose }) {
 
               {/* Main Features */}
               <div>
-                <h4 className="font-mono text-xs uppercase tracking-[0.14em] text-[#67B7B2] mb-3.5">
+                <h3 className="text-sm font-semibold text-[#F3F4F2] mb-3.5">
                   Fitur Utama
-                </h4>
+                </h3>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {project.features.map((feature, idx) => (
                     <li
@@ -225,7 +304,7 @@ export function ProjectModal({ project, onClose }) {
                       className="flex items-start gap-3 p-3.5 rounded-lg bg-[#0C0E10] border border-[#262B33] text-sm text-[#F3F4F2] leading-relaxed"
                     >
                       <CheckCircle2
-                        className="w-4 h-4 text-[#67B7B2] shrink-0 mt-0.5"
+                        className="w-4 h-4 text-[#D97745] shrink-0 mt-0.5"
                         aria-hidden="true"
                       />
                       <span>{feature}</span>
@@ -237,7 +316,7 @@ export function ProjectModal({ project, onClose }) {
               {/* Stack & Direct Links */}
               <div className="pt-6 border-t border-[#262B33] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6E7580] mb-2">
+                  <p className="text-xs font-medium text-[#8A929F] mb-2">
                     Stack Teknologi
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -252,17 +331,17 @@ export function ProjectModal({ project, onClose }) {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
                   {project.repoVisibility === 'private' ? (
                     <>
-                      <span className="min-h-[42px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-mono uppercase tracking-wider bg-[#0C0E10] text-[#A1A7B0] border border-[#262B33]">
-                        <Lock className="w-3.5 h-3.5 text-[#67B7B2]" aria-hidden="true" />
+                      <span className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-mono bg-[#0C0E10] text-[#A9B0BA] border border-[#262B33]">
+                        <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Repositori Privat</span>
                       </span>
                       <RouteLink
                         to="/kontak"
                         onClick={onClose}
-                        className="min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
+                        className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] active:scale-[0.98] transition-all duration-150"
                       >
                         <Mail className="w-4 h-4" aria-hidden="true" />
                         <span>Minta Demo</span>
@@ -274,7 +353,7 @@ export function ProjectModal({ project, onClose }) {
                         href={project.githubUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-[#191D23] text-[#F3F4F2] border border-[#262B33] hover:border-[#67B7B2] hover:text-[#67B7B2] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
+                        className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-[#191D23] text-[#F3F4F2] border border-[#262B33] hover:border-[#373E4A] active:scale-[0.98] transition-all duration-150"
                       >
                         <GithubIcon className="w-4 h-4" />
                         <span>Repositori GitHub</span>
@@ -286,7 +365,7 @@ export function ProjectModal({ project, onClose }) {
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
+                      className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] active:scale-[0.98] transition-all duration-150"
                     >
                       <ExternalLink className="w-4 h-4" aria-hidden="true" />
                       <span>Live Demo</span>

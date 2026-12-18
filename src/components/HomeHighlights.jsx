@@ -1,12 +1,38 @@
 import { useState } from 'react';
-import { ArrowRight, ArrowUpRight, Code2, GraduationCap, Lock, Mail } from 'lucide-react';
+import { ArrowUpRight, Lock } from 'lucide-react';
 import { RouteLink } from '../context/RouterContext';
 import { PROFILE, PROJECTS, TECH_STACK } from '../data/portfolioData';
 import { ProjectModal } from './ProjectModal';
 import { Reveal } from './Reveal';
 
-const FEATURED_PREVIEW = PROJECTS.slice(0, 2);
+const LEAD_PROJECT = PROJECTS.find((p) => p.featured) || PROJECTS[0];
+const SECONDARY_PROJECT = PROJECTS.find((p) => p.id !== LEAD_PROJECT.id) || PROJECTS[1];
 const TOTAL_TECH_COUNT = TECH_STACK.reduce((sum, group) => sum + group.items.length, 0);
+const TOTAL_SCREENSHOTS = PROJECTS.reduce(
+  (sum, project) => sum + (project.screenshots?.length || 1),
+  0
+);
+
+const DIRECTORY_LINKS = [
+  {
+    code: '01',
+    to: '/proyek',
+    title: 'Semua Proyek',
+    summary: `${PROJECTS.length} studi kasus aplikasi web lengkap dengan ${TOTAL_SCREENSHOTS} tampilan layar.`,
+  },
+  {
+    code: '02',
+    to: '/tentang',
+    title: 'Tentang & Keahlian',
+    summary: `Latar belakang, ${TOTAL_TECH_COUNT} teknologi utama, dan pendidikan di ${PROFILE.universityShort}.`,
+  },
+  {
+    code: '03',
+    to: '/kontak',
+    title: 'Hubungi Saya',
+    summary: 'Diskusi proyek web, kolaborasi, atau kirim pesan langsung via email.',
+  },
+];
 
 export function HomeHighlights() {
   const [activeProject, setActiveProject] = useState(null);
@@ -14,156 +40,135 @@ export function HomeHighlights() {
   return (
     <section
       aria-label="Ringkasan Portofolio"
-      className="py-12 sm:py-14 bg-[#13161A]/65"
+      className="py-14 sm:py-18 lg:py-20 bg-[#13161A]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         {/* Top Bar: Featured Projects Preview Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
-            <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#67B7B2] uppercase mb-1.5">
-              PROYEK UNGGULAN
-            </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#F3F4F2] tracking-tight">
+            <div className="flex items-center gap-2.5 mb-2">
+              <span className="font-mono text-xs text-[#8A929F]">01</span>
+              <span className="h-px w-6 bg-[#D97745]" aria-hidden="true" />
+              <span className="text-xs font-medium text-[#A9B0BA]">
+                Proyek Pilihan
+              </span>
+            </div>
+            <h2 className="font-display text-[clamp(1.45rem,2.6vw,1.95rem)] font-semibold text-[#F3F4F2] tracking-tight">
               Karya Terbaru
             </h2>
           </div>
 
           <RouteLink
             to="/proyek"
-            className="group inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#D97745] hover:text-[#E58856] transition-colors shrink-0"
+            className="inline-flex items-center min-h-[44px] px-3 -mx-3 sm:mx-0 rounded-lg text-sm font-medium text-[#D97745] hover:text-[#E58856] active:bg-[#191D23] transition-colors shrink-0"
           >
-            <span>Lihat Semua Proyek ({PROJECTS.length})</span>
-            <ArrowRight
-              className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
-              aria-hidden="true"
-            />
+            Lihat semua proyek ({PROJECTS.length})
           </RouteLink>
         </div>
 
-        {/* 2 Featured Project Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {FEATURED_PREVIEW.map((project, idx) => (
-            <Reveal key={project.id} delay={idx * 0.05} className="min-w-0">
-              <article className="group h-full bg-[#191D23] border border-[#262B33] hover:border-[#373E4A] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/30 rounded-xl overflow-hidden flex flex-col transition-all duration-300">
+        {/* Asymmetric Featured Split: Lead Project (7 cols) + Secondary Project (5 cols) */}
+        <Reveal>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+            {[
+              { project: LEAD_PROJECT, spanClass: 'lg:col-span-7', isLead: true },
+              { project: SECONDARY_PROJECT, spanClass: 'lg:col-span-5', isLead: false },
+            ].map(({ project, spanClass, isLead }) => (
+              <article
+                key={project.id}
+                className={`${spanClass} group bg-[#191D23] border border-[#262B33] hover:border-[#373E4A] rounded-xl overflow-hidden flex flex-col transition-colors duration-200`}
+              >
                 <button
                   type="button"
                   onClick={() => setActiveProject(project)}
                   aria-label={`Buka studi kasus untuk ${project.name}`}
-                  className="block w-full bg-[#0C0E10] border-b border-[#262B33] p-2.5 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#67B7B2]"
+                  className="block w-full bg-[#0C0E10] border-b border-[#262B33] p-3 text-left"
                 >
-                  <div className="overflow-hidden rounded-lg border border-[#262B33]">
+                  <div className={`overflow-hidden rounded-lg border border-[#262B33] bg-[#0C0E10] ${project.aspectClass}`}>
                     <img
                       src={project.screenshot}
                       alt={`Tangkapan layar aplikasi ${project.name}`}
-                      className="w-full h-auto block transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                      width={project.imageWidth}
+                      height={project.imageHeight}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover block transition-transform duration-300 ease-out group-hover:scale-[1.015]"
                     />
                   </div>
                 </button>
 
-                <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between min-w-0">
+                <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between min-w-0">
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#67B7B2]">
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <span className="text-xs font-medium text-[#A9B0BA]">
+                        {isLead ? 'Proyek Utama · ' : ''}
                         {project.category}
                       </span>
-                      <span className="font-mono text-[11px] text-[#6E7580]">
+                      <span className="font-mono text-xs text-[#8A929F]">
                         {project.year}
                       </span>
                     </div>
-                    <h3 className="font-display text-base sm:text-lg font-semibold text-[#F3F4F2] leading-snug">
+                    <h3 className="font-display text-lg sm:text-xl font-semibold text-[#F3F4F2] leading-snug">
                       {project.name}
                     </h3>
-                    <p className="mt-1.5 text-sm text-[#A1A7B0] leading-relaxed line-clamp-2">
+                    <p
+                      className={`mt-2 text-sm text-[#A9B0BA] leading-relaxed ${
+                        isLead ? 'line-clamp-3' : 'line-clamp-2'
+                      }`}
+                    >
                       {project.shortDescription}
                     </p>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-[#262B33] flex items-center justify-between gap-2">
+                  <div className="mt-5 pt-3 border-t border-[#262B33] flex items-center justify-between gap-3">
                     <button
                       type="button"
                       onClick={() => setActiveProject(project)}
-                      className="group/btn inline-flex items-center gap-1.5 py-1 text-xs font-mono uppercase tracking-wider font-medium text-[#67B7B2] hover:text-[#F3F4F2] transition-colors cursor-pointer"
+                      className="group/btn inline-flex items-center gap-1.5 min-h-[44px] px-2 -ml-2 rounded-lg text-sm font-medium text-[#F3F4F2] hover:text-[#D97745] active:bg-[#0C0E10]/50 transition-colors"
                     >
-                      <span>Studi Kasus</span>
+                      <span>Buka Studi Kasus</span>
                       <ArrowUpRight
-                        className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+                        className="w-4 h-4 text-[#D97745] transition-transform duration-150 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
                         aria-hidden="true"
                       />
                     </button>
                     {project.repoVisibility === 'private' && (
-                      <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#6E7580]">
-                        <Lock className="w-3 h-3 text-[#67B7B2]" aria-hidden="true" />
-                        <span>Private Repo</span>
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#8A929F]">
+                        <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Private</span>
                       </span>
                     )}
                   </div>
                 </div>
               </article>
-            </Reveal>
+            ))}
+          </div>
+        </Reveal>
+
+        {/* Open Hairline Indexed Directory Strip (replaces 3 uniform boxed quick-jump cards) */}
+        <div className="mt-10 pt-8 border-t border-[#262B33] grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+          {DIRECTORY_LINKS.map((item) => (
+            <RouteLink
+              key={item.to}
+              to={item.to}
+              className="group block min-h-[44px] py-2 rounded-lg active:opacity-80 transition-opacity"
+            >
+              <div className="flex items-center gap-2.5 mb-2">
+                <span className="font-mono text-xs text-[#8A929F]">
+                  {item.code}
+                </span>
+                <span
+                  className="h-px flex-1 bg-[#262B33] group-hover:bg-[#D97745]/70 transition-colors"
+                  aria-hidden="true"
+                />
+              </div>
+              <p className="font-display text-base font-semibold text-[#F3F4F2] group-hover:text-[#D97745] transition-colors">
+                {item.title}
+              </p>
+              <p className="mt-1.5 text-sm text-[#A9B0BA] leading-relaxed">
+                {item.summary}
+              </p>
+            </RouteLink>
           ))}
-        </div>
-
-        {/* Compact Quick-Jump Cards to Other Pages */}
-        <div className="mt-8 pt-7 border-t border-[#262B33] grid grid-cols-1 md:grid-cols-3 gap-4">
-          <RouteLink
-            to="/proyek"
-            className="group p-4 rounded-xl bg-[#0C0E10]/70 border border-[#262B33] hover:border-[#67B7B2]/50 transition-all duration-200 flex items-start gap-3.5"
-          >
-            <div className="w-9 h-9 rounded-lg bg-[#191D23] border border-[#262B33] flex items-center justify-center shrink-0">
-              <Code2 className="w-4 h-4 text-[#67B7B2]" aria-hidden="true" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-display text-sm font-semibold text-[#F3F4F2] group-hover:text-[#67B7B2] transition-colors">
-                  Semua Proyek
-                </p>
-                <ArrowRight className="w-3.5 h-3.5 text-[#6E7580] group-hover:text-[#67B7B2] group-hover:translate-x-0.5 transition-all" aria-hidden="true" />
-              </div>
-              <p className="mt-1 text-xs text-[#A1A7B0] leading-relaxed">
-                {PROJECTS.length} aplikasi web nyata lengkap dengan 21 tampilan layar & filter kategori.
-              </p>
-            </div>
-          </RouteLink>
-
-          <RouteLink
-            to="/tentang"
-            className="group p-4 rounded-xl bg-[#0C0E10]/70 border border-[#262B33] hover:border-[#67B7B2]/50 transition-all duration-200 flex items-start gap-3.5"
-          >
-            <div className="w-9 h-9 rounded-lg bg-[#191D23] border border-[#262B33] flex items-center justify-center shrink-0">
-              <GraduationCap className="w-4 h-4 text-[#67B7B2]" aria-hidden="true" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-display text-sm font-semibold text-[#F3F4F2] group-hover:text-[#67B7B2] transition-colors">
-                  Tentang & Keahlian
-                </p>
-                <ArrowRight className="w-3.5 h-3.5 text-[#6E7580] group-hover:text-[#67B7B2] group-hover:translate-x-0.5 transition-all" aria-hidden="true" />
-              </div>
-              <p className="mt-1 text-xs text-[#A1A7B0] leading-relaxed">
-                {TOTAL_TECH_COUNT} teknologi, pendidikan {PROFILE.universityShort}, dan alur kerja.
-              </p>
-            </div>
-          </RouteLink>
-
-          <RouteLink
-            to="/kontak"
-            className="group p-4 rounded-xl bg-[#0C0E10]/70 border border-[#262B33] hover:border-[#D97745]/60 transition-all duration-200 flex items-start gap-3.5"
-          >
-            <div className="w-9 h-9 rounded-lg bg-[#191D23] border border-[#262B33] flex items-center justify-center shrink-0">
-              <Mail className="w-4 h-4 text-[#D97745]" aria-hidden="true" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-display text-sm font-semibold text-[#F3F4F2] group-hover:text-[#D97745] transition-colors">
-                  Hubungi Saya
-                </p>
-                <ArrowRight className="w-3.5 h-3.5 text-[#6E7580] group-hover:text-[#D97745] group-hover:translate-x-0.5 transition-all" aria-hidden="true" />
-              </div>
-              <p className="mt-1 text-xs text-[#A1A7B0] leading-relaxed">
-                Terbuka untuk magang Web Developer, kolaborasi proyek, dan diskusi teknis.
-              </p>
-            </div>
-          </RouteLink>
         </div>
       </div>
 

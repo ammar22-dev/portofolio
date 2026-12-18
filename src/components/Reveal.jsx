@@ -1,10 +1,10 @@
 import { motion, useReducedMotion } from 'framer-motion';
 
 /**
- * Smooth, spring-eased scroll-reveal wrapper.
- * Honors prefers-reduced-motion while feeling natural and responsive.
+ * Restrained scroll-reveal wrapper aligned with MOTION 2 dial.
+ * Honors prefers-reduced-motion cleanly.
  */
-export function Reveal({ children, delay = 0, className = '', y = 18 }) {
+export function Reveal({ children, delay = 0, className = '', y = 10 }) {
   const prefersReducedMotion = useReducedMotion();
 
   if (prefersReducedMotion) {
@@ -16,7 +16,7 @@ export function Reveal({ children, delay = 0, className = '', y = 18 }) {
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.32, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}

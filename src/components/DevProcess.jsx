@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react';
 import { RouteLink } from '../context/RouterContext';
 import { PROCESS_STEPS } from '../data/portfolioData';
 import { Reveal } from './Reveal';
@@ -9,26 +8,24 @@ export function DevProcess() {
     <section
       id="process"
       aria-labelledby="process-heading"
-      className="py-12 sm:py-14 lg:py-16 bg-[#13161A]/65"
+      className="py-14 sm:py-18 bg-[#13161A]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <SectionHeader
-          eyebrow="CARA KERJA"
+          as="h2"
+          id="process-heading"
+          index="04"
+          eyebrow="Cara Kerja"
           title="Dari Ide Hingga Aplikasi Siap Pakai"
           description="Tujuh tahapan pengembangan yang saya terapkan agar struktur data, logika backend, dan antarmuka tetap terkendali."
         />
 
-        <h3 id="process-heading" className="sr-only">
-          Tahapan Pengembangan Perangkat Lunak
-        </h3>
-
-        {/* Compact 4x2 Editorial Grid — all 7 stages visible at a glance in 2 clean rows */}
-        <div className="border-t border-[#262B33] pt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-6">
-          {PROCESS_STEPS.map((stage, idx) => (
-            <Reveal
+        {/* 4x2 Editorial Grid with Concrete Project Evidence */}
+        <Reveal className="border-t border-[#262B33] pt-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-7">
+          {PROCESS_STEPS.map((stage) => (
+            <div
               key={stage.step}
-              delay={idx * 0.03}
-              className="group min-w-0 flex flex-col justify-between pb-5 sm:pb-0 border-b border-[#262B33] sm:border-b-0"
+              className="min-w-0 flex flex-col justify-between pb-5 sm:pb-0 border-b border-[#262B33] sm:border-b-0"
             >
               <div>
                 <div className="flex items-center gap-2.5 mb-2">
@@ -38,56 +35,55 @@ export function DevProcess() {
                   <span className="h-px flex-1 bg-[#262B33]" aria-hidden="true" />
                 </div>
 
-                <h4 className="font-display text-base font-semibold text-[#F3F4F2] group-hover:text-[#67B7B2] transition-colors duration-200">
+                <h3 className="font-display text-base font-semibold text-[#F3F4F2]">
                   {stage.title}
-                </h4>
+                </h3>
 
-                <p className="mt-1.5 text-xs sm:text-[13px] text-[#A1A7B0] leading-relaxed">
+                <p className="mt-1.5 text-sm text-[#A9B0BA] leading-relaxed">
                   {stage.summary}
                 </p>
+
+                {stage.example && (
+                  <p className="mt-2 text-xs text-[#8A929F] leading-relaxed">
+                    {stage.example}
+                  </p>
+                )}
               </div>
 
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {stage.tools.map((tool) => (
                   <span
                     key={tool}
-                    className="px-2 py-0.5 rounded-md font-mono text-[10px] text-[#CFD4DC] bg-[#0C0E10] border border-[#262B33]"
+                    className="px-2 py-0.5 rounded-md font-mono text-xs text-[#CFD4DC] bg-[#0C0E10] border border-[#262B33]"
                   >
                     {tool}
                   </span>
                 ))}
               </div>
-            </Reveal>
+            </div>
           ))}
 
           {/* 8th Grid Cell: Quiet Editorial CTA balancing the 4x2 desktop grid */}
-          <Reveal
-            delay={0.21}
-            className="min-w-0 rounded-xl bg-[#0C0E10]/70 border border-[#262B33] p-4 flex flex-col justify-between gap-4"
-          >
+          <div className="min-w-0 rounded-xl bg-[#0C0E10] border border-[#262B33] p-5 flex flex-col justify-between gap-4">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#67B7B2]">
+              <p className="text-xs font-medium text-[#8A929F]">
                 Siap Kolaborasi
               </p>
               <p className="mt-2 font-display text-base font-semibold text-[#F3F4F2] leading-snug">
                 Butuh bantuan membangun aplikasi web?
               </p>
-              <p className="mt-1.5 text-xs text-[#A1A7B0] leading-relaxed">
+              <p className="mt-1.5 text-sm text-[#A9B0BA] leading-relaxed">
                 Terbuka untuk magang Web Developer, proyek kuliah bersama, maupun pengembangan sistem internal.
               </p>
             </div>
             <RouteLink
               to="/kontak"
-              className="group inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#D97745] hover:text-[#E58856] transition-colors"
+              className="inline-flex items-center min-h-[44px] px-3 -mx-3 rounded-lg text-sm font-semibold text-[#D97745] hover:text-[#E58856] active:bg-[#191D23] transition-colors"
             >
-              <span>Diskusikan Proyek</span>
-              <ArrowRight
-                className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
-                aria-hidden="true"
-              />
+              Diskusikan Proyek
             </RouteLink>
-          </Reveal>
-        </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

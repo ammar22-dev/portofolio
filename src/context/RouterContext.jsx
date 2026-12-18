@@ -3,10 +3,10 @@ import { PROFILE } from '../data/portfolioData';
 import { RouterContext, useRouter } from './useRouter';
 
 const VALID_ROUTES = {
-  '/': `${PROFILE.name} — Full Stack Web Developer`,
-  '/proyek': `Proyek — ${PROFILE.name}`,
-  '/tentang': `Tentang — ${PROFILE.name}`,
-  '/kontak': `Kontak — ${PROFILE.name}`,
+  '/': `${PROFILE.name} | Full Stack Web Developer`,
+  '/proyek': `Proyek | ${PROFILE.name}`,
+  '/tentang': `Tentang | ${PROFILE.name}`,
+  '/kontak': `Kontak | ${PROFILE.name}`,
 };
 
 function normalizePath(pathname) {
