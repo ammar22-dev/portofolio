@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowUpRight, Lock } from 'lucide-react';
 import { RouteLink } from '../context/RouterContext';
 import { PROFILE, PROJECTS, TECH_STACK } from '../data/portfolioData';
+import { SpotlightCard } from './MotionPrimitives';
 import { ProjectModal } from './ProjectModal';
 import { Reveal } from './Reveal';
 
@@ -73,7 +74,8 @@ export function HomeHighlights() {
               { project: LEAD_PROJECT, spanClass: 'lg:col-span-7', isLead: true },
               { project: SECONDARY_PROJECT, spanClass: 'lg:col-span-5', isLead: false },
             ].map(({ project, spanClass, isLead }) => (
-              <article
+              <SpotlightCard
+                as="article"
                 key={project.id}
                 className={`${spanClass} group bg-[#191D23] border border-[#262B33] hover:border-[#373E4A] rounded-xl overflow-hidden flex flex-col transition-colors duration-200`}
               >
@@ -139,35 +141,36 @@ export function HomeHighlights() {
                     )}
                   </div>
                 </div>
-              </article>
+              </SpotlightCard>
             ))}
           </div>
         </Reveal>
 
         {/* Open Hairline Indexed Directory Strip (replaces 3 uniform boxed quick-jump cards) */}
         <div className="mt-10 pt-8 border-t border-[#262B33] grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-          {DIRECTORY_LINKS.map((item) => (
-            <RouteLink
-              key={item.to}
-              to={item.to}
-              className="group block min-h-[44px] py-2 rounded-lg active:opacity-80 transition-opacity"
-            >
-              <div className="flex items-center gap-2.5 mb-2">
-                <span className="font-mono text-xs text-[#8A929F]">
-                  {item.code}
-                </span>
-                <span
-                  className="h-px flex-1 bg-[#262B33] group-hover:bg-[#D97745]/70 transition-colors"
-                  aria-hidden="true"
-                />
-              </div>
-              <p className="font-display text-base font-semibold text-[#F3F4F2] group-hover:text-[#D97745] transition-colors">
-                {item.title}
-              </p>
-              <p className="mt-1.5 text-sm text-[#A9B0BA] leading-relaxed">
-                {item.summary}
-              </p>
-            </RouteLink>
+          {DIRECTORY_LINKS.map((item, idx) => (
+            <Reveal key={item.to} delay={idx * 0.04}>
+              <RouteLink
+                to={item.to}
+                className="group block min-h-[44px] py-2 rounded-lg active:opacity-80 transition-opacity"
+              >
+                <div className="flex items-center gap-2.5 mb-2">
+                  <span className="font-mono text-xs text-[#8A929F] group-hover:text-[#D97745] transition-colors">
+                    {item.code}
+                  </span>
+                  <span
+                    className="h-px flex-1 bg-[#262B33] group-hover:bg-[#D97745]/70 transition-colors"
+                    aria-hidden="true"
+                  />
+                </div>
+                <p className="font-display text-base font-semibold text-[#F3F4F2] group-hover:text-[#D97745] transition-colors">
+                  {item.title}
+                </p>
+                <p className="mt-1.5 text-sm text-[#A9B0BA] leading-relaxed">
+                  {item.summary}
+                </p>
+              </RouteLink>
+            </Reveal>
           ))}
         </div>
       </div>

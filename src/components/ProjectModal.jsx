@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { RouteLink } from '../context/RouterContext';
+import { useSmoothScroll } from '../context/useSmoothScroll';
 import { GithubIcon } from './SocialIcons';
 
 const FOCUSABLE_SELECTOR =
@@ -19,10 +20,24 @@ const FOCUSABLE_SELECTOR =
 
 export function ProjectModal({ project, onClose }) {
   const [shotIndex, setShotIndex] = useState(0);
+  const { stop, start } = useSmoothScroll();
   const prefersReducedMotion = useReducedMotion();
   const dialogRef = useRef(null);
   const closeBtnRef = useRef(null);
   const tabRefs = useRef([]);
+
+  const shots =
+    project?.screenshots && project.screenshots.length > 0
+      ? project.screenshots
+      : project
+        ? [
+            {
+              label: 'Preview',
+              src: project.screenshot,
+              caption: '',
+            },
+          ]
+        : [];
 
   useEffect(() => {
     if (!project) return;
@@ -30,6 +45,7 @@ export function ProjectModal({ project, onClose }) {
     const previouslyFocused = document.activeElement;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    stop();
 
     const focusTimer = window.requestAnimationFrame(() => {
       closeBtnRef.current?.focus();
@@ -39,6 +55,20 @@ export function ProjectModal({ project, onClose }) {
       if (e.key === 'Escape') {
         e.preventDefault();
         onClose();
+        return;
+      }
+
+      if (
+        shots.length > 1 &&
+        (e.key === 'ArrowRight' || e.key === 'ArrowLeft') &&
+        document.activeElement?.getAttribute('role') !== 'tab'
+      ) {
+        e.preventDefault();
+        setShotIndex((prev) =>
+          e.key === 'ArrowRight'
+            ? (prev + 1) % shots.length
+            : (prev - 1 + shots.length) % shots.length
+        );
         return;
       }
 
@@ -74,25 +104,13 @@ export function ProjectModal({ project, onClose }) {
     return () => {
       window.cancelAnimationFrame(focusTimer);
       document.body.style.overflow = prevOverflow;
+      start();
       window.removeEventListener('keydown', handleKeyDown);
       if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
         previouslyFocused.focus();
       }
     };
-  }, [project, onClose]);
-
-  const shots =
-    project?.screenshots && project.screenshots.length > 0
-      ? project.screenshots
-      : project
-        ? [
-            {
-              label: 'Preview',
-              src: project.screenshot,
-              caption: '',
-            },
-          ]
-        : [];
+  }, [project, onClose, shots.length, stop, start]);
 
   const safeIndex = shotIndex < shots.length ? shotIndex : 0;
   const currentShot = shots[safeIndex];
@@ -136,6 +154,7 @@ export function ProjectModal({ project, onClose }) {
         >
           <motion.div
             ref={dialogRef}
+            data-lenis-prevent
             initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.98, y: 8 }}
@@ -253,9 +272,9 @@ export function ProjectModal({ project, onClose }) {
                       width={project.imageWidth || 1024}
                       height={project.imageHeight || 486}
                       decoding="async"
-                      initial={prefersReducedMotion ? false : { opacity: 0.3 }}
-                      animate={{ opacity: 1 }}
-                      exit={prefersReducedMotion ? undefined : { opacity: 0.3 }}
+                      initial={prefersReducedMotion ? false : { opacity: 0.25, x: 8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={prefersReducedMotion ? undefined : { opacity: 0.25, x: -8 }}
                       transition={{ duration: 0.18, ease: 'easeOut' }}
                       className="w-full h-full object-cover block"
                     />

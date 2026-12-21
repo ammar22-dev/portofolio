@@ -1,6 +1,7 @@
 import { ArrowUp, Mail } from 'lucide-react';
 import { RouteLink } from '../context/RouterContext';
 import { useRouter } from '../context/useRouter';
+import { useSmoothScroll } from '../context/useSmoothScroll';
 import { NAV_ITEMS, PROFILE } from '../data/portfolioData';
 import { GithubIcon, InstagramIcon, LinkedinIcon } from './SocialIcons';
 
@@ -8,9 +9,10 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 export function Footer() {
   const { currentPath } = useRouter();
+  const { scrollToTop } = useSmoothScroll();
 
   const handleScrollTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTop();
   };
 
   return (

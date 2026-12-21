@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, ExternalLink, Lock } from 'lucide-react';
 import { PROJECT_CATEGORIES, PROJECTS } from '../data/portfolioData';
+import { SpotlightCard } from './MotionPrimitives';
 import { ProjectModal } from './ProjectModal';
 import { Reveal } from './Reveal';
 import { SectionHeader } from './SectionHeader';
@@ -161,7 +162,8 @@ export function Projects({ standalone = false }) {
                     delay={idx * 0.04}
                     className={`min-w-0 ${isFeaturedLayout ? 'lg:col-span-2' : ''}`}
                   >
-                    <article
+                    <SpotlightCard
+                      as="article"
                       className={`group h-full bg-[#191D23] border border-[#262B33] hover:border-[#373E4A] rounded-xl overflow-hidden transition-colors duration-200 ${
                         isFeaturedLayout
                           ? 'grid grid-cols-1 lg:grid-cols-12'
@@ -284,7 +286,7 @@ export function Projects({ standalone = false }) {
                           </div>
                         </div>
                       </div>
-                    </article>
+                    </SpotlightCard>
                   </Reveal>
                 );
               })}

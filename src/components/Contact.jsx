@@ -8,6 +8,7 @@ import {
   MessageCircle,
   Send,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { PROFILE } from '../data/portfolioData';
 import { Reveal } from './Reveal';
 import { SectionHeader } from './SectionHeader';
@@ -181,6 +182,9 @@ export function Contact({ standalone = false }) {
     setSubmitted(true);
     setErrors({});
     setForm(INITIAL_FORM);
+    toast.success('Pesan siap dikirim', {
+      description: 'Klik "Buka di Aplikasi Email" untuk meneruskan pesan Anda.',
+    });
   };
 
   const handleCopyEmail = async () => {
@@ -190,9 +194,15 @@ export function Contact({ standalone = false }) {
       }
       await navigator.clipboard.writeText(PROFILE.links.email);
       setCopyStatus('copied');
+      toast.success('Alamat email disalin', {
+        description: PROFILE.links.email,
+      });
       window.setTimeout(() => setCopyStatus('idle'), 2500);
     } catch {
       setCopyStatus('error');
+      toast.error('Gagal menyalin otomatis', {
+        description: `Salin manual: ${PROFILE.links.email}`,
+      });
     }
   };
 

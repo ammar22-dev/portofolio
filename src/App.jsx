@@ -1,19 +1,38 @@
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Toaster } from 'sonner';
 import { About } from './components/About';
+import { CommandPalette } from './components/CommandPalette';
 import { Contact } from './components/Contact';
 import { Education } from './components/Education';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { HomeHighlights } from './components/HomeHighlights';
 import { Navbar } from './components/Navbar';
+import { ProjectModal } from './components/ProjectModal';
 import { Projects } from './components/Projects';
 import { TechStack } from './components/TechStack';
 import { RouterProvider } from './context/RouterContext';
+import { SmoothScrollProvider } from './context/SmoothScrollContext';
 import { useRouter } from './context/useRouter';
 
 function PageView() {
   const { currentPath } = useRouter();
   const prefersReducedMotion = useReducedMotion();
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [quickProject, setQuickProject] = useState(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const renderPage = () => {
     switch (currentPath) {
@@ -42,7 +61,7 @@ function PageView() {
 
   return (
     <div className="min-h-screen bg-[#0C0E10] text-[#F3F4F2] flex flex-col overflow-x-clip">
-      <Navbar />
+      <Navbar onOpenCommand={() => setCommandOpen(true)} />
       <main id="main-content" className="flex-1">
         <AnimatePresence mode="wait">
           <motion.div
@@ -57,6 +76,32 @@ function PageView() {
         </AnimatePresence>
       </main>
       <Footer />
+
+      <CommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        onSelectProject={(project) => setQuickProject(project)}
+      />
+
+      <ProjectModal
+        key={quickProject?.id || 'quick-closed'}
+        project={quickProject}
+        onClose={() => setQuickProject(null)}
+      />
+
+      <Toaster
+        position="bottom-right"
+        theme="dark"
+        toastOptions={{
+          style: {
+            background: '#13161A',
+            color: '#F3F4F2',
+            border: '1px solid #373E4A',
+            borderRadius: '0.75rem',
+            fontFamily: 'var(--font-sans)',
+          },
+        }}
+      />
     </div>
   );
 }
@@ -64,7 +109,9 @@ function PageView() {
 export function App() {
   return (
     <RouterProvider>
-      <PageView />
+      <SmoothScrollProvider>
+        <PageView />
+      </SmoothScrollProvider>
     </RouterProvider>
   );
 }

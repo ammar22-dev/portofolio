@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
-import { FileText, Menu, X } from 'lucide-react';
+import { FileText, Menu, Search, X } from 'lucide-react';
 import { RouteLink } from '../context/RouterContext';
 import { useRouter } from '../context/useRouter';
 import { NAV_ITEMS, PROFILE } from '../data/portfolioData';
 
-export function Navbar() {
+export function Navbar({ onOpenCommand }) {
   const { currentPath } = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -133,7 +133,21 @@ export function Navbar() {
         </ul>
 
         {/* Right Actions */}
-        <div className="hidden md:flex items-center gap-3 shrink-0">
+        <div className="hidden md:flex items-center gap-2.5 shrink-0">
+          {onOpenCommand && (
+            <button
+              type="button"
+              onClick={onOpenCommand}
+              aria-label="Buka pencarian cepat (Ctrl+K)"
+              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-lg text-sm font-medium bg-[#13161A] text-[#A9B0BA] border border-[#262B33] hover:text-[#F3F4F2] hover:border-[#373E4A] hover:bg-[#191D23] active:scale-[0.98] transition-all duration-150"
+            >
+              <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Cari</span>
+              <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded-md bg-[#0C0E10] border border-[#262B33] font-mono text-[11px] text-[#8A929F]">
+                Ctrl K
+              </kbd>
+            </button>
+          )}
           <a
             href={PROFILE.cvRequestMailto}
             title="Kirim email untuk meminta CV"
@@ -144,28 +158,43 @@ export function Navbar() {
           </a>
         </div>
 
-        {/* Mobile Toggle with visible label (44px+ touch target) */}
-        <button
-          ref={toggleBtnRef}
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-menu"
-          aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-          className="md:hidden inline-flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-3 rounded-lg bg-[#13161A] border border-[#262B33] text-sm font-medium text-[#F3F4F2] hover:border-[#373E4A] active:scale-[0.98] transition-all duration-150 shrink-0"
-        >
-          {mobileOpen ? (
-            <>
-              <X className="w-4 h-4" aria-hidden="true" />
-              <span>Tutup</span>
-            </>
-          ) : (
-            <>
-              <Menu className="w-4 h-4" aria-hidden="true" />
-              <span>Menu</span>
-            </>
+        {/* Mobile Actions: Quick Search + Menu Toggle (44px+ touch targets with gap) */}
+        <div className="md:hidden flex items-center gap-2 shrink-0">
+          {onOpenCommand && (
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenCommand();
+              }}
+              aria-label="Buka pencarian cepat"
+              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg bg-[#13161A] border border-[#262B33] text-[#A9B0BA] hover:text-[#F3F4F2] hover:border-[#373E4A] active:scale-[0.98] transition-all duration-150 shrink-0"
+            >
+              <Search className="w-4 h-4" aria-hidden="true" />
+            </button>
           )}
-        </button>
+          <button
+            ref={toggleBtnRef}
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
+            aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-3 rounded-lg bg-[#13161A] border border-[#262B33] text-sm font-medium text-[#F3F4F2] hover:border-[#373E4A] active:scale-[0.98] transition-all duration-150 shrink-0"
+          >
+            {mobileOpen ? (
+              <>
+                <X className="w-4 h-4" aria-hidden="true" />
+                <span>Tutup</span>
+              </>
+            ) : (
+              <>
+                <Menu className="w-4 h-4" aria-hidden="true" />
+                <span>Menu</span>
+              </>
+            )}
+          </button>
+        </div>
       </nav>
 
       {/* Subtle Reading Progress Bar */}

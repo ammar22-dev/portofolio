@@ -1,4 +1,5 @@
 import { ABOUT_CONTENT } from '../data/portfolioData';
+import { Reveal } from './Reveal';
 import { SectionHeader } from './SectionHeader';
 
 export function About({ standalone = false }) {
@@ -28,7 +29,7 @@ export function About({ standalone = false }) {
         {/* Focused Two-Column Split: Concise Bio (left) + 3 Working Principles (right) */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Narrative Biography */}
-          <div className="md:col-span-7 space-y-4 min-w-0">
+          <Reveal className="md:col-span-7 space-y-4 min-w-0">
             <LeadHeading className="font-display text-lg sm:text-xl font-medium text-[#F3F4F2] leading-snug">
               {ABOUT_CONTENT.lead}
             </LeadHeading>
@@ -38,7 +39,7 @@ export function About({ standalone = false }) {
                 <p key={idx}>{paragraph}</p>
               ))}
             </div>
-          </div>
+          </Reveal>
 
           {/* 3 Compact Working Principles along a Hairline */}
           <div className="md:col-span-5 min-w-0 space-y-5 md:border-l md:border-[#262B33] md:pl-8">
@@ -46,8 +47,8 @@ export function About({ standalone = false }) {
               Prinsip Kerja
             </p>
             <div className="space-y-5">
-              {ABOUT_CONTENT.principles.map((item) => (
-                <div key={item.code} className="min-w-0">
+              {ABOUT_CONTENT.principles.map((item, idx) => (
+                <Reveal key={item.code} delay={idx * 0.05} className="min-w-0">
                   <div className="flex items-center gap-2.5 mb-1.5">
                     <span className="font-mono text-xs text-[#8A929F]">
                       {item.code}
@@ -60,7 +61,7 @@ export function About({ standalone = false }) {
                   <p className="mt-1 text-sm text-[#A9B0BA] leading-relaxed">
                     {item.detail}
                   </p>
-                </div>
+                </Reveal>
               ))}
             </div>
           </div>
