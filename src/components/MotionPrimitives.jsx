@@ -16,7 +16,7 @@ export function SpotlightCard({
   as = 'div',
   children,
   className = '',
-  spotlightColor = 'rgba(217, 119, 69, 0.085)',
+  spotlightColor = 'var(--spotlight-tint)',
   ...rest
 }) {
   const prefersReducedMotion = useReducedMotion();

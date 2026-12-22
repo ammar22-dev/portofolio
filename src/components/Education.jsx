@@ -26,8 +26,6 @@ export function Education() {
   const prefersReducedMotion = useReducedMotion();
   const tabRefs = useRef([]);
 
-  // Hanya tampilkan tab yang sudah memiliki data atau status aktif terbuka (magang);
-  // kategori Organisasi, Sertifikat, dan Pelatihan otomatis muncul saat entries diisi.
   const visibleRecords = EDITABLE_RECORDS.filter(
     (record) => record.entries.length > 0 || record.showContactCta
   );
@@ -55,7 +53,7 @@ export function Education() {
     <section
       id="education"
       aria-labelledby="education-heading"
-      className="py-16 sm:py-20 bg-[#0C0E10]"
+      className="py-14 sm:py-18 bg-[var(--surface-ground)] border-b border-[var(--border-subtle)] transition-colors duration-200"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <SectionHeader
@@ -67,47 +65,47 @@ export function Education() {
           description="Riwayat pendidikan saat ini di Institut Teknologi dan Bisnis Ahmad Dahlan Lamongan serta proyek akademik dan ketersediaan magang."
         />
 
-        {/* Side-by-Side Layout from md (tablet) upward */}
-        <Reveal className="border-t border-[#262B33] pt-8 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Left: Academic Background & Coursework */}
-          <div className="md:col-span-6 min-w-0">
+        {/* Asymmetric 5 / 7 Split from lg upward */}
+        <Reveal className="border-t border-[var(--border-subtle)] pt-8 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Left 5 cols: Academic Background & Coursework */}
+          <div className="md:col-span-5 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-2.5">
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#F3F4F2]">
-                <GraduationCap className="w-4 h-4 text-[#A9B0BA] shrink-0" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--ink-primary)]">
+                <GraduationCap className="w-4 h-4 text-[var(--ink-secondary)] shrink-0" aria-hidden="true" />
                 <span>{EDUCATION.currentSemester}</span>
               </span>
-              <span className="text-[#373E4A]" aria-hidden="true">·</span>
-              <span className="text-xs text-[#A9B0BA]">
+              <span className="text-[var(--border-strong)]" aria-hidden="true">·</span>
+              <span className="text-xs text-[var(--ink-secondary)]">
                 {EDUCATION.status}
               </span>
             </div>
 
-            <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#F3F4F2] tracking-tight leading-snug">
+            <h3 className="font-display text-xl sm:text-2xl font-semibold text-[var(--ink-primary)] tracking-tight leading-snug">
               {EDUCATION.institution}
             </h3>
-            <p className="mt-1.5 text-sm sm:text-[0.95rem] font-medium text-[#D97745]">
+            <p className="mt-1.5 text-sm sm:text-[0.95rem] font-medium text-[var(--accent-text)]">
               {EDUCATION.degree}
             </p>
-            <div className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-[#8A929F]">
+            <div className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-[var(--ink-muted)]">
               <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{EDUCATION.location}</span>
             </div>
-            <p className="mt-3 text-sm text-[#A9B0BA] leading-relaxed">
+            <p className="mt-3.5 text-sm text-[var(--ink-secondary)] leading-relaxed">
               {EDUCATION.summary}
             </p>
 
-            <div className="mt-5 pt-4 border-t border-[#262B33]">
-              <p className="text-xs font-medium text-[#8A929F] mb-2.5">
+            <div className="mt-5 pt-4 border-t border-[var(--border-subtle)]">
+              <p className="text-xs font-medium text-[var(--ink-muted)] mb-2.5">
                 Fokus Mata Kuliah Utama
               </p>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
+              <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2 gap-x-4 gap-y-2">
                 {EDUCATION.coursework.map((course) => (
                   <li
                     key={course}
-                    className="flex items-start gap-2 text-xs sm:text-sm text-[#F3F4F2]"
+                    className="flex items-start gap-2 text-xs sm:text-sm text-[var(--ink-primary)]"
                   >
                     <span
-                      className="w-1.5 h-1.5 rounded-full bg-[#D97745] shrink-0 mt-1.5"
+                      className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] shrink-0 mt-1.5"
                       aria-hidden="true"
                     />
                     <span>{course}</span>
@@ -117,13 +115,13 @@ export function Education() {
             </div>
           </div>
 
-          {/* Right: Editable Experience / Credentials Tab Panel */}
-          <div className="md:col-span-6 min-w-0">
-            <div className="bg-[#13161A] border border-[#262B33] rounded-xl overflow-hidden">
+          {/* Right 7 cols: Editable Experience / Credentials Tab Panel */}
+          <div className="md:col-span-7 min-w-0">
+            <div className="bg-[var(--surface-card)] border border-[var(--border-subtle)] editorial-card rounded-xl overflow-hidden">
               <div
                 role="tablist"
                 aria-label="Kategori pengalaman dan kredensial"
-                className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap border-b border-[#262B33] bg-[#0C0E10]"
+                className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap border-b border-[var(--border-subtle)] bg-[var(--surface-band)]"
               >
                 {visibleRecords.map((record, idx) => {
                   const Icon = RECORD_ICONS[record.id] || FolderGit2;
@@ -142,15 +140,15 @@ export function Education() {
                       tabIndex={isSelected ? 0 : -1}
                       onClick={() => setActiveTabId(record.id)}
                       onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                      className={`relative flex items-center gap-2 px-4 min-h-[44px] py-3 text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 active:bg-[#191D23] ${
+                      className={`relative flex items-center gap-2 px-4 min-h-[44px] py-3 text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 active:bg-[var(--surface-hover)] ${
                         isSelected
-                          ? 'text-[#F3F4F2] bg-[#13161A]'
-                          : 'text-[#A9B0BA] hover:text-[#F3F4F2] hover:bg-[#13161A]/60'
+                          ? 'text-[var(--ink-primary)] bg-[var(--surface-card)]'
+                          : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-hover)]'
                       }`}
                     >
                       <Icon
                         className={`w-3.5 h-3.5 shrink-0 ${
-                          isSelected ? 'text-[#D97745]' : 'text-[#8A929F]'
+                          isSelected ? 'text-[var(--accent-text)]' : 'text-[var(--ink-muted)]'
                         }`}
                         aria-hidden="true"
                       />
@@ -160,7 +158,7 @@ export function Education() {
                           layoutId="education-tab-underline"
                           transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                           aria-hidden="true"
-                          className="absolute inset-x-0 bottom-0 h-0.5 bg-[#D97745]"
+                          className="absolute inset-x-0 bottom-0 h-0.5 bg-[var(--accent-primary)]"
                         />
                       )}
                     </button>
@@ -173,7 +171,7 @@ export function Education() {
                 role="tabpanel"
                 id={`panel-${activeRecord.id}`}
                 aria-labelledby={`tab-${activeRecord.id}`}
-                className="p-5 sm:p-6"
+                className="p-5 sm:p-7"
               >
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -185,12 +183,12 @@ export function Education() {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                       <div className="flex items-center gap-2">
-                        <ActiveIcon className="w-4 h-4 text-[#A9B0BA] shrink-0" aria-hidden="true" />
-                        <span className="text-xs font-medium text-[#F3F4F2]">
+                        <ActiveIcon className="w-4 h-4 text-[var(--ink-secondary)] shrink-0" aria-hidden="true" />
+                        <span className="text-xs font-medium text-[var(--ink-primary)]">
                           {activeRecord.label}
                         </span>
                       </div>
-                      <span className="font-mono text-xs text-[#8A929F]">
+                      <span className="font-mono text-xs text-[var(--ink-muted)]">
                         {activeRecord.statusLabel}
                       </span>
                     </div>
@@ -200,28 +198,28 @@ export function Education() {
                         {activeRecord.entries.map((entry, idx) => (
                           <div
                             key={idx}
-                            className="pt-4 border-t border-[#262B33] first:pt-0 first:border-t-0"
+                            className="pt-4 border-t border-[var(--border-subtle)] first:pt-0 first:border-t-0"
                           >
                             <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-2">
-                              <h3 className="font-display text-base font-semibold text-[#F3F4F2]">
+                              <h3 className="font-display text-base sm:text-lg font-semibold text-[var(--ink-primary)]">
                                 {entry.title}
                               </h3>
-                              <span className="font-mono text-xs text-[#8A929F] shrink-0">
+                              <span className="font-mono text-xs text-[var(--ink-muted)] shrink-0">
                                 {entry.period}
                               </span>
                             </div>
-                            <p className="mt-0.5 text-xs sm:text-sm font-medium text-[#CFD4DC]">
+                            <p className="mt-0.5 text-xs sm:text-sm font-medium text-[var(--ink-tag)]">
                               {entry.organization}
                             </p>
-                            <p className="mt-2 text-sm text-[#A9B0BA] leading-relaxed">
+                            <p className="mt-2.5 text-sm text-[var(--ink-secondary)] leading-relaxed">
                               {entry.description}
                             </p>
                             {entry.tags && entry.tags.length > 0 && (
-                              <div className="mt-3 flex flex-wrap gap-1.5">
+                              <div className="mt-3.5 flex flex-wrap gap-1.5">
                                 {entry.tags.map((tag) => (
                                   <span
                                     key={tag}
-                                    className="px-2 py-0.5 rounded-md text-xs font-mono text-[#CFD4DC] bg-[#0C0E10] border border-[#262B33]"
+                                    className="px-2.5 py-0.5 rounded-md text-xs font-mono text-[var(--ink-tag)] bg-[var(--surface-band)] border border-[var(--border-subtle)]"
                                   >
                                     {tag}
                                   </span>
@@ -234,10 +232,10 @@ export function Education() {
                     ) : (
                       <div className="space-y-4">
                         <div className="min-w-0">
-                          <h3 className="font-display text-base font-semibold text-[#F3F4F2]">
+                          <h3 className="font-display text-base sm:text-lg font-semibold text-[var(--ink-primary)]">
                             {activeRecord.emptyHeadline}
                           </h3>
-                          <p className="mt-1.5 text-sm text-[#A9B0BA] leading-relaxed">
+                          <p className="mt-1.5 text-sm text-[var(--ink-secondary)] leading-relaxed">
                             {activeRecord.emptyNote}
                           </p>
                         </div>
@@ -245,7 +243,7 @@ export function Education() {
                           <div>
                             <RouteLink
                               to="/kontak"
-                              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] active:scale-[0.98] transition-all duration-150"
+                              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.98] transition-all duration-150"
                             >
                               Hubungi untuk Magang
                             </RouteLink>

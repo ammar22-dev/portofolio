@@ -10,13 +10,16 @@ import {
   Home,
   Mail,
   MessageCircle,
+  Moon,
   Search,
+  Sun,
   User,
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useRouter } from '../context/useRouter';
 import { useSmoothScroll } from '../context/useSmoothScroll';
+import { useTheme } from '../context/useTheme';
 import { NAV_ITEMS, PROFILE, PROJECTS } from '../data/portfolioData';
 import { GithubIcon, LinkedinIcon } from './SocialIcons';
 
@@ -33,6 +36,7 @@ const FOCUSABLE_SELECTOR =
 export function CommandPalette({ open, onClose, onSelectProject }) {
   const { currentPath, navigate } = useRouter();
   const { stop, start } = useSmoothScroll();
+  const { theme, toggleTheme } = useTheme();
   const prefersReducedMotion = useReducedMotion();
   const dialogRef = useRef(null);
   const inputRef = useRef(null);
@@ -108,6 +112,13 @@ export function CommandPalette({ open, onClose, onSelectProject }) {
     }
   };
 
+  const handleToggleTheme = () => {
+    const nextLabel = theme === 'dark' ? 'Mode Terang' : 'Mode Gelap';
+    toggleTheme();
+    onClose();
+    toast.success(`Tema diganti ke ${nextLabel}`);
+  };
+
   const handleCopyEmail = async () => {
     onClose();
     try {
@@ -136,6 +147,8 @@ export function CommandPalette({ open, onClose, onSelectProject }) {
     window.location.href = PROFILE.cvRequestMailto;
   };
 
+  const isDark = theme === 'dark';
+
   return (
     <AnimatePresence>
       {open && (
@@ -148,7 +161,7 @@ export function CommandPalette({ open, onClose, onSelectProject }) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh] sm:pt-[14vh] px-3 sm:px-4 bg-[#0C0E10]/82"
+          className="fixed inset-0 z-[60] flex items-start justify-center pt-[10vh] sm:pt-[14vh] px-3 sm:px-4 bg-[var(--surface-scrim)]"
         >
           <motion.div
             ref={dialogRef}
@@ -157,23 +170,24 @@ export function CommandPalette({ open, onClose, onSelectProject }) {
             exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.98, y: 6 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl bg-[#13161A] border border-[#373E4A] rounded-xl shadow-2xl shadow-black/60 overflow-hidden"
+            style={{ boxShadow: 'var(--dialog-shadow)' }}
+            className="w-full max-w-xl bg-[var(--surface-elevated)] border border-[var(--border-strong)] rounded-xl overflow-hidden"
           >
             <Command label="Pencarian cepat portofolio" className="w-full">
               {/* Search Input Header */}
-              <div className="flex items-center gap-3 px-4 border-b border-[#262B33] bg-[#0C0E10] focus-within:ring-2 focus-within:ring-inset focus-within:ring-[#67B7B2] rounded-t-xl">
-                <Search className="w-4 h-4 text-[#8A929F] shrink-0" aria-hidden="true" />
+              <div className="flex items-center gap-3 px-4 border-b border-[var(--border-subtle)] bg-[var(--surface-band)] focus-within:ring-2 focus-within:ring-inset focus-within:ring-[var(--accent-secondary)] rounded-t-xl">
+                <Search className="w-4 h-4 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
                 <Command.Input
                   ref={inputRef}
-                  placeholder="Cari halaman, studi kasus, atau aksi cepat..."
-                  aria-label="Cari halaman, studi kasus, atau aksi cepat"
-                  className="w-full min-h-[52px] bg-transparent text-sm text-[#F3F4F2] placeholder:text-[#8A929F] outline-none"
+                  placeholder="Cari halaman, studi kasus, tema, atau aksi cepat..."
+                  aria-label="Cari halaman, studi kasus, tema, atau aksi cepat"
+                  className="w-full min-h-[52px] bg-transparent text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] outline-none"
                 />
                 <button
                   type="button"
                   onClick={onClose}
                   aria-label="Tutup pencarian cepat"
-                  className="inline-flex items-center justify-center w-11 h-11 -mr-2 rounded-lg text-[#A9B0BA] hover:text-[#F3F4F2] hover:bg-[#191D23] active:scale-95 transition-all duration-150 shrink-0"
+                  className="inline-flex items-center justify-center w-11 h-11 -mr-2 rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-hover)] active:scale-95 transition-all duration-150 shrink-0"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -185,19 +199,16 @@ export function CommandPalette({ open, onClose, onSelectProject }) {
                 className="max-h-[60dvh] sm:max-h-[380px] overflow-y-auto p-2 space-y-2"
               >
                 <Command.Empty className="py-10 px-4 text-center">
-                  <p className="font-display text-sm font-semibold text-[#F3F4F2]">
+                  <p className="font-display text-sm font-semibold text-[var(--ink-primary)]">
                     Tidak ada hasil ditemukan
                   </p>
-                  <p className="mt-1 text-xs text-[#A9B0BA]">
-                    Coba kata kunci seperti Proyek, SIAKAD, Sarpras, SMAGAPALA, atau Email.
+                  <p className="mt-1 text-xs text-[var(--ink-secondary)]">
+                    Coba kata kunci seperti Proyek, SIAKAD, Tema, Mode Terang, atau Email.
                   </p>
                 </Command.Empty>
 
                 {/* Navigation Group */}
-                <Command.Group
-                  heading="Navigasi Halaman"
-                  className="cmdk-group"
-                >
+                <Command.Group heading="Navigasi Halaman" className="cmdk-group">
                   {NAV_ITEMS.map((item) => {
                     const Icon = NAV_ICONS[item.path] || ArrowRight;
                     const isCurrent = currentPath === item.path;
@@ -209,11 +220,11 @@ export function CommandPalette({ open, onClose, onSelectProject }) {
                         className="cmdk-item"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <Icon className="w-4 h-4 text-[#A9B0BA] shrink-0" aria-hidden="true" />
+                          <Icon className="w-4 h-4 text-[var(--ink-secondary)] shrink-0" aria-hidden="true" />
                           <span className="truncate">{item.label}</span>
                         </div>
                         {isCurrent && (
-                          <span className="font-mono text-xs text-[#D97745] shrink-0">
+                          <span className="font-mono text-xs text-[var(--accent-text)] shrink-0">
                             Aktif
                           </span>
                         )}
@@ -223,10 +234,7 @@ export function CommandPalette({ open, onClose, onSelectProject }) {
                 </Command.Group>
 
                 {/* Projects Group */}
-                <Command.Group
-                  heading="Buka Studi Kasus"
-                  className="cmdk-group"
-                >
+                <Command.Group heading="Buka Studi Kasus" className="cmdk-group">
                   {PROJECTS.map((project, idx) => (
                     <Command.Item
                       key={project.id}
@@ -235,38 +243,55 @@ export function CommandPalette({ open, onClose, onSelectProject }) {
                       className="cmdk-item"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="font-mono text-xs text-[#8A929F] shrink-0">
+                        <span className="font-mono text-xs text-[var(--ink-muted)] shrink-0">
                           0{idx + 1}
                         </span>
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-[#F3F4F2] truncate">
+                          <p className="text-sm font-medium text-[var(--ink-primary)] truncate">
                             {project.name}
                           </p>
-                          <p className="text-xs text-[#8A929F] truncate">
+                          <p className="text-xs text-[var(--ink-muted)] truncate">
                             {project.category} · {project.screenshots?.length || 1} tampilan layar
                           </p>
                         </div>
                       </div>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#8A929F] shrink-0" aria-hidden="true" />
+                      <ArrowRight className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
                     </Command.Item>
                   ))}
                 </Command.Group>
 
                 {/* Quick Actions Group */}
-                <Command.Group
-                  heading="Aksi Cepat & Tautan"
-                  className="cmdk-group"
-                >
+                <Command.Group heading="Tampilan & Aksi Cepat" className="cmdk-group">
+                  <Command.Item
+                    value="tema theme mode gelap terang dark light tampilan"
+                    onSelect={handleToggleTheme}
+                    className="cmdk-item"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      {isDark ? (
+                        <Sun className="w-4 h-4 text-[var(--ink-secondary)] shrink-0" aria-hidden="true" />
+                      ) : (
+                        <Moon className="w-4 h-4 text-[var(--ink-secondary)] shrink-0" aria-hidden="true" />
+                      )}
+                      <span className="truncate">
+                        {isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
+                      </span>
+                    </div>
+                    <span className="font-mono text-xs text-[var(--ink-muted)] shrink-0">
+                      {isDark ? 'Gelap' : 'Terang'}
+                    </span>
+                  </Command.Item>
+
                   <Command.Item
                     value={`salin copy email ${PROFILE.links.email}`}
                     onSelect={handleCopyEmail}
                     className="cmdk-item"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <Copy className="w-4 h-4 text-[#A9B0BA] shrink-0" aria-hidden="true" />
+                      <Copy className="w-4 h-4 text-[var(--ink-secondary)] shrink-0" aria-hidden="true" />
                       <span className="truncate">Salin Alamat Email</span>
                     </div>
-                    <span className="font-mono text-xs text-[#8A929F] hidden sm:inline shrink-0">
+                    <span className="font-mono text-xs text-[var(--ink-muted)] hidden sm:inline shrink-0">
                       {PROFILE.links.email}
                     </span>
                   </Command.Item>
@@ -277,10 +302,10 @@ export function CommandPalette({ open, onClose, onSelectProject }) {
                     className="cmdk-item"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <FileText className="w-4 h-4 text-[#A9B0BA] shrink-0" aria-hidden="true" />
+                      <FileText className="w-4 h-4 text-[var(--ink-secondary)] shrink-0" aria-hidden="true" />
                       <span className="truncate">Minta CV via Email</span>
                     </div>
-                    <Mail className="w-3.5 h-3.5 text-[#8A929F] shrink-0" aria-hidden="true" />
+                    <Mail className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
                   </Command.Item>
 
                   <Command.Item
@@ -289,10 +314,10 @@ export function CommandPalette({ open, onClose, onSelectProject }) {
                     className="cmdk-item"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <GithubIcon className="w-4 h-4 text-[#A9B0BA] shrink-0" />
+                      <GithubIcon className="w-4 h-4 text-[var(--ink-secondary)] shrink-0" />
                       <span className="truncate">Buka Profil GitHub</span>
                     </div>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#8A929F] shrink-0" aria-hidden="true" />
+                    <ExternalLink className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
                   </Command.Item>
 
                   <Command.Item
@@ -301,10 +326,10 @@ export function CommandPalette({ open, onClose, onSelectProject }) {
                     className="cmdk-item"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <LinkedinIcon className="w-4 h-4 text-[#A9B0BA] shrink-0" />
+                      <LinkedinIcon className="w-4 h-4 text-[var(--ink-secondary)] shrink-0" />
                       <span className="truncate">Buka Profil LinkedIn</span>
                     </div>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#8A929F] shrink-0" aria-hidden="true" />
+                    <ExternalLink className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
                   </Command.Item>
 
                   <Command.Item
@@ -313,32 +338,32 @@ export function CommandPalette({ open, onClose, onSelectProject }) {
                     className="cmdk-item"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <MessageCircle className="w-4 h-4 text-[#A9B0BA] shrink-0" aria-hidden="true" />
+                      <MessageCircle className="w-4 h-4 text-[var(--ink-secondary)] shrink-0" aria-hidden="true" />
                       <span className="truncate">Hubungi via WhatsApp</span>
                     </div>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#8A929F] shrink-0" aria-hidden="true" />
+                    <ExternalLink className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
                   </Command.Item>
                 </Command.Group>
               </Command.List>
 
               {/* Keyboard Legend Footer */}
-              <div className="px-4 py-2.5 border-t border-[#262B33] bg-[#0C0E10] flex flex-wrap items-center justify-between gap-2 text-xs text-[#8A929F]">
+              <div className="px-4 py-2.5 border-t border-[var(--border-subtle)] bg-[var(--surface-band)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
                 <div className="flex items-center gap-3">
                   <span className="inline-flex items-center gap-1.5">
-                    <kbd className="px-1.5 py-0.5 rounded-md bg-[#191D23] border border-[#262B33] font-mono text-[11px] text-[#A9B0BA]">
+                    <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--surface-card)] border border-[var(--border-subtle)] font-mono text-[11px] text-[var(--ink-secondary)]">
                       ↑↓
                     </kbd>
                     <span>Pilih</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <kbd className="px-1.5 py-0.5 rounded-md bg-[#191D23] border border-[#262B33] font-mono text-[11px] text-[#A9B0BA]">
+                    <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--surface-card)] border border-[var(--border-subtle)] font-mono text-[11px] text-[var(--ink-secondary)]">
                       Enter
                     </kbd>
                     <span>Buka</span>
                   </span>
                 </div>
                 <span className="inline-flex items-center gap-1.5">
-                  <kbd className="px-1.5 py-0.5 rounded-md bg-[#191D23] border border-[#262B33] font-mono text-[11px] text-[#A9B0BA]">
+                  <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--surface-card)] border border-[var(--border-subtle)] font-mono text-[11px] text-[var(--ink-secondary)]">
                     Esc
                   </kbd>
                   <span>Tutup</span>

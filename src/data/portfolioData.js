@@ -52,7 +52,7 @@ export const NAV_ITEMS = [
 export const ABOUT_CONTENT = {
   lead: 'Saya membangun aplikasi web yang dipakai untuk mempermudah pekerjaan sehari-hari, mulai dari sistem akademik sekolah hingga portal kelas dan organisasi.',
   paragraphs: [
-    'Fokus utama saya adalah memahami alur aplikasi secara utuh. Di sisi antarmuka, saya menyusun tampilan responsif dengan HTML, CSS, JavaScript, React, dan Tailwind CSS. Di sisi server dan data, saya mengerjakan autentikasi multi-peran (Admin, Guru, Siswa), pengelolaan data master, hingga CMS menggunakan PHP, Node.js, Express.js, MySQL, PostgreSQL, dan MongoDB.',
+    'Fokus utama saya adalah memahami alur aplikasi secara utuh. Di sisi antarmuka, saya menyusun tampilan responsif dengan HTML, CSS, JavaScript, React.js, dan Tailwind CSS. Di sisi server dan data, saya mengerjakan autentikasi multi-peran (Admin, Guru, Siswa), pengelolaan data master, hingga CMS menggunakan PHP, Laravel, Node.js, dan MySQL.',
     'Cara kerja saya langsung pada inti masalah: petakan peran pengguna dan relasi datanya terlebih dahulu, bangun fitur utama hingga stabil, lalu rapikan detail tampilan dan kenyamanan pakai di layar ponsel maupun desktop.',
   ],
   principles: [
@@ -87,7 +87,7 @@ export const TECH_STACK = [
       { name: 'HTML', icon: 'html', role: 'Markup Semantik' },
       { name: 'CSS', icon: 'css', role: 'Tata Letak & Gaya' },
       { name: 'JavaScript', icon: 'javascript', role: 'Interaksi & Logika Klien' },
-      { name: 'React', icon: 'react', role: 'Library Antarmuka' },
+      { name: 'React.js', icon: 'react', role: 'Library Antarmuka' },
       { name: 'Tailwind CSS', icon: 'tailwind', role: 'Utility CSS' },
     ],
   },
@@ -95,34 +95,32 @@ export const TECH_STACK = [
     id: 'backend',
     category: 'Backend',
     code: '02',
-    summary: 'Logika server, hak akses multi-peran, dan REST API.',
+    summary: 'Logika server, hak akses multi-peran, dan pengembangan aplikasi web sisi server.',
     items: [
       { name: 'Node.js', icon: 'nodejs', role: 'Runtime JavaScript' },
-      { name: 'Express.js', icon: 'express', role: 'Framework REST API' },
       { name: 'PHP', icon: 'php', role: 'Pengembangan Sisi Server' },
+      { name: 'Laravel', icon: 'laravel', role: 'Framework PHP' },
     ],
   },
   {
     id: 'database',
     category: 'Database',
     code: '03',
-    summary: 'Perancangan tabel relasional, relasi data master, dan basis data dokumen.',
+    summary: 'Perancangan tabel relasional, relasi data master, dan pengelolaan data transaksi.',
     items: [
       { name: 'MySQL', icon: 'mysql', role: 'Basis Data Relasional' },
-      { name: 'PostgreSQL', icon: 'postgresql', role: 'Basis Data Relasional' },
-      { name: 'MongoDB', icon: 'mongodb', role: 'Basis Data Dokumen' },
     ],
   },
   {
     id: 'tools',
     category: 'Tools',
     code: '04',
-    summary: 'Perangkat harian untuk versi kode, pengujian API, dan desain antarmuka.',
+    summary: 'Perangkat harian untuk menulis kode, kontrol versi, kolaborasi repositori, dan desain UI.',
     items: [
+      { name: 'VS Code', icon: 'vscode', role: 'Editor Kode' },
+      { name: 'Antigravity IDE', icon: 'antigravity', role: 'IDE Pengembangan' },
       { name: 'Git', icon: 'git', role: 'Kontrol Versi' },
       { name: 'GitHub', icon: 'github', role: 'Repositori & Kolaborasi' },
-      { name: 'VS Code', icon: 'vscode', role: 'Editor Utama' },
-      { name: 'Postman', icon: 'postman', role: 'Pengujian Endpoint API' },
       { name: 'Figma', icon: 'figma', role: 'Wireframe & Desain UI' },
     ],
   },
@@ -365,7 +363,7 @@ export const EDUCATION = {
   status: 'Mahasiswa Aktif',
   location: 'Lamongan, Jawa Timur, Indonesia',
   summary:
-    'Berfokus pada prinsip rekayasa perangkat lunak, pemrograman web full-stack, perancangan basis data relasional maupun non-relasional, serta pengembangan aplikasi praktis untuk menyelesaikan permasalahan nyata.',
+    'Berfokus pada prinsip rekayasa perangkat lunak, pemrograman web full-stack, perancangan basis data relasional, serta pengembangan aplikasi praktis untuk menyelesaikan permasalahan nyata.',
   coursework: [
     'Pemrograman Web (Frontend & Backend)',
     'Sistem Manajemen Basis Data',
@@ -476,15 +474,15 @@ export const PROCESS_STEPS = [
     summary:
       'Membangun komponen antarmuka yang responsif, interaksi pencarian dan filter data, modal detail, serta validasi input langsung di sisi klien.',
     example: 'Contoh nyata: pencarian mahasiswa nama/NIM dan pengalih mode Kartu/Tabel di Portal Kelas TI.',
-    tools: ['HTML', 'CSS', 'JavaScript', 'React', 'Tailwind CSS'],
+    tools: ['HTML', 'CSS', 'JavaScript', 'React.js', 'Tailwind CSS'],
   },
   {
     step: '04',
     title: 'Backend',
     summary:
-      'Mengimplementasikan autentikasi berbasis peran, validasi sisi server, operasi CRUD, aturan bisnis seperti kuota pinjam, serta endpoint REST API.',
+      'Mengimplementasikan autentikasi berbasis peran, validasi sisi server, operasi CRUD, serta aturan bisnis seperti batas kuota pinjam.',
     example: 'Contoh nyata: validasi kuota maksimal 3 barang aktif dan alur verifikasi admin di sistem Sarpras.',
-    tools: ['PHP', 'Node.js', 'Express.js'],
+    tools: ['PHP', 'Laravel', 'Node.js'],
   },
   {
     step: '05',
@@ -492,15 +490,15 @@ export const PROCESS_STEPS = [
     summary:
       'Merancang tabel dan relasi antar entitas agar data master, transaksi, jadwal, serta log aktivitas tersimpan konsisten dan cepat saat dicari atau direkap.',
     example: 'Contoh nyata: relasi tahun ajaran, 36 rombel, penugasan wali kelas, presensi, dan nilai di MySQL.',
-    tools: ['MySQL', 'PostgreSQL', 'MongoDB'],
+    tools: ['MySQL'],
   },
   {
     step: '06',
     title: 'Pengujian',
     summary:
-      'Menguji alur login lintas peran, kasus input kosong atau berlebih, respons endpoint API di Postman, serta pengecekan tampilan di berbagai ukuran layar.',
+      'Menguji alur login lintas peran, kasus input kosong atau berlebih, konsistensi data di MySQL, serta pengecekan tampilan di berbagai ukuran layar.',
     example: 'Contoh nyata: uji batas akses antar portal Admin/Guru/Siswa dan validasi input formulir.',
-    tools: ['Postman', 'VS Code'],
+    tools: ['VS Code', 'Antigravity IDE'],
   },
   {
     step: '07',

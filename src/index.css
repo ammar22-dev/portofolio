@@ -1,50 +1,177 @@
 @import "tailwindcss";
 
 @theme {
-  /* Carbon Obsidian + Burnished Copper + Mineral Teal Editorial Palette */
-  --color-bg-primary: #0C0E10;
-  --color-bg-secondary: #13161A;
-  --color-bg-card: #191D23;
-  --color-border-subtle: #262B33;
-  --color-border-strong: #373E4A;
-  --color-accent-primary: #D97745;
-  --color-accent-primary-hover: #E58856;
-  --color-accent-secondary: #67B7B2;
-  --color-text-primary: #F3F4F2;
-  --color-text-secondary: #A9B0BA;
-  --color-text-muted: #8A929F;
-  --color-status-success: #34D399;
-  --color-status-error: #F87171;
-
   /* Swiss-Indonesian Editorial Tech Typography */
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Core Surfaces & Hairlines (Carbon Obsidian) */
+  --surface-ground: #0C0E10;
+  --surface-band: #13161A;
+  --surface-card: #181C22;
+  --surface-hover: #1F242C;
+  --surface-elevated: #14181E;
+  --surface-scrim: rgba(12, 14, 16, 0.82);
+
+  --border-subtle: #262B33;
+  --border-strong: #3B4350;
+
+  /* Ink Hierarchy (all >= 4.5:1 WCAG AA) */
+  --ink-primary: #F3F4F2;
+  --ink-secondary: #AEB5BF;
+  --ink-muted: #8E97A4;
+  --ink-tag: #CFD4DC;
+
+  /* Focal Copper & Mineral Teal Accents */
+  --accent-primary: #D97745;
+  --accent-primary-hover: #E58856;
+  --accent-on-primary: #0C0E10;
+  --accent-text: #E58856;
+  --accent-secondary: #67B7B2;
+  --accent-selection: rgba(217, 119, 69, 0.30);
+
+  /* Semantic Status */
+  --status-success: #34D399;
+  --status-error: #F87171;
+
+  /* Targeted Liquid Glass Optics (R-10: Navbar + Hero Portrait Frame only) */
+  --glass-nav-bg: rgba(18, 22, 27, 0.72);
+  --glass-nav-bg-scrolled: rgba(16, 20, 25, 0.82);
+  --glass-nav-border: rgba(255, 255, 255, 0.11);
+  --glass-nav-specular-top: rgba(255, 255, 255, 0.16);
+  --glass-nav-specular-bottom: rgba(255, 255, 255, 0.04);
+  --glass-nav-sheen: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.015) 45%,
+    rgba(217, 119, 69, 0.05) 100%
+  );
+  --glass-nav-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+
+  --glass-frame-bg: rgba(24, 28, 34, 0.66);
+  --glass-frame-border: rgba(255, 255, 255, 0.13);
+  --glass-frame-specular: rgba(255, 255, 255, 0.20);
+  --glass-frame-shadow: 0 22px 48px -20px rgba(0, 0, 0, 0.72);
+
+  /* Focal Portrait Refraction Backdrop (localized behind Hero portrait only) */
+  --hero-refract-a: rgba(217, 119, 69, 0.22);
+  --hero-refract-b: rgba(103, 183, 178, 0.18);
+
+  /* Specular Editorial Card Rim (no blur, matches glass language) */
+  --card-specular: rgba(255, 255, 255, 0.06);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --dialog-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.75);
+  --spotlight-tint: rgba(217, 119, 69, 0.09);
+
+  /* Scrollbar */
+  --scrollbar-track: #0C0E10;
+  --scrollbar-thumb: #2B313B;
+  --scrollbar-thumb-hover: #3F4756;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Core Surfaces & Hairlines (Warm Alabaster & Porcelain) */
+  --surface-ground: #F6F4EF;
+  --surface-band: #ECE9E1;
+  --surface-card: #FFFFFF;
+  --surface-hover: #F2EFE9;
+  --surface-elevated: #FFFFFF;
+  --surface-scrim: rgba(22, 24, 28, 0.56);
+
+  --border-subtle: #DAD5CA;
+  --border-strong: #B8B1A3;
+
+  /* Ink Hierarchy (all >= 4.5:1 WCAG AA) */
+  --ink-primary: #16181C;
+  --ink-secondary: #474D57;
+  --ink-muted: #5F6672;
+  --ink-tag: #343A44;
+
+  /* Focal Deep Copper & Mineral Teal Accents */
+  --accent-primary: #B85322;
+  --accent-primary-hover: #9E4419;
+  --accent-on-primary: #FFFFFF;
+  --accent-text: #A6491C;
+  --accent-secondary: #146C68;
+  --accent-selection: rgba(184, 83, 34, 0.20);
+
+  /* Semantic Status (verified >= 5.18:1 on all light surfaces) */
+  --status-success: #0E6B49;
+  --status-error: #B92424;
+
+  /* Targeted Liquid Glass Optics (Light Porcelain Frost) */
+  --glass-nav-bg: rgba(255, 255, 255, 0.68);
+  --glass-nav-bg-scrolled: rgba(255, 255, 255, 0.80);
+  --glass-nav-border: rgba(22, 24, 28, 0.09);
+  --glass-nav-specular-top: rgba(255, 255, 255, 0.95);
+  --glass-nav-specular-bottom: rgba(22, 24, 28, 0.06);
+  --glass-nav-sheen: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(184, 83, 34, 0.06) 100%
+  );
+  --glass-nav-shadow: 0 12px 32px -14px rgba(22, 24, 28, 0.16);
+
+  --glass-frame-bg: rgba(255, 255, 255, 0.66);
+  --glass-frame-border: rgba(255, 255, 255, 0.85);
+  --glass-frame-specular: rgba(255, 255, 255, 0.96);
+  --glass-frame-shadow: 0 22px 44px -20px rgba(22, 24, 28, 0.18);
+
+  /* Focal Portrait Refraction Backdrop */
+  --hero-refract-a: rgba(184, 83, 34, 0.18);
+  --hero-refract-b: rgba(20, 108, 104, 0.16);
+
+  /* Specular Editorial Card Rim */
+  --card-specular: rgba(255, 255, 255, 0.9);
+  --card-shadow: 0 2px 10px -4px rgba(22, 24, 28, 0.07);
+  --dialog-shadow: 0 24px 60px -16px rgba(22, 24, 28, 0.25);
+  --spotlight-tint: rgba(184, 83, 34, 0.075);
+
+  /* Scrollbar */
+  --scrollbar-track: #F6F4EF;
+  --scrollbar-thumb: #CBC4B6;
+  --scrollbar-thumb-hover: #B2AA9B;
+}
+
 @layer base {
   html {
-    background-color: #0C0E10;
-    color: #F3F4F2;
+    background-color: var(--surface-ground);
+    color: var(--ink-primary);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    scroll-padding-top: 4.5rem;
+    scroll-padding-top: 5.5rem;
     overflow-x: clip;
     -webkit-text-size-adjust: 100%;
+    transition: background-color 220ms ease, color 220ms ease;
   }
 
   @media (min-width: 640px) {
     html {
-      scroll-padding-top: 5.5rem;
+      scroll-padding-top: 6.25rem;
     }
   }
 
   body {
-    background-color: #0C0E10;
-    color: #F3F4F2;
+    background-color: var(--surface-ground);
+    color: var(--ink-primary);
     margin: 0;
     overflow-x: clip;
     min-width: 0;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  ::selection {
+    background-color: var(--accent-selection);
+    color: var(--ink-primary);
   }
 
   a[href],
@@ -83,11 +210,72 @@
     font-family: var(--font-mono);
   }
 
-  /* Accessible keyboard focus indicator */
+  /* Accessible keyboard focus indicator (verified >= 5.1:1 in both themes) */
   :focus-visible {
-    outline: 2px solid #67B7B2;
+    outline: 2px solid var(--accent-secondary);
     outline-offset: 2px;
   }
+}
+
+/* Liquid Glass Focal Surface #1: Floating Navbar (Desktop top bar / Mobile bottom dock) */
+.liquid-glass-nav {
+  background-color: var(--glass-nav-bg);
+  background-image: var(--glass-nav-sheen);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-nav-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-nav-specular-top),
+    inset 0 -1px 0 var(--glass-nav-specular-bottom),
+    var(--glass-nav-shadow);
+}
+
+.liquid-glass-nav[data-scrolled="true"] {
+  background-color: var(--glass-nav-bg-scrolled);
+}
+
+/* Mobile top bar stays crisp solid so backdrop-filter stays strictly on the Bottom Dock + Portrait (R-10) */
+.nav-top-shell {
+  background-color: var(--surface-ground);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+@media (min-width: 768px) {
+  .nav-top-shell {
+    background-color: var(--glass-nav-bg);
+    background-image: var(--glass-nav-sheen);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--glass-nav-border);
+    box-shadow:
+      inset 0 1px 0 var(--glass-nav-specular-top),
+      inset 0 -1px 0 var(--glass-nav-specular-bottom),
+      var(--glass-nav-shadow);
+  }
+
+  .nav-top-shell[data-scrolled="true"] {
+    background-color: var(--glass-nav-bg-scrolled);
+  }
+}
+
+/* Liquid Glass Focal Surface #2: Hero Portrait Frame */
+.liquid-glass-frame {
+  background-color: var(--glass-frame-bg);
+  background-image: var(--glass-nav-sheen);
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  border: 1px solid var(--glass-frame-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-frame-specular),
+    inset 0 -1px 0 var(--glass-nav-specular-bottom),
+    var(--glass-frame-shadow);
+}
+
+/* Editorial Specular Card (solid surface + optical top rim, zero extra blur) */
+.editorial-card {
+  box-shadow:
+    inset 0 1px 0 var(--card-specular),
+    var(--card-shadow);
 }
 
 /* Hide scrollbars cleanly on touch-scrollable tab strips */
@@ -107,21 +295,23 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #0C0E10;
+  background: var(--scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #262B33;
+  background: var(--scrollbar-thumb);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #373E4A;
+  background: var(--scrollbar-thumb-hover);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html,
+  body {
     scroll-behavior: auto;
+    transition: none;
   }
 }
 
@@ -139,12 +329,12 @@ html.lenis body {
   overscroll-behavior: contain;
 }
 
-/* Command Palette (cmdk) styling aligned with DESIGN.md tokens */
+/* Command Palette (cmdk) styling aligned with dual-theme tokens */
 .cmdk-group [cmdk-group-heading] {
   padding: 0.375rem 0.625rem;
   font-size: 0.75rem;
   font-weight: 500;
-  color: #8A929F;
+  color: var(--ink-muted);
 }
 
 .cmdk-item {
@@ -157,18 +347,18 @@ html.lenis body {
   border-radius: 0.5rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #F3F4F2;
+  color: var(--ink-primary);
   border: 1px solid transparent;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .cmdk-item[data-selected="true"] {
-  background-color: #191D23;
-  border-color: #373E4A;
+  background-color: var(--surface-hover);
+  border-color: var(--border-strong);
 }
 
 .cmdk-item[data-selected="true"] svg {
-  color: #D97745;
+  color: var(--accent-text);
 }
 
 .cmdk-item:active {

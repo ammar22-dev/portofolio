@@ -1,18 +1,32 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
-import { FileText, Menu, Search, X } from 'lucide-react';
+import {
+  FileText,
+  FolderKanban,
+  Home,
+  Mail,
+  Moon,
+  Search,
+  Sun,
+  User,
+} from 'lucide-react';
 import { RouteLink } from '../context/RouterContext';
 import { useRouter } from '../context/useRouter';
+import { useTheme } from '../context/useTheme';
 import { NAV_ITEMS, PROFILE } from '../data/portfolioData';
+
+const MOBILE_NAV_ICONS = {
+  '/': Home,
+  '/proyek': FolderKanban,
+  '/tentang': User,
+  '/kontak': Mail,
+};
 
 export function Navbar({ onOpenCommand }) {
   const { currentPath } = useRouter();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
   const [scrolled, setScrolled] = useState(false);
   const prefersReducedMotion = useReducedMotion();
-  const toggleBtnRef = useRef(null);
-  const firstDrawerLinkRef = useRef(null);
-  const wasOpenRef = useRef(false);
 
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
@@ -31,238 +45,221 @@ export function Navbar({ onOpenCommand }) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape' && mobileOpen) {
-        setMobileOpen(false);
-      }
-    };
-    const onResize = () => {
-      if (window.innerWidth >= 768) setMobileOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('resize', onResize, { passive: true });
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('resize', onResize);
-    };
-  }, [mobileOpen]);
-
-  useEffect(() => {
-    if (mobileOpen) {
-      wasOpenRef.current = true;
-      window.requestAnimationFrame(() => {
-        firstDrawerLinkRef.current?.focus();
-      });
-    } else if (wasOpenRef.current) {
-      wasOpenRef.current = false;
-      toggleBtnRef.current?.focus();
-    }
-  }, [mobileOpen]);
-
-  const handleNavClick = () => {
-    setMobileOpen(false);
-  };
+  const isDark = theme === 'dark';
+  const themeActionLabel = isDark ? 'Beralih ke mode terang' : 'Beralih ke mode gelap';
 
   return (
-    <header
-      className={`fixed top-0 inset-x-0 z-50 transition-colors duration-200 ${
-        scrolled || mobileOpen
-          ? 'bg-[#0C0E10]/94 backdrop-blur-md border-b border-[#262B33] shadow-lg shadow-black/25'
-          : 'bg-[#0C0E10] border-b border-[#262B33]/60'
-      }`}
-    >
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-[#D97745] focus:text-[#0C0E10] focus:rounded-lg text-sm font-medium"
-      >
-        Lewati ke konten utama
-      </a>
-
-      <nav
-        aria-label="Navigasi Utama"
-        className="max-w-7xl mx-auto px-4 sm:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-3"
-      >
-        {/* Brand Monogram */}
-        <RouteLink
-          to="/"
-          onClick={handleNavClick}
-          className="group min-h-[44px] flex items-center gap-2.5 sm:gap-3 min-w-0 rounded-lg active:opacity-85 transition-opacity"
+    <>
+      {/* Top Header: Solid Compact Bar on Mobile (< md) / Floating Liquid Glass Bar on Tablet & Desktop (md+) */}
+      <header className="fixed top-0 inset-x-0 z-40 md:px-6 md:pt-3.5 pointer-events-none">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:pointer-events-auto focus:fixed focus:top-4 focus:left-4 focus:z-[70] focus:px-4 focus:py-2.5 focus:bg-[var(--accent-primary)] focus:text-[var(--accent-on-primary)] focus:rounded-lg text-sm font-semibold"
         >
-          <span className="w-9 h-9 rounded-lg bg-[#191D23] border border-[#262B33] group-hover:border-[#D97745]/70 transition-colors duration-200 flex items-center justify-center font-mono text-xs font-semibold text-[#F3F4F2] shrink-0">
-            {PROFILE.monogram}
-          </span>
-          <div className="flex flex-col min-w-0">
-            <span className="font-display text-sm font-semibold text-[#F3F4F2] tracking-tight leading-none truncate">
-              {PROFILE.shortName}
-            </span>
-            <span className="text-xs text-[#8A929F] mt-1 leading-none truncate">
-              Full Stack Developer
-            </span>
-          </div>
-        </RouteLink>
+          Lewati ke konten utama
+        </a>
 
-        {/* Tablet & Desktop Links (visible from md / 768px upward) */}
-        <ul className="hidden md:flex items-center gap-1">
+        <div
+          data-scrolled={scrolled ? 'true' : 'false'}
+          className="pointer-events-auto max-w-7xl mx-auto md:rounded-2xl nav-top-shell overflow-hidden transition-colors duration-200"
+        >
+          <nav
+            aria-label="Navigasi Utama"
+            className="px-3.5 sm:px-5 h-14 md:h-16 flex items-center justify-between gap-2 sm:gap-3"
+          >
+            {/* Brand Monogram */}
+            <RouteLink
+              to="/"
+              className="group min-h-[44px] flex items-center gap-2.5 min-w-0 rounded-lg active:opacity-85 transition-opacity"
+            >
+              <span className="w-9 h-9 rounded-lg bg-[var(--surface-card)] border border-[var(--border-subtle)] group-hover:border-[var(--accent-primary)] transition-colors duration-200 flex items-center justify-center font-mono text-xs font-semibold text-[var(--ink-primary)] shrink-0">
+                {PROFILE.monogram}
+              </span>
+              <div className="flex flex-col min-w-0">
+                <span className="font-display text-sm font-semibold text-[var(--ink-primary)] tracking-tight leading-none truncate">
+                  {PROFILE.shortName}
+                </span>
+                <span className="hidden min-[380px]:block text-xs text-[var(--ink-muted)] mt-1 leading-none truncate">
+                  Full Stack Developer
+                </span>
+              </div>
+            </RouteLink>
+
+            {/* Tablet & Desktop Primary Links */}
+            <ul className="hidden md:flex items-center gap-1">
+              {NAV_ITEMS.map((item) => {
+                const isActive = currentPath === item.path;
+                return (
+                  <li key={item.path}>
+                    <RouteLink
+                      to={item.path}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`relative isolate inline-flex items-center min-h-[44px] px-3.5 lg:px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 active:opacity-80 ${
+                        isActive
+                          ? 'text-[var(--ink-primary)]'
+                          : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="nav-active-pill"
+                          transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                          aria-hidden="true"
+                          className="absolute inset-0 z-0 rounded-lg bg-[var(--surface-card)] border border-[var(--border-subtle)] editorial-card"
+                        />
+                      )}
+                      <span className="relative z-10">{item.label}</span>
+                    </RouteLink>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {/* Desktop Utility Actions */}
+            <div className="hidden md:flex items-center gap-2 shrink-0">
+              {onOpenCommand && (
+                <button
+                  type="button"
+                  onClick={onOpenCommand}
+                  aria-label="Buka pencarian cepat (Ctrl+K)"
+                  className="inline-flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium bg-[var(--surface-card)] text-[var(--ink-secondary)] border border-[var(--border-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] active:scale-[0.98] transition-all duration-150"
+                >
+                  <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Cari</span>
+                  <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded-md bg-[var(--surface-band)] border border-[var(--border-subtle)] font-mono text-[11px] text-[var(--ink-muted)]">
+                    Ctrl K
+                  </kbd>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={themeActionLabel}
+                aria-pressed={!isDark}
+                title={themeActionLabel}
+                className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-[var(--surface-card)] text-[var(--ink-secondary)] border border-[var(--border-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] active:scale-95 transition-all duration-150 shrink-0"
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={theme}
+                    initial={prefersReducedMotion ? false : { rotate: -30, opacity: 0, scale: 0.8 }}
+                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                    exit={prefersReducedMotion ? undefined : { rotate: 30, opacity: 0, scale: 0.8 }}
+                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                    className="inline-flex"
+                  >
+                    {isDark ? (
+                      <Sun className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <Moon className="w-4 h-4" aria-hidden="true" />
+                    )}
+                  </motion.span>
+                </AnimatePresence>
+              </button>
+
+              <a
+                href={PROFILE.cvRequestMailto}
+                title="Kirim email untuk meminta CV"
+                className="inline-flex items-center gap-2 min-h-[44px] px-3.5 lg:px-4 py-2 rounded-lg text-sm font-medium bg-[var(--surface-card)] text-[var(--ink-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] active:scale-[0.98] transition-all duration-150"
+              >
+                <FileText className="w-4 h-4 text-[var(--ink-secondary)]" aria-hidden="true" />
+                <span>Minta CV</span>
+              </a>
+            </div>
+
+            {/* Mobile Top Utility Actions: Theme Toggle + Quick Search + Compact CV Action */}
+            <div className="md:hidden flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={themeActionLabel}
+                aria-pressed={!isDark}
+                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg bg-[var(--surface-card)] border border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] active:scale-95 transition-all duration-150 shrink-0"
+              >
+                {isDark ? (
+                  <Sun className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <Moon className="w-4 h-4" aria-hidden="true" />
+                )}
+              </button>
+
+              {onOpenCommand && (
+                <button
+                  type="button"
+                  onClick={onOpenCommand}
+                  aria-label="Buka pencarian cepat"
+                  className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg bg-[var(--surface-card)] border border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] active:scale-95 transition-all duration-150 shrink-0"
+                >
+                  <Search className="w-4 h-4" aria-hidden="true" />
+                </button>
+              )}
+
+              <a
+                href={PROFILE.cvRequestMailto}
+                aria-label="Minta CV via email"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-lg text-xs font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.98] transition-all duration-150 shrink-0"
+              >
+                <FileText className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>CV</span>
+              </a>
+            </div>
+          </nav>
+
+          {/* Subtle Reading Progress Bar */}
+          {!prefersReducedMotion && (
+            <motion.div
+              aria-hidden="true"
+              style={{ scaleX: smoothProgress, transformOrigin: '0% 50%' }}
+              className="h-[2px] w-full bg-[var(--accent-primary)]"
+            />
+          )}
+        </div>
+      </header>
+
+      {/* Mobile Floating Liquid Glass Bottom Navbar (Focal Glass Surface #1 on < md) */}
+      <nav
+        aria-label="Navigasi Bawah Mobile"
+        className="md:hidden fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 pointer-events-none"
+      >
+        <ul className="pointer-events-auto max-w-md mx-auto grid grid-cols-4 gap-1 p-1.5 rounded-2xl liquid-glass-nav">
           {NAV_ITEMS.map((item) => {
+            const Icon = MOBILE_NAV_ICONS[item.path] || Home;
             const isActive = currentPath === item.path;
             return (
-              <li key={item.path}>
+              <li key={item.path} className="min-w-0">
                 <RouteLink
                   to={item.path}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative isolate inline-flex items-center min-h-[44px] px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 active:opacity-80 ${
+                  className={`relative isolate flex flex-col items-center justify-center gap-1 min-h-[52px] px-1.5 py-1.5 rounded-xl text-[11px] font-medium transition-colors duration-150 active:scale-[0.97] ${
                     isActive
-                      ? 'text-[#F3F4F2]'
-                      : 'text-[#A9B0BA] hover:text-[#F3F4F2]'
+                      ? 'text-[var(--ink-primary)] font-semibold'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
                   {isActive && (
                     <motion.span
-                      layoutId="nav-active-pill"
-                      transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                      layoutId="mobile-bottom-active-pill"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                       aria-hidden="true"
-                      className="absolute inset-0 z-0 rounded-lg bg-[#191D23] border border-[#262B33]"
+                      className="absolute inset-0 z-0 rounded-xl bg-[var(--surface-card)] border border-[var(--border-subtle)] editorial-card"
                     />
                   )}
-                  <span className="relative z-10">{item.label}</span>
+                  <Icon
+                    className={`relative z-10 w-4 h-4 shrink-0 transition-colors ${
+                      isActive ? 'text-[var(--accent-text)]' : 'text-[var(--ink-secondary)]'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span className="relative z-10 leading-none truncate max-w-full">
+                    {item.label}
+                  </span>
                 </RouteLink>
               </li>
             );
           })}
         </ul>
-
-        {/* Right Actions */}
-        <div className="hidden md:flex items-center gap-2.5 shrink-0">
-          {onOpenCommand && (
-            <button
-              type="button"
-              onClick={onOpenCommand}
-              aria-label="Buka pencarian cepat (Ctrl+K)"
-              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-lg text-sm font-medium bg-[#13161A] text-[#A9B0BA] border border-[#262B33] hover:text-[#F3F4F2] hover:border-[#373E4A] hover:bg-[#191D23] active:scale-[0.98] transition-all duration-150"
-            >
-              <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Cari</span>
-              <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded-md bg-[#0C0E10] border border-[#262B33] font-mono text-[11px] text-[#8A929F]">
-                Ctrl K
-              </kbd>
-            </button>
-          )}
-          <a
-            href={PROFILE.cvRequestMailto}
-            title="Kirim email untuk meminta CV"
-            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg text-sm font-medium bg-[#191D23] text-[#F3F4F2] border border-[#262B33] hover:border-[#373E4A] hover:bg-[#1F242C] active:scale-[0.98] transition-all duration-150"
-          >
-            <FileText className="w-4 h-4 text-[#A9B0BA]" aria-hidden="true" />
-            <span>Minta CV</span>
-          </a>
-        </div>
-
-        {/* Mobile Actions: Quick Search + Menu Toggle (44px+ touch targets with gap) */}
-        <div className="md:hidden flex items-center gap-2 shrink-0">
-          {onOpenCommand && (
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenCommand();
-              }}
-              aria-label="Buka pencarian cepat"
-              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg bg-[#13161A] border border-[#262B33] text-[#A9B0BA] hover:text-[#F3F4F2] hover:border-[#373E4A] active:scale-[0.98] transition-all duration-150 shrink-0"
-            >
-              <Search className="w-4 h-4" aria-hidden="true" />
-            </button>
-          )}
-          <button
-            ref={toggleBtnRef}
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-menu"
-            aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-3 rounded-lg bg-[#13161A] border border-[#262B33] text-sm font-medium text-[#F3F4F2] hover:border-[#373E4A] active:scale-[0.98] transition-all duration-150 shrink-0"
-          >
-            {mobileOpen ? (
-              <>
-                <X className="w-4 h-4" aria-hidden="true" />
-                <span>Tutup</span>
-              </>
-            ) : (
-              <>
-                <Menu className="w-4 h-4" aria-hidden="true" />
-                <span>Menu</span>
-              </>
-            )}
-          </button>
-        </div>
       </nav>
-
-      {/* Subtle Reading Progress Bar */}
-      {!prefersReducedMotion && (
-        <motion.div
-          aria-hidden="true"
-          style={{ scaleX: smoothProgress, transformOrigin: '0% 50%' }}
-          className="h-[2px] w-full bg-[#D97745]/85"
-        />
-      )}
-
-      {/* Animated Mobile Backdrop & Drawer (solid translucent scrim, no extra blur) */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div
-              aria-hidden="true"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.18 }}
-              onClick={() => setMobileOpen(false)}
-              className="md:hidden fixed inset-0 top-16 sm:top-[72px] bg-[#0C0E10]/75 z-40"
-            />
-            <motion.div
-              id="mobile-menu"
-              initial={prefersReducedMotion ? false : { opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="md:hidden relative z-50 bg-[#0C0E10] border-b border-[#262B33] px-4 sm:px-8 pb-6 pt-3 max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-4.5rem)] overflow-y-auto shadow-xl shadow-black/40"
-            >
-              <ul className="space-y-1.5">
-                {NAV_ITEMS.map((item, idx) => {
-                  const isActive = currentPath === item.path;
-                  return (
-                    <li key={item.path}>
-                      <RouteLink
-                        ref={idx === 0 ? firstDrawerLinkRef : undefined}
-                        to={item.path}
-                        aria-current={isActive ? 'page' : undefined}
-                        onClick={handleNavClick}
-                        className={`flex items-center justify-between px-4 min-h-[44px] py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 active:bg-[#191D23] ${
-                          isActive
-                            ? 'bg-[#191D23] text-[#F3F4F2] border-l-2 border-[#D97745]'
-                            : 'text-[#A9B0BA] hover:text-[#F3F4F2] hover:bg-[#13161A]'
-                        }`}
-                      >
-                        <span>{item.label}</span>
-                      </RouteLink>
-                    </li>
-                  );
-                })}
-              </ul>
-              <div className="mt-4 pt-4 border-t border-[#262B33]">
-                <a
-                  href={PROFILE.cvRequestMailto}
-                  onClick={handleNavClick}
-                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] active:scale-[0.99] transition-all duration-150"
-                >
-                  <FileText className="w-4 h-4" aria-hidden="true" />
-                  <span>Minta CV via Email</span>
-                </a>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-    </header>
+    </>
   );
 }

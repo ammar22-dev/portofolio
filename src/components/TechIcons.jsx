@@ -1,6 +1,6 @@
 /**
  * Monochrome vector brand icons for each technology in the stack,
- * harmonized with the editorial obsidian palette via currentColor.
+ * harmonized with the dual-theme editorial palette via currentColor.
  */
 export function TechIcon({ name, className = 'w-4 h-4' }) {
   switch (name) {
@@ -59,18 +59,18 @@ export function TechIcon({ name, className = 'w-4 h-4' }) {
           <path d="M9.2 14.8V9.2L14.8 14.8V9.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
-    case 'express':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <rect x="3" y="4.5" width="18" height="15" rx="2" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M7 9.5H11.5M7 12H10.5M7 14.5H11.5M13.5 9.5L17 14.5M17 9.5L13.5 14.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-      );
     case 'php':
       return (
         <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
           <ellipse cx="12" cy="12" rx="9.5" ry="6" stroke="currentColor" strokeWidth="1.6" />
           <path d="M6.8 14.2V9.8H8.6C9.5 9.8 10 10.3 10 11.1C10 11.9 9.5 12.4 8.6 12.4H6.8M11.6 9.8V14.2M11.6 11.8H14M14 9.8V14.2M15.8 14.2V9.8H17.5C18.3 9.8 18.8 10.3 18.8 11.1C18.8 11.9 18.3 12.4 17.5 12.4H15.8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'laravel':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path d="M3.5 6.5L7.5 4.2L11.5 6.5V14.5L15.5 12.2L19.5 14.5V18.2L11.5 21L3.5 16.5V6.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M3.5 6.5L7.5 8.8L11.5 6.5M7.5 8.8V16.8L11.5 14.5M15.5 12.2V16.2L11.5 18.5" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
         </svg>
       );
     case 'mysql':
@@ -79,32 +79,6 @@ export function TechIcon({ name, className = 'w-4 h-4' }) {
           <ellipse cx="12" cy="6" rx="7.5" ry="3" stroke="currentColor" strokeWidth="1.6" />
           <path d="M4.5 6V18C4.5 19.66 7.86 21 12 21C16.14 21 19.5 19.66 19.5 18V6" stroke="currentColor" strokeWidth="1.6" />
           <path d="M4.5 12C4.5 13.66 7.86 15 12 15C16.14 15 19.5 13.66 19.5 12" stroke="currentColor" strokeWidth="1.6" />
-        </svg>
-      );
-    case 'postgresql':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path
-            d="M12 4C8.2 4 5.5 6.5 5.5 10.3C5.5 13.5 7.4 16 10.2 16.5V19.5C10.2 20.3 11 21 11.8 20.8C12.7 20.6 13.2 19.8 13.2 18.8V16.6C16.3 16.2 18.5 13.6 18.5 10.3C18.5 6.5 15.8 4 12 4Z"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinejoin="round"
-          />
-          <circle cx="9.8" cy="9.5" r="0.9" fill="currentColor" />
-          <circle cx="14.2" cy="9.5" r="0.9" fill="currentColor" />
-          <path d="M12 11.5V15.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-      );
-    case 'mongodb':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path
-            d="M12 3C12 3 17 7.5 17 13C17 16.6 14.5 19.2 12 20.5C9.5 19.2 7 16.6 7 13C7 7.5 12 3 12 3Z"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinejoin="round"
-          />
-          <path d="M12 8V21.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
       );
     case 'git':
@@ -136,11 +110,12 @@ export function TechIcon({ name, className = 'w-4 h-4' }) {
           <path d="M16.5 3.5V20.5" stroke="currentColor" strokeWidth="1.4" />
         </svg>
       );
-    case 'postman':
+    case 'antigravity':
       return (
         <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M9.5 14.5L15.5 8.5M11.5 8.5H15.5V12.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M5.5 19L12 4.5L18.5 19" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M8.4 13.8C10.5 12.6 13.5 12.6 15.6 13.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <circle cx="12" cy="9.2" r="1.1" fill="currentColor" />
         </svg>
       );
     case 'figma':

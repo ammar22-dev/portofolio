@@ -39,7 +39,7 @@ export function TechStack() {
     <section
       id="stack"
       aria-labelledby="stack-heading"
-      className="py-12 sm:py-16 bg-[#13161A] border-b border-[#262B33]"
+      className="py-14 sm:py-18 bg-[var(--surface-band)] border-b border-[var(--border-subtle)] transition-colors duration-200"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <SectionHeader
@@ -51,11 +51,11 @@ export function TechStack() {
           description="Bahasa pemrograman, framework, basis data, dan tools yang digunakan pada proyek kuliah maupun proyek pribadi."
         />
 
-        {/* Interactive Filter Tabs with Framer Motion spring pill & Arrow-key support */}
+        {/* Interactive Filter Tabs */}
         <div
           role="tablist"
           aria-label="Filter kategori teknologi"
-          className="flex flex-wrap items-center gap-2 pb-5 border-b border-[#262B33]"
+          className="flex flex-wrap items-center gap-2 pb-6 border-b border-[var(--border-subtle)]"
         >
           {FILTER_OPTIONS.map((option, idx) => {
             const isSelected = activeFilter === option.id;
@@ -80,8 +80,8 @@ export function TechStack() {
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
                 className={`relative isolate min-h-[44px] px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-150 active:scale-[0.98] ${
                   isSelected
-                    ? 'text-[#0C0E10] font-semibold border border-[#D97745]'
-                    : 'bg-[#0C0E10] text-[#A9B0BA] border border-[#262B33] hover:text-[#F3F4F2] hover:border-[#373E4A]'
+                    ? 'text-[var(--accent-on-primary)] font-semibold border border-[var(--accent-primary)]'
+                    : 'bg-[var(--surface-card)] text-[var(--ink-secondary)] border border-[var(--border-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
                 }`}
               >
                 {isSelected && (
@@ -89,14 +89,16 @@ export function TechStack() {
                     layoutId="tech-filter-pill"
                     transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                     aria-hidden="true"
-                    className="absolute inset-0 z-0 rounded-lg bg-[#D97745]"
+                    className="absolute inset-0 z-0 rounded-lg bg-[var(--accent-primary)]"
                   />
                 )}
                 <span className="relative z-10">
                   {option.label}{' '}
                   <span
                     className={`font-mono text-xs ${
-                      isSelected ? 'text-[#0C0E10]/80' : 'text-[#8A929F]'
+                      isSelected
+                        ? 'text-[var(--accent-on-primary)]/85'
+                        : 'text-[var(--ink-muted)]'
                     }`}
                   >
                     ({count})
@@ -107,8 +109,8 @@ export function TechStack() {
           })}
         </div>
 
-        {/* Architectural Grid */}
-        <Reveal className="pt-6">
+        {/* Structured Horizontal Spec Matrix (Category Left 4 cols + Aligned Tool Grid Right 8 cols) */}
+        <Reveal>
           <div
             id="tech-stack-panel"
             role="tabpanel"
@@ -121,44 +123,52 @@ export function TechStack() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
                 transition={{ duration: 0.18, ease: 'easeOut' }}
-                className={`grid grid-cols-1 ${
-                  visibleGroups.length > 1 ? 'md:grid-cols-2' : ''
-                } gap-x-10 gap-y-8`}
+                className="divide-y divide-[var(--border-subtle)]"
               >
                 {visibleGroups.map((group) => (
                   <div
                     key={group.id}
-                    className="min-w-0 pb-6 md:pb-0 border-b border-[#262B33] last:border-b-0 last:pb-0 md:border-b-0"
+                    className="py-7 first:pt-6 last:pb-0 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start"
                   >
-                    <div className="flex items-baseline justify-between gap-3">
-                      <h3 className="font-display text-lg font-semibold text-[#F3F4F2]">
-                        {group.category}
-                      </h3>
-                      <span className="font-mono text-xs text-[#8A929F] shrink-0">
-                        {group.items.length} tools
-                      </span>
+                    <div className="lg:col-span-4 min-w-0">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <div className="flex items-center gap-2.5">
+                          <span className="font-mono text-xs text-[var(--accent-text)]">
+                            {group.code}
+                          </span>
+                          <h3 className="font-display text-lg font-semibold text-[var(--ink-primary)]">
+                            {group.category}
+                          </h3>
+                        </div>
+                        <span className="font-mono text-xs text-[var(--ink-muted)] shrink-0">
+                          {group.items.length} tools
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-sm text-[var(--ink-secondary)] leading-relaxed">
+                        {group.summary}
+                      </p>
                     </div>
-                    <p className="mt-1 text-sm text-[#A9B0BA] leading-relaxed">
-                      {group.summary}
-                    </p>
 
-                    <div className="mt-3.5 flex flex-wrap gap-2">
+                    <div className="lg:col-span-8 min-w-0 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
                       {group.items.map((tech) => (
                         <div
                           key={tech.name}
-                          title={`${tech.name}: ${tech.role}`}
-                          className="group inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#0C0E10] border border-[#262B33] hover:border-[#373E4A] hover:-translate-y-0.5 transition-all duration-150 max-w-full"
+                          className="group flex items-center gap-3 px-3.5 py-3 rounded-lg bg-[var(--surface-card)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] editorial-card hover:-translate-y-0.5 transition-all duration-150 min-w-0"
                         >
-                          <TechIcon
-                            name={tech.icon}
-                            className="w-4 h-4 shrink-0 text-[#A9B0BA] group-hover:text-[#F3F4F2] transition-colors duration-150"
-                          />
-                          <span className="text-xs sm:text-[13px] font-medium text-[#F3F4F2] leading-snug">
-                            {tech.name}
-                          </span>
-                          <span className="hidden sm:inline text-xs text-[#8A929F] leading-snug">
-                            · {tech.role}
-                          </span>
+                          <div className="w-8 h-8 rounded-md bg-[var(--surface-band)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0">
+                            <TechIcon
+                              name={tech.icon}
+                              className="w-4 h-4 text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)] transition-colors duration-150"
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-[var(--ink-primary)] leading-tight truncate">
+                              {tech.name}
+                            </p>
+                            <p className="mt-0.5 text-xs text-[var(--ink-muted)] leading-tight truncate">
+                              {tech.role}
+                            </p>
+                          </div>
                         </div>
                       ))}
                     </div>

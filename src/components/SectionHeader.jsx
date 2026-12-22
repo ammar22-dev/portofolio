@@ -17,11 +17,11 @@ export function SectionHeader({
       {(eyebrow || index) && (
         <div className="flex items-center gap-2.5 mb-2.5">
           {index && (
-            <span className="font-mono text-xs text-[#8A929F]">{index}</span>
+            <span className="font-mono text-xs text-[var(--ink-muted)]">{index}</span>
           )}
-          <span className="h-px w-6 bg-[#D97745]" aria-hidden="true" />
+          <span className="h-px w-6 bg-[var(--accent-primary)]" aria-hidden="true" />
           {eyebrow && (
-            <span className="text-xs font-medium text-[#A9B0BA]">
+            <span className="text-xs font-medium text-[var(--ink-secondary)]">
               {eyebrow}
             </span>
           )}
@@ -30,12 +30,12 @@ export function SectionHeader({
       <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3 sm:gap-4">
         <Heading
           id={id}
-          className={`font-display ${headingSize} text-[#F3F4F2] tracking-tight leading-tight`}
+          className={`font-display ${headingSize} text-[var(--ink-primary)] tracking-tight leading-tight`}
         >
           {title}
         </Heading>
         {description && (
-          <p className="text-[#A9B0BA] text-sm sm:text-[0.95rem] max-w-lg leading-relaxed">
+          <p className="text-[var(--ink-secondary)] text-sm sm:text-[0.95rem] max-w-lg leading-relaxed">
             {description}
           </p>
         )}

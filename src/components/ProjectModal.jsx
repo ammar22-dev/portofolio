@@ -149,7 +149,7 @@ export function ProjectModal({ project, onClose }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-6 bg-[#0C0E10]/85"
+          className="fixed inset-0 z-[60] flex items-center justify-center p-2.5 sm:p-6 bg-[var(--surface-scrim)]"
           onClick={onClose}
         >
           <motion.div
@@ -159,16 +159,17 @@ export function ProjectModal({ project, onClose }) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.98, y: 8 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="relative w-full max-w-4xl max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto bg-[#13161A] border border-[#373E4A] rounded-xl shadow-2xl shadow-black/60"
+            style={{ boxShadow: 'var(--dialog-shadow)' }}
+            className="relative w-full max-w-4xl max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto bg-[var(--surface-elevated)] border border-[var(--border-strong)] rounded-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Sticky Header (solid surface, no extra blur) */}
-            <div className="sticky top-0 z-10 px-4 py-3 sm:px-6 sm:py-4 bg-[#13161A] border-b border-[#262B33] flex items-center justify-between gap-3">
+            {/* Modal Sticky Header (solid surface, no extra blur per R-10) */}
+            <div className="sticky top-0 z-10 px-4 py-3 sm:px-6 sm:py-4 bg-[var(--surface-elevated)] border-b border-[var(--border-subtle)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <span className="text-xs font-medium text-[#F3F4F2] px-2.5 py-1 rounded-md bg-[#191D23] border border-[#262B33] shrink-0">
+                <span className="text-xs font-medium text-[var(--ink-primary)] px-2.5 py-1 rounded-md bg-[var(--surface-band)] border border-[var(--border-subtle)] shrink-0">
                   Studi Kasus
                 </span>
-                <span className="font-mono text-xs text-[#A9B0BA] truncate">
+                <span className="font-mono text-xs text-[var(--ink-secondary)] truncate">
                   {project.type} · {project.year}
                 </span>
               </div>
@@ -177,7 +178,7 @@ export function ProjectModal({ project, onClose }) {
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup studi kasus"
-                className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-[#191D23] border border-[#262B33] text-[#A9B0BA] hover:text-[#F3F4F2] hover:border-[#373E4A] active:scale-95 transition-all duration-150 shrink-0"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-[var(--surface-band)] border border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] active:scale-95 transition-all duration-150 shrink-0"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -189,11 +190,11 @@ export function ProjectModal({ project, onClose }) {
               <div>
                 <h2
                   id="case-study-title"
-                  className="font-display text-xl sm:text-3xl font-bold text-[#F3F4F2] tracking-tight leading-snug"
+                  className="font-display text-xl sm:text-3xl font-bold text-[var(--ink-primary)] tracking-tight leading-snug"
                 >
                   {project.name}
                 </h2>
-                <p className="mt-2.5 sm:mt-3 text-[#A9B0BA] text-sm sm:text-base leading-relaxed">
+                <p className="mt-2.5 sm:mt-3 text-[var(--ink-secondary)] text-sm sm:text-base leading-relaxed">
                   {project.shortDescription}
                 </p>
               </div>
@@ -225,8 +226,8 @@ export function ProjectModal({ project, onClose }) {
                             onKeyDown={(e) => handleTabKeyDown(e, idx)}
                             className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors duration-150 active:scale-[0.98] ${
                               isSelected
-                                ? 'bg-[#D97745] text-[#0C0E10] font-semibold border-[#D97745]'
-                                : 'bg-[#0C0E10] text-[#A9B0BA] border-[#262B33] hover:text-[#F3F4F2] hover:border-[#373E4A]'
+                                ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] font-semibold border-[var(--accent-primary)]'
+                                : 'bg-[var(--surface-band)] text-[var(--ink-secondary)] border-[var(--border-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
                             }`}
                           >
                             {shot.label}
@@ -240,7 +241,7 @@ export function ProjectModal({ project, onClose }) {
                         type="button"
                         onClick={handlePrev}
                         aria-label="Tampilan sebelumnya"
-                        className="w-11 h-11 rounded-lg bg-[#0C0E10] border border-[#262B33] hover:border-[#373E4A] text-[#A9B0BA] hover:text-[#F3F4F2] active:scale-95 flex items-center justify-center transition-all duration-150"
+                        className="w-11 h-11 rounded-lg bg-[var(--surface-band)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] active:scale-95 flex items-center justify-center transition-all duration-150"
                       >
                         <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                       </button>
@@ -248,7 +249,7 @@ export function ProjectModal({ project, onClose }) {
                         type="button"
                         onClick={handleNext}
                         aria-label="Tampilan berikutnya"
-                        className="w-11 h-11 rounded-lg bg-[#0C0E10] border border-[#262B33] hover:border-[#373E4A] text-[#A9B0BA] hover:text-[#F3F4F2] active:scale-95 flex items-center justify-center transition-all duration-150"
+                        className="w-11 h-11 rounded-lg bg-[var(--surface-band)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] active:scale-95 flex items-center justify-center transition-all duration-150"
                       >
                         <ChevronRight className="w-4 h-4" aria-hidden="true" />
                       </button>
@@ -260,7 +261,7 @@ export function ProjectModal({ project, onClose }) {
                   id="modal-shot-panel"
                   role={hasMultipleShots ? 'tabpanel' : undefined}
                   aria-labelledby={hasMultipleShots ? `modal-shot-tab-${safeIndex}` : undefined}
-                  className={`rounded-xl overflow-hidden border border-[#262B33] bg-[#0C0E10] ${
+                  className={`rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-ground)] ${
                     project.aspectClass || 'aspect-[1024/486]'
                   }`}
                 >
@@ -282,7 +283,7 @@ export function ProjectModal({ project, onClose }) {
                 </div>
 
                 {currentShot.caption && (
-                  <p className="text-xs sm:text-sm text-[#A9B0BA] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed">
                     {currentShot.caption}
                   </p>
                 )}
@@ -290,22 +291,22 @@ export function ProjectModal({ project, onClose }) {
 
               {/* Problem & Architecture Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-                <div className="p-5 rounded-xl bg-[#191D23] border border-[#262B33]">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-[#F3F4F2] mb-2.5">
-                    <Wrench className="w-4 h-4 text-[#A9B0BA]" aria-hidden="true" />
+                <div className="p-5 rounded-xl bg-[var(--surface-band)] border border-[var(--border-subtle)]">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[var(--ink-primary)] mb-2.5">
+                    <Wrench className="w-4 h-4 text-[var(--ink-secondary)]" aria-hidden="true" />
                     <h3>Masalah yang Diselesaikan</h3>
                   </div>
-                  <p className="text-sm text-[#A9B0BA] leading-relaxed">
+                  <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
                     {project.problem}
                   </p>
                 </div>
 
-                <div className="p-5 rounded-xl bg-[#191D23] border border-[#262B33]">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-[#F3F4F2] mb-2.5">
-                    <Layers className="w-4 h-4 text-[#A9B0BA]" aria-hidden="true" />
+                <div className="p-5 rounded-xl bg-[var(--surface-band)] border border-[var(--border-subtle)]">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[var(--ink-primary)] mb-2.5">
+                    <Layers className="w-4 h-4 text-[var(--ink-secondary)]" aria-hidden="true" />
                     <h3>Arsitektur Teknis</h3>
                   </div>
-                  <p className="text-sm text-[#A9B0BA] leading-relaxed">
+                  <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
                     {project.architecture}
                   </p>
                 </div>
@@ -313,17 +314,17 @@ export function ProjectModal({ project, onClose }) {
 
               {/* Main Features */}
               <div>
-                <h3 className="text-sm font-semibold text-[#F3F4F2] mb-3.5">
+                <h3 className="text-sm font-semibold text-[var(--ink-primary)] mb-3.5">
                   Fitur Utama
                 </h3>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {project.features.map((feature, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-3 p-3.5 rounded-lg bg-[#0C0E10] border border-[#262B33] text-sm text-[#F3F4F2] leading-relaxed"
+                      className="flex items-start gap-3 p-3.5 rounded-lg bg-[var(--surface-band)] border border-[var(--border-subtle)] text-sm text-[var(--ink-primary)] leading-relaxed"
                     >
                       <CheckCircle2
-                        className="w-4 h-4 text-[#D97745] shrink-0 mt-0.5"
+                        className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-0.5"
                         aria-hidden="true"
                       />
                       <span>{feature}</span>
@@ -333,16 +334,16 @@ export function ProjectModal({ project, onClose }) {
               </div>
 
               {/* Stack & Direct Links */}
-              <div className="pt-6 border-t border-[#262B33] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+              <div className="pt-6 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
                 <div>
-                  <p className="text-xs font-medium text-[#8A929F] mb-2">
+                  <p className="text-xs font-medium text-[var(--ink-muted)] mb-2">
                     Stack Teknologi
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {project.stack.map((tech) => (
                       <span
                         key={tech}
-                        className="px-2.5 py-1 rounded-md text-xs font-mono text-[#F3F4F2] bg-[#191D23] border border-[#262B33]"
+                        className="px-2.5 py-1 rounded-md text-xs font-mono text-[var(--ink-tag)] bg-[var(--surface-band)] border border-[var(--border-subtle)]"
                       >
                         {tech}
                       </span>
@@ -353,14 +354,14 @@ export function ProjectModal({ project, onClose }) {
                 <div className="flex flex-wrap items-center gap-3 shrink-0">
                   {project.repoVisibility === 'private' ? (
                     <>
-                      <span className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-mono bg-[#0C0E10] text-[#A9B0BA] border border-[#262B33]">
+                      <span className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-mono bg-[var(--surface-band)] text-[var(--ink-secondary)] border border-[var(--border-subtle)]">
                         <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Repositori Privat</span>
                       </span>
                       <RouteLink
                         to="/kontak"
                         onClick={onClose}
-                        className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] active:scale-[0.98] transition-all duration-150"
+                        className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.98] transition-all duration-150"
                       >
                         <Mail className="w-4 h-4" aria-hidden="true" />
                         <span>Minta Demo</span>
@@ -372,7 +373,7 @@ export function ProjectModal({ project, onClose }) {
                         href={project.githubUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-[#191D23] text-[#F3F4F2] border border-[#262B33] hover:border-[#373E4A] active:scale-[0.98] transition-all duration-150"
+                        className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-[var(--surface-band)] text-[var(--ink-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] active:scale-[0.98] transition-all duration-150"
                       >
                         <GithubIcon className="w-4 h-4" />
                         <span>Repositori GitHub</span>
@@ -384,7 +385,7 @@ export function ProjectModal({ project, onClose }) {
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[#D97745] text-[#0C0E10] hover:bg-[#E58856] active:scale-[0.98] transition-all duration-150"
+                      className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.98] transition-all duration-150"
                     >
                       <ExternalLink className="w-4 h-4" aria-hidden="true" />
                       <span>Live Demo</span>

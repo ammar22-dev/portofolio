@@ -4,6 +4,7 @@ import { Toaster } from 'sonner';
 import { About } from './components/About';
 import { CommandPalette } from './components/CommandPalette';
 import { Contact } from './components/Contact';
+import { DevProcess } from './components/DevProcess';
 import { Education } from './components/Education';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
@@ -14,10 +15,13 @@ import { Projects } from './components/Projects';
 import { TechStack } from './components/TechStack';
 import { RouterProvider } from './context/RouterContext';
 import { SmoothScrollProvider } from './context/SmoothScrollContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { useRouter } from './context/useRouter';
+import { useTheme } from './context/useTheme';
 
 function PageView() {
   const { currentPath } = useRouter();
+  const { theme } = useTheme();
   const prefersReducedMotion = useReducedMotion();
   const [commandOpen, setCommandOpen] = useState(false);
   const [quickProject, setQuickProject] = useState(null);
@@ -44,6 +48,7 @@ function PageView() {
             <About standalone />
             <TechStack />
             <Education />
+            <DevProcess />
           </>
         );
       case '/kontak':
@@ -60,7 +65,7 @@ function PageView() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0C0E10] text-[#F3F4F2] flex flex-col overflow-x-clip">
+    <div className="min-h-screen bg-[var(--surface-ground)] text-[var(--ink-primary)] flex flex-col overflow-x-clip transition-colors duration-200">
       <Navbar onOpenCommand={() => setCommandOpen(true)} />
       <main id="main-content" className="flex-1">
         <AnimatePresence mode="wait">
@@ -91,14 +96,16 @@ function PageView() {
 
       <Toaster
         position="bottom-right"
-        theme="dark"
+        theme={theme}
+        mobileOffset={{ bottom: '88px' }}
         toastOptions={{
           style: {
-            background: '#13161A',
-            color: '#F3F4F2',
-            border: '1px solid #373E4A',
+            background: 'var(--surface-elevated)',
+            color: 'var(--ink-primary)',
+            border: '1px solid var(--border-strong)',
             borderRadius: '0.75rem',
             fontFamily: 'var(--font-sans)',
+            boxShadow: 'var(--dialog-shadow)',
           },
         }}
       />
@@ -108,11 +115,13 @@ function PageView() {
 
 export function App() {
   return (
-    <RouterProvider>
-      <SmoothScrollProvider>
-        <PageView />
-      </SmoothScrollProvider>
-    </RouterProvider>
+    <ThemeProvider>
+      <RouterProvider>
+        <SmoothScrollProvider>
+          <PageView />
+        </SmoothScrollProvider>
+      </RouterProvider>
+    </ThemeProvider>
   );
 }
 
