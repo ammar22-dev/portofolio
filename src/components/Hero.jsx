@@ -1,110 +1,195 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowRight,
+  Check,
+  Copy,
   Mail,
   MapPin,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { RouteLink } from '../context/RouterContext';
-import { PROFILE, PROJECTS } from '../data/portfolioData';
-import { MagneticAction, SpotlightCard, TiltFrame } from './MotionPrimitives';
+import { PROFILE, PROJECTS, TECH_STACK } from '../data/portfolioData';
+import { MagneticAction, MaskLine } from './MotionPrimitives';
 import { GithubIcon, LinkedinIcon } from './SocialIcons';
 
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
+const TOTAL_SCREENSHOTS = PROJECTS.reduce(
+  (sum, project) => sum + (project.screenshots?.length || 1),
+  0
+);
+const TOTAL_TECH_COUNT = TECH_STACK.reduce((sum, group) => sum + group.items.length, 0);
 
-const SPEC_LEDGER = [
-  {
-    code: '01',
-    label: 'Perguruan Tinggi',
-    value: PROFILE.universityShort,
-    detail: PROFILE.studentStatus,
-  },
-  {
-    code: '02',
-    label: 'Program Studi',
-    value: PROFILE.major,
-    detail: PROFILE.semester,
-  },
-  {
-    code: '03',
-    label: 'Fokus Utama',
-    value: PROFILE.focus,
-    detail: 'Antarmuka hingga Basis Data',
-  },
-  {
-    code: '04',
-    label: 'Domisili',
-    value: 'Lamongan, Jawa Timur',
-    detail: 'Remote · Hybrid · On-site',
-  },
-];
+function formatWibTime() {
+  try {
+    return new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(new Date());
+  } catch {
+    return 'WIB';
+  }
+}
 
 export function Hero() {
   const prefersReducedMotion = useReducedMotion();
+  const sectionRef = useRef(null);
+  const [wibTime, setWibTime] = useState(formatWibTime);
+  const [copied, setCopied] = useState(false);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const portraitParallaxY = useTransform(scrollYProgress, [0, 1], [0, -24]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setWibTime(formatWibTime());
+    }, 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const handleCopyEmail = async () => {
+    try {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+        throw new Error('Clipboard API tidak tersedia');
+      }
+      await navigator.clipboard.writeText(PROFILE.links.email);
+      setCopied(true);
+      toast.success('Alamat email disalin', {
+        description: PROFILE.links.email,
+      });
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      toast.error('Gagal menyalin otomatis', {
+        description: `Salin manual: ${PROFILE.links.email}`,
+      });
+    }
+  };
 
   const riseProps = (delay = 0) =>
     prefersReducedMotion
       ? {}
       : {
-          initial: { opacity: 0, y: 10 },
+          initial: { opacity: 0, y: 12 },
           animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.28, delay, ease: EASE_EDITORIAL },
+          transition: { duration: 0.34, delay, ease: EASE_EDITORIAL },
         };
 
   return (
     <section
+      ref={sectionRef}
       id="top"
       aria-label="Perkenalan"
-      className="relative pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-32 lg:pb-18 border-b border-[var(--border-subtle)] bg-[var(--surface-ground)] transition-colors duration-200"
+      className="relative pt-20 pb-12 sm:pt-24 sm:pb-16 lg:pt-28 lg:pb-18 bg-[var(--surface-ground)] transition-colors duration-200"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        {/* Main Editorial Split: Copy & Primary Actions (left 7) + Liquid Glass Portrait (right 5) */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-9 md:gap-8 lg:gap-12 items-center">
-          {/* Left Column: Crisp Reading Flow (Identity -> Headline -> Description -> CTAs) */}
-          <div className="md:col-span-7 flex flex-col min-w-0">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-4">
-              <motion.span
-                initial={prefersReducedMotion ? false : { scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
-                style={{ transformOrigin: '0% 50%' }}
-                className="h-px w-7 bg-[var(--accent-primary)]"
-                aria-hidden="true"
+        {/* Top Compact Architectural Metadata Bar */}
+        <div className="pb-3.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-xs">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="font-mono text-[var(--accent-text)] font-semibold shrink-0">00</span>
+            <span className="h-px w-6 bg-[var(--accent-primary)] shrink-0" aria-hidden="true" />
+            <span className="font-medium text-[var(--ink-secondary)] truncate">
+              {PROFILE.role}
+            </span>
+          </div>
+
+          <div className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--ink-muted)] shrink-0">
+            <MapPin className="w-3.5 h-3.5 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
+            <span>Lamongan, ID</span>
+            <span className="text-[var(--border-strong)]" aria-hidden="true">·</span>
+            <span className="text-[var(--ink-secondary)]">{wibTime} WIB</span>
+          </div>
+        </div>
+
+        {/* Drawing Architectural Divider */}
+        <motion.div
+          aria-hidden="true"
+          initial={prefersReducedMotion ? false : { scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ duration: 0.48, ease: EASE_EDITORIAL }}
+          style={{ transformOrigin: '0% 50%' }}
+          className="h-px w-full bg-[var(--border-subtle)]"
+        />
+
+        {/* First-Impression Personal Stage: Single DOM for Mobile (Name -> Photo -> Actions) & Desktop (Left Name+Actions / Right Tall Cutout Photo) */}
+        <div className="pt-6 sm:pt-8 lg:pt-10 grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-y-6 lg:gap-y-6 lg:gap-x-10 items-start">
+          {/* Block 1: Monumental Name as Primary H1 Focal Point */}
+          <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1 lg:self-end min-w-0">
+            <h1 className="font-display text-[clamp(2.5rem,9vw,5.4rem)] lg:text-[clamp(3.15rem,5.4vw,5.35rem)] font-extrabold text-[var(--ink-primary)] leading-[0.97] tracking-[-0.04em]">
+              <MaskLine onMount delay={0.02}>
+                Mohammad{' '}
+                <span
+                  style={{ fontFamily: 'var(--font-serif)' }}
+                  className="italic font-normal text-[var(--accent-text)] tracking-normal"
+                >
+                  Ammar
+                </span>
+              </MaskLine>
+              <MaskLine onMount delay={0.1}>
+                Nasywa Rizqi.
+              </MaskLine>
+            </h1>
+          </div>
+
+          {/* Block 2: Prominent Transparent Cutout Portrait (Mobile right beneath Name / Desktop Right 5 cols spanning both rows) */}
+          <motion.div
+            style={prefersReducedMotion ? undefined : { y: portraitParallaxY }}
+            className="lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 lg:self-center flex flex-col items-center w-full max-w-[350px] sm:max-w-[400px] lg:max-w-none mx-auto"
+          >
+            <div className="relative w-full flex justify-center items-end">
+              <img
+                src={PROFILE.photo}
+                alt={PROFILE.photoAlt}
+                width={PROFILE.photoWidth}
+                height={PROFILE.photoHeight}
+                fetchPriority="high"
+                decoding="async"
+                className="portrait-cutout relative z-10 h-[300px] min-[400px]:h-[335px] sm:h-[395px] lg:h-[490px] xl:h-[540px] w-auto object-contain object-bottom select-none pointer-events-none block"
               />
-              <span className="text-xs font-medium text-[var(--ink-secondary)]">
-                {PROFILE.role}
-              </span>
-              <span className="text-[var(--border-strong)]" aria-hidden="true">/</span>
-              <span className="inline-flex items-center gap-1.5 text-xs text-[var(--ink-muted)]">
-                <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Lamongan, Indonesia</span>
-              </span>
             </div>
 
-            <p className="font-display text-base sm:text-lg font-medium text-[var(--ink-secondary)] tracking-tight">
-              {PROFILE.name}
-            </p>
+            {/* Slim Anchored Liquid Glass Signature Bar (Focal Liquid Glass Surface #2, R-10) */}
+            <div className="relative z-20 -mt-1 w-full max-w-[420px] liquid-glass-frame rounded-2xl px-4 py-3 sm:py-3.5 flex items-center justify-between gap-3 transition-colors duration-200">
+              <div className="min-w-0">
+                <p className="font-display text-xs sm:text-sm font-bold text-[var(--ink-primary)] leading-snug truncate">
+                  {PROFILE.universityShort}
+                </p>
+                <p className="mt-0.5 font-mono text-[11px] sm:text-xs text-[var(--ink-secondary)] truncate">
+                  {PROFILE.major} · {PROFILE.semester}
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--surface-card)]/90 border border-[var(--border-subtle)] text-[11px] sm:text-xs font-semibold text-[var(--ink-primary)] shrink-0">
+                <span
+                  className="inline-block rounded-full h-2 w-2 bg-[var(--status-success)]"
+                  aria-hidden="true"
+                />
+                <span>Siap Magang</span>
+              </span>
+            </div>
+          </motion.div>
 
-            {/* Primary Fluid Headline (immediately visible for crisp LCP) */}
-            <h1 className="mt-2 font-display text-[clamp(1.95rem,4.2vw,3.2rem)] font-bold text-[var(--ink-primary)] leading-[1.08] tracking-tight max-w-2xl">
-              {PROFILE.headline}
-            </h1>
-
+          {/* Block 3: Concise Personal Statement, Actions & Verifiable Facts */}
+          <div className="lg:col-span-7 lg:col-start-1 lg:row-start-2 lg:self-start min-w-0">
             <motion.p
-              {...riseProps(0.05)}
-              className="mt-5 text-[var(--ink-secondary)] text-sm sm:text-base leading-relaxed max-w-xl"
+              {...riseProps(0.14)}
+              className="text-[var(--ink-secondary)] text-sm sm:text-base lg:text-[1.05rem] leading-relaxed max-w-xl"
             >
-              {PROFILE.description}
+              Mahasiswa <span className="text-[var(--ink-primary)] font-medium">S1 {PROFILE.major} ({PROFILE.semester})</span> di {PROFILE.universityShort}. {PROFILE.description}
             </motion.p>
 
             {/* Primary & Secondary CTAs */}
             <motion.div
-              {...riseProps(0.1)}
-              className="mt-7 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3"
+              {...riseProps(0.2)}
+              className="mt-6 sm:mt-7 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3"
             >
               <MagneticAction className="w-full sm:w-auto">
                 <RouteLink
                   to="/proyek"
-                  className="group w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-lg text-sm font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.99] transition-all duration-150"
+                  className="group w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.99] transition-all duration-150"
                 >
                   <span>Lihat {PROJECTS.length} Studi Kasus</span>
                   <ArrowRight
@@ -115,109 +200,80 @@ export function Hero() {
               </MagneticAction>
               <RouteLink
                 to="/kontak"
-                className="min-h-[46px] inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-lg text-sm font-semibold bg-[var(--surface-card)] text-[var(--ink-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] editorial-card active:scale-[0.99] transition-all duration-150"
+                className="min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg text-sm font-semibold bg-[var(--surface-card)] text-[var(--ink-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] editorial-card active:scale-[0.99] transition-all duration-150"
               >
                 <Mail className="w-4 h-4 shrink-0 text-[var(--ink-secondary)]" aria-hidden="true" />
                 <span>Hubungi Saya</span>
               </RouteLink>
+
+              {/* Quick External & Copy Links */}
+              <div className="flex flex-wrap items-center gap-1.5 sm:ml-1">
+                <a
+                  href={PROFILE.links.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Profil GitHub"
+                  className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-[var(--surface-card)] border border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] active:scale-95 transition-all duration-150"
+                >
+                  <GithubIcon className="w-4 h-4" />
+                </a>
+                <a
+                  href={PROFILE.links.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Profil LinkedIn"
+                  className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-[var(--surface-card)] border border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] active:scale-95 transition-all duration-150"
+                >
+                  <LinkedinIcon className="w-4 h-4" />
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  aria-label={`Salin alamat email ${PROFILE.links.email}`}
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg text-xs font-medium bg-[var(--surface-card)] border border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] active:scale-95 transition-all duration-150"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[var(--status-success)]" aria-hidden="true" />
+                      <span className="text-[var(--status-success)] font-semibold">Tersalin</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Salin Email</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </motion.div>
 
-            {/* Quiet External Profile Row */}
-            <motion.div
-              {...riseProps(0.15)}
-              className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 -ml-2"
+            {/* Compact Verifiable Fact Strip */}
+            <motion.dl
+              {...riseProps(0.26)}
+              aria-label="Ringkasan Fakta Portofolio"
+              className="mt-7 sm:mt-8 pt-5 border-t border-[var(--border-subtle)] grid grid-cols-3 gap-4 max-w-lg"
             >
-              <a
-                href={PROFILE.links.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 min-h-[44px] px-2.5 rounded-lg text-sm text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] active:bg-[var(--surface-band)] transition-colors duration-150"
-              >
-                <GithubIcon className="w-4 h-4" />
-                <span>GitHub</span>
-              </a>
-              <span className="text-[var(--border-strong)]" aria-hidden="true">·</span>
-              <a
-                href={PROFILE.links.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 min-h-[44px] px-2.5 rounded-lg text-sm text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] active:bg-[var(--surface-band)] transition-colors duration-150"
-              >
-                <LinkedinIcon className="w-4 h-4" />
-                <span>LinkedIn</span>
-              </a>
-            </motion.div>
-          </div>
-
-          {/* Right Column: Focal Liquid Glass Surface #2 (Optical Glass Portrait Bezel) */}
-          <div className="relative md:col-span-5 w-full max-w-[300px] sm:max-w-[330px] md:max-w-none lg:max-w-[368px] mx-auto md:ml-auto md:mr-0">
-            <div
-              aria-hidden="true"
-              style={{
-                background:
-                  'radial-gradient(circle at 24% 20%, var(--hero-refract-a), transparent 58%), radial-gradient(circle at 80% 84%, var(--hero-refract-b), transparent 60%)',
-              }}
-              className="pointer-events-none absolute -inset-4 rounded-3xl -z-0"
-            />
-
-            <TiltFrame maxTilt={4} className="relative z-10">
-              <SpotlightCard className="liquid-glass-frame rounded-2xl p-2.5 sm:p-3 overflow-hidden transition-colors duration-200">
-                <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-band)]">
-                  <img
-                    src={PROFILE.photo}
-                    alt={PROFILE.photoAlt}
-                    width={PROFILE.photoWidth}
-                    height={PROFILE.photoHeight}
-                    fetchPriority="high"
-                    decoding="async"
-                    className="w-full h-full object-cover object-center block"
-                  />
-                </div>
-                <div className="mt-2.5 px-3 py-2.5 rounded-xl bg-[var(--surface-card)]/92 border border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-mono text-[var(--ink-secondary)]">
-                    Full Stack Web
-                  </span>
-                  <span className="inline-flex items-center gap-2 text-[var(--ink-primary)] font-medium">
-                    <span
-                      className="inline-block rounded-full h-2 w-2 bg-[var(--status-success)]"
-                      aria-hidden="true"
-                    />
-                    <span>Terbuka untuk Magang</span>
-                  </span>
-                </div>
-              </SpotlightCard>
-            </TiltFrame>
+              <div>
+                <dt className="font-mono text-[11px] text-[var(--ink-muted)]">Proyek Nyata</dt>
+                <dd className="mt-1 font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)] leading-none">
+                  0{PROJECTS.length}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[11px] text-[var(--ink-muted)]">Layar UI</dt>
+                <dd className="mt-1 font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)] leading-none">
+                  {TOTAL_SCREENSHOTS}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[11px] text-[var(--ink-muted)]">Teknologi</dt>
+                <dd className="mt-1 font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)] leading-none">
+                  {TOTAL_TECH_COUNT}
+                </dd>
+              </div>
+            </motion.dl>
           </div>
         </div>
-
-        {/* Full-Width Architectural Spec Ledger anchoring the Hero */}
-        <motion.dl
-          {...riseProps(0.2)}
-          aria-label="Ringkasan Profil Akademik dan Teknis"
-          className="mt-10 sm:mt-12 lg:mt-14 pt-6 sm:pt-7 border-t border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-5 sm:gap-x-6 lg:gap-0"
-        >
-          {SPEC_LEDGER.map((item, idx) => (
-            <div
-              key={item.code}
-              className={`min-w-0 ${
-                idx > 0
-                  ? 'pt-4 border-t border-[var(--border-subtle)] sm:pt-0 sm:border-t-0 lg:border-l lg:border-[var(--border-subtle)] lg:pl-6'
-                  : ''
-              } ${idx < SPEC_LEDGER.length - 1 ? 'lg:pr-6' : ''}`}
-            >
-              <dt className="flex items-center gap-2 text-xs text-[var(--ink-muted)]">
-                <span className="font-mono">{item.code}</span>
-                <span>{item.label}</span>
-              </dt>
-              <dd className="mt-1.5 font-display text-sm sm:text-[0.95rem] font-semibold text-[var(--ink-primary)] leading-snug">
-                {item.value}
-              </dd>
-              <dd className="mt-0.5 text-xs text-[var(--ink-secondary)]">
-                {item.detail}
-              </dd>
-            </div>
-          ))}
-        </motion.dl>
       </div>
     </section>
   );

@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  /* Swiss-Indonesian Editorial Tech Typography */
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Kinetic Editorial Studio Typography */
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -11,135 +12,163 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Core Surfaces & Hairlines (Carbon Obsidian) */
-  --surface-ground: #0C0E10;
-  --surface-band: #13161A;
-  --surface-card: #181C22;
-  --surface-hover: #1F242C;
-  --surface-elevated: #14181E;
-  --surface-scrim: rgba(12, 14, 16, 0.82);
+  /* Core Surfaces & Hairlines (Rich Ink Obsidian) */
+  --surface-ground: #090B10;
+  --surface-band: #11151E;
+  --surface-card: #161B26;
+  --surface-hover: #1E2534;
+  --surface-elevated: #131823;
+  --surface-scrim: rgba(9, 11, 16, 0.84);
 
-  --border-subtle: #262B33;
-  --border-strong: #3B4350;
+  /* High-Contrast Inverted Showcase Band (Warm Studio Paper) */
+  --surface-invert: #F4F1EA;
+  --surface-invert-card: #FFFFFF;
+  --surface-invert-hover: #EAE5D9;
+  --border-invert: #D6D0C2;
+  --border-invert-strong: #B4AC9B;
+  --ink-on-invert: #0E1118;
+  --ink-on-invert-secondary: #3D4454;
+  --ink-on-invert-muted: #545C6E;
 
-  /* Ink Hierarchy (all >= 4.5:1 WCAG AA) */
-  --ink-primary: #F3F4F2;
-  --ink-secondary: #AEB5BF;
-  --ink-muted: #8E97A4;
-  --ink-tag: #CFD4DC;
+  --border-subtle: #252C3B;
+  --border-strong: #3B4559;
 
-  /* Focal Copper & Mineral Teal Accents */
-  --accent-primary: #D97745;
-  --accent-primary-hover: #E58856;
-  --accent-on-primary: #0C0E10;
-  --accent-text: #E58856;
-  --accent-secondary: #67B7B2;
-  --accent-selection: rgba(217, 119, 69, 0.30);
+  /* Ink Hierarchy (verified >= 6.53:1 WCAG AA) */
+  --ink-primary: #F5F5F0;
+  --ink-secondary: #B6BFCE;
+  --ink-muted: #95A0B3;
+  --ink-tag: #D4DBE6;
 
-  /* Semantic Status */
+  /* Signature Dark Mode Accent: Studio Emerald Green */
+  --accent-primary: #2ED39A;
+  --accent-primary-hover: #4DE0AD;
+  --accent-on-primary: #090B10;
+  --accent-text: #3ADBA3;
+  --accent-on-invert: #0A6E4A;
+  --accent-soft: rgba(46, 211, 154, 0.15);
+  --accent-secondary: #67D4CE;
+  --accent-selection: rgba(46, 211, 154, 0.28);
+
+  /* Semantic Status (verified >= 6.23:1) */
   --status-success: #34D399;
   --status-error: #F87171;
 
   /* Targeted Liquid Glass Optics (R-10: Navbar + Hero Portrait Frame only) */
-  --glass-nav-bg: rgba(18, 22, 27, 0.72);
-  --glass-nav-bg-scrolled: rgba(16, 20, 25, 0.82);
-  --glass-nav-border: rgba(255, 255, 255, 0.11);
-  --glass-nav-specular-top: rgba(255, 255, 255, 0.16);
+  --glass-nav-bg: rgba(17, 21, 30, 0.74);
+  --glass-nav-bg-scrolled: rgba(15, 19, 28, 0.86);
+  --glass-nav-border: rgba(255, 255, 255, 0.12);
+  --glass-nav-specular-top: rgba(255, 255, 255, 0.18);
   --glass-nav-specular-bottom: rgba(255, 255, 255, 0.04);
   --glass-nav-sheen: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.09) 0%,
     rgba(255, 255, 255, 0.015) 45%,
-    rgba(217, 119, 69, 0.05) 100%
+    var(--accent-soft) 100%
   );
-  --glass-nav-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+  --glass-nav-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.72);
 
-  --glass-frame-bg: rgba(24, 28, 34, 0.66);
-  --glass-frame-border: rgba(255, 255, 255, 0.13);
-  --glass-frame-specular: rgba(255, 255, 255, 0.20);
-  --glass-frame-shadow: 0 22px 48px -20px rgba(0, 0, 0, 0.72);
+  --glass-frame-bg: rgba(22, 27, 38, 0.68);
+  --glass-frame-border: rgba(255, 255, 255, 0.14);
+  --glass-frame-specular: rgba(255, 255, 255, 0.22);
+  --glass-frame-shadow: 0 24px 52px -20px rgba(0, 0, 0, 0.76);
 
-  /* Focal Portrait Refraction Backdrop (localized behind Hero portrait only) */
-  --hero-refract-a: rgba(217, 119, 69, 0.22);
-  --hero-refract-b: rgba(103, 183, 178, 0.18);
+  /* Focal Portrait Refraction Backdrop */
+  --hero-refract-a: rgba(46, 211, 154, 0.26);
+  --hero-refract-b: rgba(103, 212, 206, 0.18);
 
-  /* Specular Editorial Card Rim (no blur, matches glass language) */
-  --card-specular: rgba(255, 255, 255, 0.06);
-  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --dialog-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.75);
-  --spotlight-tint: rgba(217, 119, 69, 0.09);
+  /* Specular Editorial Card Rim (no blur) */
+  --card-specular: rgba(255, 255, 255, 0.07);
+  --card-shadow: 0 2px 10px -4px rgba(0, 0, 0, 0.36);
+  --stack-shadow: 0 24px 56px -24px rgba(0, 0, 0, 0.82);
+  --dialog-shadow: 0 26px 68px -18px rgba(0, 0, 0, 0.8);
+  --spotlight-tint: rgba(46, 211, 154, 0.11);
+  --portrait-cutout-shadow: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.55));
 
   /* Scrollbar */
-  --scrollbar-track: #0C0E10;
-  --scrollbar-thumb: #2B313B;
-  --scrollbar-thumb-hover: #3F4756;
+  --scrollbar-track: #090B10;
+  --scrollbar-thumb: #2A3244;
+  --scrollbar-thumb-hover: #3F4B64;
 }
 
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Core Surfaces & Hairlines (Warm Alabaster & Porcelain) */
-  --surface-ground: #F6F4EF;
-  --surface-band: #ECE9E1;
+  /* Core Surfaces & Hairlines (Crisp Studio Paper) */
+  --surface-ground: #FAF9F5;
+  --surface-band: #F0EDE4;
   --surface-card: #FFFFFF;
-  --surface-hover: #F2EFE9;
+  --surface-hover: #F4F1E8;
   --surface-elevated: #FFFFFF;
-  --surface-scrim: rgba(22, 24, 28, 0.56);
+  --surface-scrim: rgba(13, 16, 23, 0.62);
 
-  --border-subtle: #DAD5CA;
-  --border-strong: #B8B1A3;
+  /* High-Contrast Inverted Showcase Band (Deep Studio Ink) */
+  --surface-invert: #0D1017;
+  --surface-invert-card: #161B26;
+  --surface-invert-hover: #1E2534;
+  --border-invert: #252C3B;
+  --border-invert-strong: #3B4559;
+  --ink-on-invert: #F6F6F2;
+  --ink-on-invert-secondary: #B9C2D1;
+  --ink-on-invert-muted: #96A1B5;
 
-  /* Ink Hierarchy (all >= 4.5:1 WCAG AA) */
-  --ink-primary: #16181C;
-  --ink-secondary: #474D57;
-  --ink-muted: #5F6672;
-  --ink-tag: #343A44;
+  --border-subtle: #DCD7CA;
+  --border-strong: #B8B0A0;
 
-  /* Focal Deep Copper & Mineral Teal Accents */
-  --accent-primary: #B85322;
-  --accent-primary-hover: #9E4419;
+  /* Ink Hierarchy (verified >= 5.55:1 WCAG AA) */
+  --ink-primary: #111318;
+  --ink-secondary: #414756;
+  --ink-muted: #565E70;
+  --ink-tag: #2E3442;
+
+  /* Signature Light Mode Accent: Studio Cobalt Blue */
+  --accent-primary: #1D52CC;
+  --accent-primary-hover: #1743AA;
   --accent-on-primary: #FFFFFF;
-  --accent-text: #A6491C;
-  --accent-secondary: #146C68;
-  --accent-selection: rgba(184, 83, 34, 0.20);
+  --accent-text: #1A4AB8;
+  --accent-on-invert: #6FA8FF;
+  --accent-soft: rgba(29, 82, 204, 0.10);
+  --accent-secondary: #1D52CC;
+  --accent-selection: rgba(29, 82, 204, 0.20);
 
-  /* Semantic Status (verified >= 5.18:1 on all light surfaces) */
-  --status-success: #0E6B49;
+  /* Semantic Status (verified >= 5.37:1 on all light surfaces) */
+  --status-success: #0A6B48;
   --status-error: #B92424;
 
   /* Targeted Liquid Glass Optics (Light Porcelain Frost) */
-  --glass-nav-bg: rgba(255, 255, 255, 0.68);
-  --glass-nav-bg-scrolled: rgba(255, 255, 255, 0.80);
-  --glass-nav-border: rgba(22, 24, 28, 0.09);
-  --glass-nav-specular-top: rgba(255, 255, 255, 0.95);
-  --glass-nav-specular-bottom: rgba(22, 24, 28, 0.06);
+  --glass-nav-bg: rgba(255, 255, 255, 0.72);
+  --glass-nav-bg-scrolled: rgba(255, 255, 255, 0.85);
+  --glass-nav-border: rgba(17, 19, 24, 0.10);
+  --glass-nav-specular-top: rgba(255, 255, 255, 0.96);
+  --glass-nav-specular-bottom: rgba(17, 19, 24, 0.06);
   --glass-nav-sheen: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.78) 0%,
     rgba(255, 255, 255, 0.16) 50%,
-    rgba(184, 83, 34, 0.06) 100%
+    var(--accent-soft) 100%
   );
-  --glass-nav-shadow: 0 12px 32px -14px rgba(22, 24, 28, 0.16);
+  --glass-nav-shadow: 0 14px 34px -14px rgba(17, 19, 24, 0.18);
 
-  --glass-frame-bg: rgba(255, 255, 255, 0.66);
-  --glass-frame-border: rgba(255, 255, 255, 0.85);
-  --glass-frame-specular: rgba(255, 255, 255, 0.96);
-  --glass-frame-shadow: 0 22px 44px -20px rgba(22, 24, 28, 0.18);
+  --glass-frame-bg: rgba(255, 255, 255, 0.70);
+  --glass-frame-border: rgba(255, 255, 255, 0.88);
+  --glass-frame-specular: rgba(255, 255, 255, 0.98);
+  --glass-frame-shadow: 0 24px 48px -20px rgba(17, 19, 24, 0.20);
 
   /* Focal Portrait Refraction Backdrop */
-  --hero-refract-a: rgba(184, 83, 34, 0.18);
-  --hero-refract-b: rgba(20, 108, 104, 0.16);
+  --hero-refract-a: rgba(29, 82, 204, 0.20);
+  --hero-refract-b: rgba(15, 107, 102, 0.16);
 
   /* Specular Editorial Card Rim */
-  --card-specular: rgba(255, 255, 255, 0.9);
-  --card-shadow: 0 2px 10px -4px rgba(22, 24, 28, 0.07);
-  --dialog-shadow: 0 24px 60px -16px rgba(22, 24, 28, 0.25);
-  --spotlight-tint: rgba(184, 83, 34, 0.075);
+  --card-specular: rgba(255, 255, 255, 0.92);
+  --card-shadow: 0 2px 12px -4px rgba(17, 19, 24, 0.08);
+  --stack-shadow: 0 24px 52px -24px rgba(17, 19, 24, 0.22);
+  --dialog-shadow: 0 24px 64px -16px rgba(17, 19, 24, 0.28);
+  --spotlight-tint: rgba(29, 82, 204, 0.08);
+  --portrait-cutout-shadow: drop-shadow(0 18px 24px rgba(17, 19, 24, 0.22));
 
   /* Scrollbar */
-  --scrollbar-track: #F6F4EF;
-  --scrollbar-thumb: #CBC4B6;
-  --scrollbar-thumb-hover: #B2AA9B;
+  --scrollbar-track: #FAF9F5;
+  --scrollbar-thumb: #CCC5B7;
+  --scrollbar-thumb-hover: #B2A998;
 }
 
 @layer base {
@@ -210,7 +239,7 @@
     font-family: var(--font-mono);
   }
 
-  /* Accessible keyboard focus indicator (verified >= 5.1:1 in both themes) */
+  /* Accessible keyboard focus indicator (verified >= 5.41:1 in both themes) */
   :focus-visible {
     outline: 2px solid var(--accent-secondary);
     outline-offset: 2px;
@@ -221,8 +250,8 @@
 .liquid-glass-nav {
   background-color: var(--glass-nav-bg);
   background-image: var(--glass-nav-sheen);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(185%);
+  -webkit-backdrop-filter: blur(20px) saturate(185%);
   border: 1px solid var(--glass-nav-border);
   box-shadow:
     inset 0 1px 0 var(--glass-nav-specular-top),
@@ -234,7 +263,7 @@
   background-color: var(--glass-nav-bg-scrolled);
 }
 
-/* Mobile top bar stays crisp solid so backdrop-filter stays strictly on the Bottom Dock + Portrait (R-10) */
+/* Mobile top bar stays crisp solid so backdrop-filter stays strictly on Bottom Dock + Portrait (R-10) */
 .nav-top-shell {
   background-color: var(--surface-ground);
   border-bottom: 1px solid var(--border-subtle);
@@ -244,8 +273,8 @@
   .nav-top-shell {
     background-color: var(--glass-nav-bg);
     background-image: var(--glass-nav-sheen);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(185%);
+    -webkit-backdrop-filter: blur(20px) saturate(185%);
     border: 1px solid var(--glass-nav-border);
     box-shadow:
       inset 0 1px 0 var(--glass-nav-specular-top),
@@ -262,8 +291,8 @@
 .liquid-glass-frame {
   background-color: var(--glass-frame-bg);
   background-image: var(--glass-nav-sheen);
-  backdrop-filter: blur(18px) saturate(175%);
-  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
   border: 1px solid var(--glass-frame-border);
   box-shadow:
     inset 0 1px 0 var(--glass-frame-specular),
@@ -276,6 +305,18 @@
   box-shadow:
     inset 0 1px 0 var(--card-specular),
     var(--card-shadow);
+}
+
+/* Elevated Sticky Deck Card (elevation marker for overlapping scroll showcase, R-12) */
+.stack-deck-card {
+  box-shadow:
+    inset 0 1px 0 var(--card-specular),
+    var(--stack-shadow);
+}
+
+/* Transparent portrait cutout natural silhouette shadow (zero background box) */
+.portrait-cutout {
+  filter: var(--portrait-cutout-shadow);
 }
 
 /* Hide scrollbars cleanly on touch-scrollable tab strips */

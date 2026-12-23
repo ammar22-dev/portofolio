@@ -23,10 +23,10 @@ export const PROFILE = {
   location: 'Lamongan, Jawa Timur, Indonesia',
   focus: 'Pengembangan Web Full Stack',
   availability: 'Terbuka untuk Magang & Kolaborasi Proyek',
-  photo: '/images/profile-ammar.jpg',
-  photoWidth: 1024,
-  photoHeight: 1024,
-  photoAlt: 'Potret Mohammad Ammar Nasywa Rizqi, mahasiswa Teknologi Informasi',
+  photo: '/images/profile-ammar.png?v=2',
+  photoWidth: 628,
+  photoHeight: 1223,
+  photoAlt: 'Foto Mohammad Ammar Nasywa Rizqi, mahasiswa Teknologi Informasi',
   cvRequestMailto:
     'mailto:mammarnr05@gmail.com?subject=Permintaan%20CV%20-%20Mohammad%20Ammar%20Nasywa%20Rizqi&body=Halo%20Ammar%2C%0A%0ASaya%20tertarik%20setelah%20melihat%20portofolio%20Anda%20dan%20ingin%20meminta%20salinan%20CV%20terbaru.%0A%0ANama%20%2F%20Perusahaan%3A%20%0AKeperluan%20(Magang%20%2F%20Proyek%20%2F%20Lainnya)%3A%20%0A%0ATerima%20kasih.',
   links: {

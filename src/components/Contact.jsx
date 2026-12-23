@@ -10,8 +10,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PROFILE } from '../data/portfolioData';
+import { MaskLine } from './MotionPrimitives';
 import { Reveal } from './Reveal';
-import { SectionHeader } from './SectionHeader';
 import { GithubIcon, InstagramIcon, LinkedinIcon } from './SocialIcons';
 
 const INITIAL_FORM = {
@@ -28,6 +28,12 @@ const FIELD_LIMITS = {
   subject: { min: 3, max: 120 },
   message: { min: 15, max: 1000 },
 };
+
+const TOPIC_PRESETS = [
+  'Kesempatan Magang Web Developer',
+  'Diskusi Proyek Aplikasi Web',
+  'Kolaborasi Pengembangan Sistem',
+];
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -223,43 +229,72 @@ export function Contact({ standalone = false }) {
       } bg-[var(--surface-ground)] transition-colors duration-200`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        <SectionHeader
-          as={standalone ? 'h1' : 'h2'}
-          id="contact-heading"
-          index="01"
-          eyebrow="Kontak"
-          title="Hubungi Saya"
-          description="Silakan hubungi saya untuk kesempatan magang, diskusi proyek web, atau kolaborasi pengembangan sistem."
-        />
+        <div className="mb-8 sm:mb-10">
+          <div className="flex items-center gap-2.5 mb-3">
+            <span className="font-mono text-xs text-[var(--accent-text)] font-medium">01</span>
+            <span className="h-px w-6 bg-[var(--accent-primary)]" aria-hidden="true" />
+            <span className="text-xs font-medium text-[var(--ink-secondary)]">
+              Kontak
+            </span>
+          </div>
+          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+            {standalone ? (
+              <h1
+                id="contact-heading"
+                className="font-display text-[clamp(2rem,4.6vw,3.6rem)] font-bold text-[var(--ink-primary)] tracking-[-0.035em] leading-[1.04]"
+              >
+                <MaskLine onMount>
+                  Mari{' '}
+                  <span
+                    style={{ fontFamily: 'var(--font-serif)' }}
+                    className="italic font-normal text-[var(--accent-text)] tracking-normal"
+                  >
+                    Berdiskusi
+                  </span>
+                </MaskLine>
+              </h1>
+            ) : (
+              <h2
+                id="contact-heading"
+                className="font-display text-[clamp(1.6rem,3vw,2.35rem)] font-bold text-[var(--ink-primary)] tracking-[-0.03em] leading-[1.08]"
+              >
+                Hubungi Saya
+              </h2>
+            )}
+            <p className="text-[var(--ink-secondary)] text-sm sm:text-[0.95rem] max-w-lg leading-relaxed">
+              Silakan hubungi saya untuk kesempatan magang, diskusi proyek web, atau kolaborasi pengembangan sistem.
+            </p>
+          </div>
+        </div>
 
         <div className="border-t border-[var(--border-subtle)] pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left Column (5 cols): Availability Brief + Direct Channels */}
           <Reveal className="lg:col-span-5 space-y-6 min-w-0">
-            {/* Availability & Logistics Card */}
-            <div className="rounded-xl bg-[var(--surface-card)] border border-[var(--border-subtle)] editorial-card p-5">
-              <div className="flex items-center gap-2.5 text-sm font-semibold text-[var(--ink-primary)]">
+            {/* High-Contrast Inverted Availability & Logistics Card */}
+            <div className="rounded-2xl bg-[var(--surface-invert)] text-[var(--ink-on-invert)] border border-[var(--border-invert)] p-5 sm:p-6">
+              <div className="flex items-center gap-2.5 text-sm font-semibold text-[var(--ink-on-invert)]">
                 <span
-                  className="inline-block w-2 h-2 rounded-full bg-[var(--status-success)] shrink-0"
+                  className="inline-block w-2.5 h-2.5 rounded-full bg-[var(--accent-on-invert)] shrink-0"
                   aria-hidden="true"
                 />
                 <span>{PROFILE.availability}</span>
               </div>
-              <dl className="mt-4 pt-4 border-t border-[var(--border-subtle)] grid grid-cols-2 gap-4 text-xs">
+              <dl className="mt-4 pt-4 border-t border-[var(--border-invert)] grid grid-cols-2 gap-4 text-xs">
                 <div>
-                  <dt className="text-[var(--ink-muted)]">Domisili</dt>
-                  <dd className="mt-0.5 text-sm font-medium text-[var(--ink-primary)]">
+                  <dt className="text-[var(--ink-on-invert-muted)]">Domisili</dt>
+                  <dd className="mt-0.5 text-sm font-semibold text-[var(--ink-on-invert)]">
                     Lamongan, Jatim
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[var(--ink-muted)]">Zona Waktu</dt>
-                  <dd className="mt-0.5 font-mono text-sm font-medium text-[var(--ink-primary)]">
+                  <dt className="text-[var(--ink-on-invert-muted)]">Zona Waktu</dt>
+                  <dd className="mt-0.5 font-mono text-sm font-semibold text-[var(--ink-on-invert)]">
                     WIB (UTC+7)
                   </dd>
                 </div>
-                <div className="col-span-2 pt-3 border-t border-[var(--border-subtle)]">
-                  <dt className="text-[var(--ink-muted)]">Skema Kolaborasi</dt>
-                  <dd className="mt-0.5 text-sm text-[var(--ink-secondary)]">
+                <div className="col-span-2 pt-3 border-t border-[var(--border-invert)]">
+                  <dt className="text-[var(--ink-on-invert-muted)]">Skema Kolaborasi</dt>
+                  <dd className="mt-0.5 text-sm text-[var(--ink-on-invert-secondary)]">
                     Remote, Hybrid, atau On-site (area Lamongan & Jawa Timur)
                   </dd>
                 </div>
@@ -500,7 +535,7 @@ export function Contact({ standalone = false }) {
                     </div>
                   </div>
 
-                  {/* Subject */}
+                  {/* Subject with Quick Topic Presets */}
                   <div>
                     <label
                       htmlFor="contact-subject"
@@ -508,6 +543,39 @@ export function Contact({ standalone = false }) {
                     >
                       Subjek
                     </label>
+                    <div
+                      role="group"
+                      aria-label="Pilihan topik cepat"
+                      className="flex flex-wrap items-center gap-2 mb-2.5"
+                    >
+                      {TOPIC_PRESETS.map((topic) => {
+                        const isSelected = form.subject.trim() === topic;
+                        return (
+                          <button
+                            key={topic}
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() => {
+                              setForm((prev) => ({ ...prev, subject: topic }));
+                              if (errors.subject) {
+                                setErrors((prev) => {
+                                  const copy = { ...prev };
+                                  delete copy.subject;
+                                  return copy;
+                                });
+                              }
+                            }}
+                            className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors duration-150 active:scale-[0.98] ${
+                              isSelected
+                                ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)] font-semibold'
+                                : 'bg-[var(--surface-band)] text-[var(--ink-secondary)] border-[var(--border-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
+                            }`}
+                          >
+                            {topic}
+                          </button>
+                        );
+                      })}
+                    </div>
                     <input
                       id="contact-subject"
                       name="subject"
@@ -517,7 +585,7 @@ export function Contact({ standalone = false }) {
                       onChange={handleChange('subject')}
                       aria-invalid={Boolean(errors.subject)}
                       aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
-                      placeholder="Kesempatan magang, diskusi proyek, atau kolaborasi"
+                      placeholder="Atau tulis subjek pesan Anda sendiri"
                       className={`${inputBaseClass} ${
                         errors.subject ? 'border-[var(--status-error)]' : 'border-[var(--border-subtle)]'
                       }`}

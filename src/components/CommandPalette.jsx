@@ -113,7 +113,7 @@ export function CommandPalette({ open, onClose, onSelectProject }) {
   };
 
   const handleToggleTheme = () => {
-    const nextLabel = theme === 'dark' ? 'Mode Terang' : 'Mode Gelap';
+    const nextLabel = theme === 'dark' ? 'Mode Terang (Biru)' : 'Mode Gelap (Hijau)';
     toggleTheme();
     onClose();
     toast.success(`Tema diganti ke ${nextLabel}`);
@@ -274,11 +274,11 @@ export function CommandPalette({ open, onClose, onSelectProject }) {
                         <Moon className="w-4 h-4 text-[var(--ink-secondary)] shrink-0" aria-hidden="true" />
                       )}
                       <span className="truncate">
-                        {isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
+                        {isDark ? 'Beralih ke Mode Terang (Aksen Biru)' : 'Beralih ke Mode Gelap (Aksen Hijau)'}
                       </span>
                     </div>
                     <span className="font-mono text-xs text-[var(--ink-muted)] shrink-0">
-                      {isDark ? 'Gelap' : 'Terang'}
+                      {isDark ? 'Gelap · Hijau' : 'Terang · Biru'}
                     </span>
                   </Command.Item>
 

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ThemeContext } from './useTheme';
 
-const STORAGE_KEY = 'portfolio-theme';
+const THEME_STORAGE_KEY = 'portfolio-theme';
 
 function getInitialTheme() {
   if (typeof window === 'undefined') return 'dark';
   try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (saved === 'light' || saved === 'dark') return saved;
   } catch {
     // Ignore storage access errors
@@ -26,11 +26,11 @@ export function ThemeProvider({ children }) {
 
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', theme === 'light' ? '#F6F4EF' : '#0C0E10');
+      meta.setAttribute('content', theme === 'light' ? '#FAF9F5' : '#090B10');
     }
 
     try {
-      window.localStorage.setItem(STORAGE_KEY, theme);
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
       // Ignore storage write errors
     }
