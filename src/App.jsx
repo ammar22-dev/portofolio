@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Toaster } from 'sonner';
 import { About } from './components/About';
@@ -10,6 +10,7 @@ import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { HomeHighlights } from './components/HomeHighlights';
 import { Navbar } from './components/Navbar';
+import { NotFound } from './components/NotFound';
 import { ProjectModal } from './components/ProjectModal';
 import { Projects } from './components/Projects';
 import { TechStack } from './components/TechStack';
@@ -18,13 +19,26 @@ import { SmoothScrollProvider } from './context/SmoothScrollContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { useRouter } from './context/useRouter';
 import { useTheme } from './context/useTheme';
+import { PROJECTS } from './data/portfolioData';
 
 function PageView() {
-  const { currentPath } = useRouter();
+  const {
+    currentPath,
+    unknownPath,
+    activeProjectId,
+    activeShotIndex,
+    openProject,
+    switchProject,
+    closeProject,
+  } = useRouter();
   const { theme } = useTheme();
   const prefersReducedMotion = useReducedMotion();
   const [commandOpen, setCommandOpen] = useState(false);
-  const [quickProject, setQuickProject] = useState(null);
+
+  const activeProject = useMemo(
+    () => PROJECTS.find((project) => project.id === activeProjectId) || null,
+    [activeProjectId]
+  );
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -53,6 +67,13 @@ function PageView() {
         );
       case '/kontak':
         return <Contact standalone />;
+      case '/404':
+        return (
+          <NotFound
+            path={unknownPath}
+            onOpenCommand={() => setCommandOpen(true)}
+          />
+        );
       case '/':
       default:
         return (
@@ -85,13 +106,14 @@ function PageView() {
       <CommandPalette
         open={commandOpen}
         onClose={() => setCommandOpen(false)}
-        onSelectProject={(project) => setQuickProject(project)}
+        onSelectProject={(project) => openProject(project, 0)}
       />
 
       <ProjectModal
-        key={quickProject?.id || 'quick-closed'}
-        project={quickProject}
-        onClose={() => setQuickProject(null)}
+        project={activeProject}
+        initialShot={activeShotIndex}
+        onClose={closeProject}
+        onSwitchProject={switchProject}
       />
 
       <Toaster

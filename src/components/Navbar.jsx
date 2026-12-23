@@ -160,7 +160,7 @@ export function Navbar({ onOpenCommand }) {
 
               <a
                 href={PROFILE.cvRequestMailto}
-                title="Kirim email untuk meminta CV"
+                title="Kirim email untuk meminta salinan CV"
                 className="inline-flex items-center gap-2 min-h-[44px] px-3.5 lg:px-4 py-2 rounded-lg text-sm font-medium bg-[var(--surface-card)] text-[var(--ink-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] active:scale-[0.98] transition-all duration-150"
               >
                 <FileText className="w-4 h-4 text-[var(--ink-secondary)]" aria-hidden="true" />

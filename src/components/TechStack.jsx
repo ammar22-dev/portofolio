@@ -1,11 +1,10 @@
-import { useState } from 'react';
-import { ProjectModal } from './ProjectModal';
+import { useRouter } from '../context/useRouter';
 import { Reveal } from './Reveal';
 import { SectionHeader } from './SectionHeader';
 import { TechExplorer } from './TechExplorer';
 
 export function TechStack() {
-  const [selectedProject, setSelectedProject] = useState(null);
+  const { openProject } = useRouter();
 
   return (
     <section
@@ -26,16 +25,10 @@ export function TechStack() {
         <Reveal>
           <TechExplorer
             defaultTool="PHP"
-            onOpenProject={(project) => setSelectedProject(project)}
+            onOpenProject={(project) => openProject(project, 0)}
           />
         </Reveal>
       </div>
-
-      <ProjectModal
-        key={selectedProject?.id || 'stack-modal-closed'}
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-      />
     </section>
   );
 }

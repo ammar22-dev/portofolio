@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   motion,
   useMotionTemplate,
@@ -99,12 +99,25 @@ export function ScrollKineticRibbon({ items = [] }) {
 
 /**
  * Scroll-linked sticky stacked showcase card (MOTION 3).
- * On desktop (lg+), pins cleanly with staggered top offsets and subtly scales as the next card rises.
- * On mobile or prefers-reduced-motion, renders as standard vertical flow with zero overlap issues.
+ * On tall desktop viewports (min-width: 1024px & min-height: 780px), pins cleanly with staggered top offsets
+ * and subtly scales as the next card rises. On mobile, short laptops (e.g. 1366x768), or prefers-reduced-motion,
+ * renders as standard vertical flow with zero clipping or overlap issues.
  */
 export function StickyStackCard({ children, index = 0, total = 4, className = '' }) {
   const prefersReducedMotion = useReducedMotion();
   const cardRef = useRef(null);
+  const [canPin, setCanPin] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(min-width: 1024px) and (min-height: 780px)').matches
+      : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px) and (min-height: 780px)');
+    const handleChange = (e) => setCanPin(e.matches);
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: cardRef,
@@ -114,22 +127,17 @@ export function StickyStackCard({ children, index = 0, total = 4, className = ''
   const targetScale = Math.max(0.94, 1 - (total - 1 - index) * 0.018);
   const scale = useTransform(scrollYProgress, [0, 1], [1, targetScale]);
 
-  const stickyTopClasses = [
-    'lg:sticky lg:top-24',
-    'lg:sticky lg:top-28',
-    'lg:sticky lg:top-32',
-    'lg:sticky lg:top-36',
-  ];
-  const stickyClass = stickyTopClasses[index] || 'lg:sticky lg:top-24';
+  const stackTopValues = ['6rem', '7rem', '8rem', '9rem'];
+  const stackTop = stackTopValues[index] || '6rem';
 
   return (
     <div
       ref={cardRef}
-      style={{ zIndex: index + 1 }}
-      className={`${stickyClass} ${className}`}
+      style={{ zIndex: index + 1, '--stack-top': stackTop }}
+      className={`sticky-deck-slot ${className}`}
     >
       <motion.div
-        style={prefersReducedMotion ? undefined : { scale, transformOrigin: 'top center' }}
+        style={prefersReducedMotion || !canPin ? undefined : { scale, transformOrigin: 'top center' }}
         className="will-change-transform"
       >
         {children}

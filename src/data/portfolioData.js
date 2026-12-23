@@ -135,9 +135,28 @@ export const PROJECTS = [
     category: 'Full Stack',
     type: 'Sistem Informasi Akademik (Multi-Role)',
     year: '2026',
+    developerRole: 'Full Stack Web Developer',
+    scope: 'UI Dashboard · Backend RBAC · MySQL',
     name: 'SIAKAD SMAN 3 Lamongan',
     shortDescription:
       'Sistem informasi akademik berbasis web multi-peran (Admin, Guru, dan Siswa) untuk SMAN 3 Lamongan yang memusatkan manajemen data sekolah, presensi, input nilai, materi ajar, dan jadwal kelas.',
+    accessMatrix: [
+      {
+        role: 'Admin Sekolah',
+        summary:
+          'Kelola data master (Guru, Siswa, Kelas, Mapel, Wali Kelas), tahun ajaran, jadwal aktif, grafik distribusi siswa, kalender akademik, dan unduh laporan.',
+      },
+      {
+        role: 'Guru & Wali Kelas',
+        summary:
+          'Ringkasan sesi mengajar & rombel ampu, jadwal harian dengan aksi cepat Presensi dan Input Nilai, kartu Fokus Berikutnya, serta unggah materi ajar.',
+      },
+      {
+        role: 'Siswa',
+        summary:
+          'Jadwal harian dengan status sesi & Cetak PDF, ringkasan rata-rata nilai dan kehadiran, materi terbaru, pengumuman sekolah, serta Kartu Pelajar digital.',
+      },
+    ],
     problem:
       'Operasional akademik sekolah melibatkan tiga aktor utama: Admin sekolah, Guru atau Wali Kelas, dan Siswa yang datanya sering terpisah di berbagai berkas. SIAKAD SMAN 3 Lamongan menyatukan seluruh alur akademik berdasarkan tahun ajaran dengan hak akses terpisah untuk setiap peran.',
     architecture:
@@ -180,9 +199,28 @@ export const PROJECTS = [
     category: 'Full Stack',
     type: 'Sistem Sarpras Sekolah (Multi-Role)',
     year: '2026',
+    developerRole: 'Full Stack Web Developer',
+    scope: 'Inventaris · Alur Persetujuan · Audit Log',
     name: 'Sistem Peminjaman Barang & Peralatan Sekolah',
     shortDescription:
       'Aplikasi web manajemen inventaris dan sirkulasi peminjaman barang sekolah (Unit Sarana & Prasarana SMAN 3 Lamongan) dengan hak akses multi-peran Admin, Guru, dan Siswa.',
+    accessMatrix: [
+      {
+        role: 'Admin Sarpras',
+        summary:
+          'Kelola kategori & inventaris barang, kelola pengguna, verifikasi pengajuan pinjam, pantau keterlambatan pengembalian, laporan rekap, dan log aktivitas.',
+      },
+      {
+        role: 'Guru',
+        summary:
+          'Akses katalog inventaris, ajukan peminjaman sesuai batas kuota aktif (maks. 3 slot), serta pantau status verifikasi dan riwayat peminjaman.',
+      },
+      {
+        role: 'Siswa',
+        summary:
+          'Telusuri ketersediaan peralatan sekolah, kirim permintaan pinjam sesuai kuota aktif, dan pantau status persetujuan hingga pengembalian.',
+      },
+    ],
     problem:
       'Peminjaman peralatan sekolah seperti kamera DSLR, proyektor, laptop, dan printer yang dicatat secara manual menyulitkan pemantauan ketersediaan barang, verifikasi persetujuan, serta pelacakan keterlambatan pengembalian. Sistem ini mendigitalisasi seluruh alur peminjaman dan audit inventaris.',
     architecture:
@@ -225,9 +263,23 @@ export const PROJECTS = [
     category: 'Web & CMS',
     type: 'Landing Page Organisasi & Admin CMS',
     year: '2026',
+    developerRole: 'Full Stack Web Developer',
+    scope: 'Website Publik 6 Halaman · Admin CMS · MySQL',
     name: 'SMAGAPALA: Website Organisasi & Admin CMS',
     shortDescription:
       'Website publik dan panel Admin CMS untuk SMAGAPALA (Siswa Pecinta Alam SMA Negeri 3 Lamongan) lengkap dengan halaman Beranda, Profil, Kegiatan, Galeri, Anggota, serta Kontak & Pendaftaran.',
+    accessMatrix: [
+      {
+        role: 'Pengunjung & Calon Anggota',
+        summary:
+          'Akses Beranda, Profil & sejarah sejak 1998, pencarian & filter Kegiatan per divisi, Galeri Foto, Struktur Anggota, serta formulir Kontak & Pendaftaran.',
+      },
+      {
+        role: 'Pengurus (Admin CMS)',
+        summary:
+          'Kelola publikasi kegiatan per divisi, unggah foto galeri, perbarui struktur anggota, kelola pesan masuk, pengaturan logo/web, dan pencarian cepat Ctrl+K.',
+      },
+    ],
     problem:
       'Organisasi ekstrakurikuler sekolah membutuhkan media informasi resmi untuk memperkenalkan profil organisasi, mendokumentasikan kegiatan ekspedisi dan galeri foto, menampilkan struktur kepengurusan, serta menerima pendaftaran calon anggota baru yang mudah dikelola pengurus tanpa menyentuh kode.',
     architecture:
@@ -290,9 +342,23 @@ export const PROJECTS = [
     category: 'Web & CMS',
     type: 'Portal Kelas & Admin Panel',
     year: '2026',
+    developerRole: 'Full Stack Web Developer',
+    scope: 'Portal Publik 7 Halaman · Admin Panel · MySQL',
     name: 'Kelas Teknologi Informasi: Portal & Admin Panel',
     shortDescription:
       'Website portal informasi kelas untuk Program Studi Teknologi Informasi Semester 5 (ITB Ahmad Dahlan Lamongan) lengkap dengan halaman Beranda, Mahasiswa, Jadwal, Piket, Pengumuman, Galeri, Profil, dan Dashboard Admin.',
+    accessMatrix: [
+      {
+        role: 'Mahasiswa & Pengunjung',
+        summary:
+          'Agenda harian Beranda, Direktori Mahasiswa (cari nama/NIM + mode Kartu/Tabel), Jadwal Kuliah (cetak), Jadwal Piket & 4 SOP, Mading, Galeri, dan Profil.',
+      },
+      {
+        role: 'Pengurus Kelas (Admin)',
+        summary:
+          'Dasbor ringkasan operasional, pintasan pengelolaan (Mahasiswa, Jadwal, Piket, Galeri, Profil Kelas), serta tabel pengumuman dan dokumentasi terbaru.',
+      },
+    ],
     problem:
       'Informasi perkuliahan kelas seperti direktori mahasiswa, jadwal kuliah, jadwal piket kelas/lab, mading pengumuman tugas & kas, serta dokumentasi kegiatan sering tenggelam di grup obrolan. Website ini menjadi pusat informasi terstruktur yang dapat dikelola langsung oleh pengurus kelas.',
     architecture:

@@ -1,33 +1,60 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
   Layers,
+  Link2,
   Lock,
   Mail,
   Maximize2,
+  ShieldCheck,
   Wrench,
   X,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { RouteLink } from '../context/RouterContext';
 import { useSmoothScroll } from '../context/useSmoothScroll';
+import { PROJECTS } from '../data/portfolioData';
+import { ProgressiveImage } from './ProgressiveImage';
 import { GithubIcon } from './SocialIcons';
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not(:disabled), textarea:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
-export function ProjectModal({ project, initialShot = 0, onClose }) {
+export function ProjectModal({
+  project,
+  initialShot = 0,
+  onClose,
+  onSwitchProject,
+}) {
   const [shotIndex, setShotIndex] = useState(initialShot);
   const [zoomOpen, setZoomOpen] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   const { stop, start } = useSmoothScroll();
   const prefersReducedMotion = useReducedMotion();
   const dialogRef = useRef(null);
   const closeBtnRef = useRef(null);
   const zoomCloseRef = useRef(null);
   const tabRefs = useRef([]);
+  const wasDraggedRef = useRef(false);
+
+  const isOpen = Boolean(project);
+  const projectId = project?.id || null;
+  const projectSyncKey = projectId ? `${projectId}:${initialShot}` : null;
+  const [syncedKey, setSyncedKey] = useState(projectSyncKey);
+
+  if (projectSyncKey !== syncedKey) {
+    setSyncedKey(projectSyncKey);
+    setShotIndex(initialShot);
+    setZoomOpen(false);
+    setLinkCopied(false);
+  }
 
   const shots =
     project?.screenshots && project.screenshots.length > 0
@@ -42,8 +69,20 @@ export function ProjectModal({ project, initialShot = 0, onClose }) {
           ]
         : [];
 
+  // Scroll modal back to top when switching between case studies
   useEffect(() => {
-    if (!project) return;
+    if (!projectId) return;
+    if (dialogRef.current) {
+      dialogRef.current.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      });
+    }
+  }, [projectId, prefersReducedMotion]);
+
+  // Body scroll lock, Lenis pause, initial focus, and focus restoration (once per open/close lifecycle)
+  useEffect(() => {
+    if (!isOpen) return;
 
     const previouslyFocused = document.activeElement;
     const prevOverflow = document.body.style.overflow;
@@ -53,6 +92,20 @@ export function ProjectModal({ project, initialShot = 0, onClose }) {
     const focusTimer = window.requestAnimationFrame(() => {
       closeBtnRef.current?.focus();
     });
+
+    return () => {
+      window.cancelAnimationFrame(focusTimer);
+      document.body.style.overflow = prevOverflow;
+      start();
+      if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
+        previouslyFocused.focus();
+      }
+    };
+  }, [isOpen, stop, start]);
+
+  // Keyboard navigation & focus trap while open
+  useEffect(() => {
+    if (!isOpen) return;
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
@@ -107,17 +160,8 @@ export function ProjectModal({ project, initialShot = 0, onClose }) {
     };
 
     window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      window.cancelAnimationFrame(focusTimer);
-      document.body.style.overflow = prevOverflow;
-      start();
-      window.removeEventListener('keydown', handleKeyDown);
-      if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
-        previouslyFocused.focus();
-      }
-    };
-  }, [project, onClose, shots.length, stop, start, zoomOpen]);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose, shots.length, zoomOpen]);
 
   useEffect(() => {
     if (zoomOpen) {
@@ -134,12 +178,72 @@ export function ProjectModal({ project, initialShot = 0, onClose }) {
     shots.length
   ).padStart(2, '0')}`;
 
+  const projectIdx = project
+    ? PROJECTS.findIndex((item) => item.id === project.id)
+    : -1;
+  const prevProject =
+    projectIdx >= 0
+      ? PROJECTS[(projectIdx - 1 + PROJECTS.length) % PROJECTS.length]
+      : null;
+  const nextProject =
+    projectIdx >= 0 ? PROJECTS[(projectIdx + 1) % PROJECTS.length] : null;
+  const projectPositionLabel =
+    projectIdx >= 0
+      ? `${String(projectIdx + 1).padStart(2, '0')} / ${String(
+          PROJECTS.length
+        ).padStart(2, '0')}`
+      : '';
+
   const handlePrev = () => {
     setShotIndex((prev) => (prev === 0 ? shots.length - 1 : prev - 1));
   };
 
   const handleNext = () => {
     setShotIndex((prev) => (prev + 1) % shots.length);
+  };
+
+  const handleDragStart = () => {
+    wasDraggedRef.current = true;
+  };
+
+  const handleDragEnd = (_, info) => {
+    const offset = info?.offset?.x || 0;
+    const velocity = info?.velocity?.x || 0;
+    if (hasMultipleShots) {
+      if (offset <= -55 || velocity <= -300) {
+        handleNext();
+      } else if (offset >= 55 || velocity >= 300) {
+        handlePrev();
+      }
+    }
+    window.setTimeout(() => {
+      wasDraggedRef.current = false;
+    }, 60);
+  };
+
+  const handleStageClick = () => {
+    if (wasDraggedRef.current) return;
+    setZoomOpen(true);
+  };
+
+  const handleCopyProjectLink = async () => {
+    if (!project) return;
+    const shareUrl = `${window.location.origin}/proyek/${encodeURIComponent(project.id)}`;
+    try {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+        throw new Error('Clipboard API tidak tersedia');
+      }
+      await navigator.clipboard.writeText(shareUrl);
+      setLinkCopied(true);
+      toast.success('Tautan studi kasus disalin', {
+        description: shareUrl,
+      });
+      window.setTimeout(() => setLinkCopied(false), 2200);
+    } catch {
+      toast.error('Gagal menyalin otomatis', {
+        description: `Salin manual: ${shareUrl}`,
+      });
+    }
   };
 
   const handleTabKeyDown = (e, currentIdx) => {
@@ -155,6 +259,10 @@ export function ProjectModal({ project, initialShot = 0, onClose }) {
       tabRefs.current[nextIdx]?.focus();
     }
   };
+
+  const demoContactHref = project
+    ? `/kontak?proyek=${encodeURIComponent(project.id)}`
+    : '/kontak';
 
   return (
     <AnimatePresence>
@@ -187,19 +295,49 @@ export function ProjectModal({ project, initialShot = 0, onClose }) {
                 <span className="text-xs font-medium text-[var(--ink-primary)] px-2.5 py-1 rounded-md bg-[var(--surface-band)] border border-[var(--border-subtle)] shrink-0">
                   Studi Kasus
                 </span>
-                <span className="font-mono text-xs text-[var(--ink-secondary)] truncate">
+                {projectPositionLabel && (
+                  <span className="font-mono text-xs text-[var(--accent-text)] font-semibold shrink-0">
+                    {projectPositionLabel}
+                  </span>
+                )}
+                <span className="font-mono text-xs text-[var(--ink-secondary)] truncate hidden min-[420px]:inline">
                   {project.type} · {project.year}
                 </span>
               </div>
-              <button
-                ref={closeBtnRef}
-                type="button"
-                onClick={onClose}
-                aria-label="Tutup studi kasus"
-                className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-[var(--surface-band)] border border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] active:scale-95 transition-all duration-150 shrink-0"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleCopyProjectLink}
+                  aria-label={`Salin tautan studi kasus ${project.name}`}
+                  title="Salin tautan langsung studi kasus"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] sm:px-3.5 rounded-lg text-xs font-medium bg-[var(--surface-band)] border border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] active:scale-95 transition-all duration-150 shrink-0"
+                >
+                  {linkCopied ? (
+                    <>
+                      <Check className="w-4 h-4 text-[var(--status-success)] shrink-0" aria-hidden="true" />
+                      <span className="hidden sm:inline text-[var(--status-success)] font-semibold">
+                        Tersalin
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Link2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span className="hidden sm:inline">Salin Link</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  ref={closeBtnRef}
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Tutup studi kasus"
+                  className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-[var(--surface-band)] border border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] active:scale-95 transition-all duration-150 shrink-0"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
 
             {/* Modal Body */}
@@ -295,30 +433,60 @@ export function ProjectModal({ project, initialShot = 0, onClose }) {
                   </div>
                 </div>
 
-                {/* Main Image Stage */}
+                {/* Main Image Stage: Supports Horizontal Swipe + Tap-to-Zoom */}
                 <div
                   id="modal-shot-panel"
                   role={hasMultipleShots ? 'tabpanel' : undefined}
                   aria-labelledby={hasMultipleShots ? `modal-shot-tab-${safeIndex}` : undefined}
-                  className={`relative rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-ground)] ${
+                  className={`group/stage relative rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-ground)] ${
                     project.aspectClass || 'aspect-[1024/486]'
                   }`}
                 >
-                  <AnimatePresence mode="wait">
-                    <motion.img
-                      key={currentShot.src}
-                      src={currentShot.src}
-                      alt={`Tangkapan layar antarmuka ${project.name} - ${currentShot.label}`}
-                      width={project.imageWidth || 1024}
-                      height={project.imageHeight || 486}
-                      decoding="async"
-                      initial={prefersReducedMotion ? false : { opacity: 0.25, x: 8 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={prefersReducedMotion ? undefined : { opacity: 0.25, x: -8 }}
-                      transition={{ duration: 0.18, ease: 'easeOut' }}
-                      className="w-full h-full object-cover block"
-                    />
-                  </AnimatePresence>
+                  <motion.div
+                    drag={hasMultipleShots && !prefersReducedMotion ? 'x' : false}
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.2}
+                    onDragStart={handleDragStart}
+                    onDragEnd={handleDragEnd}
+                    className="w-full h-full touch-pan-y"
+                  >
+                    <button
+                      type="button"
+                      onClick={handleStageClick}
+                      aria-label={`Perbesar tampilan penuh ${project.name} - ${currentShot.label}`}
+                      className="block w-full h-full text-left cursor-zoom-in"
+                    >
+                      <AnimatePresence mode="wait">
+                        <motion.div
+                          key={currentShot.src}
+                          initial={prefersReducedMotion ? false : { opacity: 0.25, x: 8 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={prefersReducedMotion ? undefined : { opacity: 0.25, x: -8 }}
+                          transition={{ duration: 0.18, ease: 'easeOut' }}
+                          className="w-full h-full"
+                        >
+                          <ProgressiveImage
+                            src={currentShot.src}
+                            alt={`Tangkapan layar antarmuka ${project.name} - ${currentShot.label}`}
+                            width={project.imageWidth || 1024}
+                            height={project.imageHeight || 486}
+                            loading="eager"
+                            draggable={false}
+                            className="w-full h-full object-cover block select-none"
+                          />
+                        </motion.div>
+                      </AnimatePresence>
+                    </button>
+                  </motion.div>
+
+                  {/* Restrained Solid Hint Chip (Zero blur, R-10) */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono bg-[var(--surface-elevated)] text-[var(--ink-primary)] border border-[var(--border-strong)] opacity-90 sm:opacity-0 sm:group-hover/stage:opacity-100 transition-opacity duration-150"
+                  >
+                    <Maximize2 className="w-3 h-3 text-[var(--accent-text)]" aria-hidden="true" />
+                    <span>{hasMultipleShots ? 'Geser · Ketuk perbesar' : 'Ketuk perbesar'}</span>
+                  </span>
                 </div>
 
                 {/* Visual Thumbnail Filmstrip */}
@@ -343,14 +511,13 @@ export function ProjectModal({ project, initialShot = 0, onClose }) {
                           }`}
                         >
                           <div className="aspect-[1024/486] bg-[var(--surface-ground)]">
-                            <img
+                            <ProgressiveImage
                               src={shot.src}
                               alt=""
                               aria-hidden="true"
                               width={project.imageWidth || 1024}
                               height={project.imageHeight || 486}
                               loading="lazy"
-                              decoding="async"
                               className="w-full h-full object-cover block"
                             />
                           </div>
@@ -369,6 +536,79 @@ export function ProjectModal({ project, initialShot = 0, onClose }) {
                   </p>
                 )}
               </div>
+
+              {/* Project Meta Strip (Scannable Technical Overview) */}
+              <dl
+                aria-label="Ringkasan teknis proyek"
+                className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-xl bg-[var(--surface-band)] border border-[var(--border-subtle)]"
+              >
+                <div className="min-w-0">
+                  <dt className="font-mono text-[11px] text-[var(--ink-muted)]">Peran</dt>
+                  <dd className="mt-1 text-xs sm:text-sm font-semibold text-[var(--ink-primary)] leading-snug">
+                    {project.developerRole || 'Full Stack Web Developer'}
+                  </dd>
+                </div>
+                <div className="min-w-0">
+                  <dt className="font-mono text-[11px] text-[var(--ink-muted)]">Lingkup</dt>
+                  <dd className="mt-1 text-xs sm:text-sm font-medium text-[var(--ink-primary)] leading-snug">
+                    {project.scope || project.category}
+                  </dd>
+                </div>
+                <div className="min-w-0">
+                  <dt className="font-mono text-[11px] text-[var(--ink-muted)]">Aktor & Layar</dt>
+                  <dd className="mt-1 font-mono text-xs sm:text-sm font-semibold text-[var(--accent-text)] leading-snug">
+                    {project.accessMatrix?.length || 1} peran · {shots.length} layar
+                  </dd>
+                </div>
+                <div className="min-w-0">
+                  <dt className="font-mono text-[11px] text-[var(--ink-muted)]">Tahun & Repo</dt>
+                  <dd className="mt-1 font-mono text-xs sm:text-sm text-[var(--ink-primary)] leading-snug">
+                    {project.year} · {project.repoVisibility === 'private' ? 'Privat' : 'Publik'}
+                  </dd>
+                </div>
+              </dl>
+
+              {/* Visual Role & Access Control Matrix */}
+              {project.accessMatrix && project.accessMatrix.length > 0 && (
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-[var(--ink-primary)]">
+                      <ShieldCheck
+                        className="w-4 h-4 text-[var(--accent-text)]"
+                        aria-hidden="true"
+                      />
+                      <h3>Peta Peran & Hak Akses</h3>
+                    </div>
+                    <span className="font-mono text-xs text-[var(--ink-muted)]">
+                      {project.accessMatrix.length} aktor utama
+                    </span>
+                  </div>
+                  <div
+                    className={`grid grid-cols-1 gap-3 ${
+                      project.accessMatrix.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'
+                    }`}
+                  >
+                    {project.accessMatrix.map((entry, idx) => (
+                      <div
+                        key={entry.role}
+                        className="p-4 rounded-xl bg-[var(--surface-band)] border border-[var(--border-subtle)] flex flex-col gap-2"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-card)] text-[var(--accent-text)] border border-[var(--border-subtle)]">
+                            0{idx + 1}
+                          </span>
+                          <h4 className="font-display text-sm font-bold text-[var(--ink-primary)] leading-snug">
+                            {entry.role}
+                          </h4>
+                        </div>
+                        <p className="text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed">
+                          {entry.summary}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Problem & Architecture Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
@@ -440,12 +680,11 @@ export function ProjectModal({ project, initialShot = 0, onClose }) {
                         <span>Repositori Privat</span>
                       </span>
                       <RouteLink
-                        to="/kontak"
-                        onClick={onClose}
+                        to={demoContactHref}
                         className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.98] transition-all duration-150"
                       >
                         <Mail className="w-4 h-4" aria-hidden="true" />
-                        <span>Minta Demo</span>
+                        <span>Minta Demo Proyek Ini</span>
                       </RouteLink>
                     </>
                   ) : (
@@ -474,6 +713,56 @@ export function ProjectModal({ project, initialShot = 0, onClose }) {
                   )}
                 </div>
               </div>
+
+              {/* Case Study Cross-Project Navigation */}
+              {onSwitchProject && prevProject && nextProject && PROJECTS.length > 1 && (
+                <nav
+                  aria-label="Navigasi antar studi kasus"
+                  className="pt-6 border-t border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-2 gap-3"
+                >
+                  <button
+                    type="button"
+                    onClick={() => onSwitchProject(prevProject)}
+                    className="group min-h-[56px] p-3.5 rounded-xl bg-[var(--surface-band)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] active:scale-[0.99] transition-all duration-150 flex items-center gap-3 text-left min-w-0"
+                  >
+                    <span className="w-9 h-9 rounded-lg bg-[var(--surface-card)] border border-[var(--border-subtle)] group-hover:border-[var(--accent-primary)] flex items-center justify-center shrink-0 transition-colors">
+                      <ArrowLeft
+                        className="w-4 h-4 text-[var(--ink-secondary)] group-hover:text-[var(--accent-text)] transition-colors"
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-mono text-[11px] text-[var(--ink-muted)]">
+                        Proyek Sebelumnya
+                      </p>
+                      <p className="text-sm font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent-text)] transition-colors truncate">
+                        {prevProject.name}
+                      </p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onSwitchProject(nextProject)}
+                    className="group min-h-[56px] p-3.5 rounded-xl bg-[var(--surface-band)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] active:scale-[0.99] transition-all duration-150 flex items-center justify-between gap-3 text-right min-w-0"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="font-mono text-[11px] text-[var(--ink-muted)]">
+                        Proyek Berikutnya
+                      </p>
+                      <p className="text-sm font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent-text)] transition-colors truncate">
+                        {nextProject.name}
+                      </p>
+                    </div>
+                    <span className="w-9 h-9 rounded-lg bg-[var(--surface-card)] border border-[var(--border-subtle)] group-hover:border-[var(--accent-primary)] flex items-center justify-center shrink-0 transition-colors">
+                      <ArrowRight
+                        className="w-4 h-4 text-[var(--ink-secondary)] group-hover:text-[var(--accent-text)] transition-colors"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </button>
+                </nav>
+              )}
             </div>
           </motion.div>
 
@@ -540,15 +829,25 @@ export function ProjectModal({ project, initialShot = 0, onClose }) {
                     </div>
                   </div>
 
-                  <div className="rounded-xl overflow-hidden border border-[var(--border-strong)] bg-[var(--surface-ground)] shadow-2xl">
-                    <img
+                  <motion.div
+                    drag={hasMultipleShots && !prefersReducedMotion ? 'x' : false}
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.2}
+                    onDragStart={handleDragStart}
+                    onDragEnd={handleDragEnd}
+                    className="rounded-xl overflow-hidden border border-[var(--border-strong)] bg-[var(--surface-ground)] shadow-2xl touch-pan-y"
+                  >
+                    <ProgressiveImage
                       src={currentShot.src}
                       alt={`Tampilan penuh ${project.name} - ${currentShot.label}`}
                       width={project.imageWidth || 1024}
                       height={project.imageHeight || 486}
-                      className="w-full h-auto max-h-[76dvh] object-contain block mx-auto"
+                      loading="eager"
+                      draggable={false}
+                      wrapperClassName="bg-[var(--surface-ground)]"
+                      className="w-full h-auto max-h-[76dvh] object-contain block mx-auto select-none"
                     />
-                  </div>
+                  </motion.div>
 
                   {currentShot.caption && (
                     <p className="px-4 py-2.5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] text-xs sm:text-sm text-[var(--ink-secondary)]">

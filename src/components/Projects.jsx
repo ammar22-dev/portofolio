@@ -1,10 +1,11 @@
 import { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, ExternalLink, Lock, RotateCcw } from 'lucide-react';
+import { useRouter } from '../context/useRouter';
 import { PROJECT_CATEGORIES, PROJECTS } from '../data/portfolioData';
 import { AppWindowFrame } from './AppWindowFrame';
 import { MaskLine, SpotlightCard } from './MotionPrimitives';
-import { ProjectModal } from './ProjectModal';
+import { ProgressiveImage } from './ProgressiveImage';
 import { Reveal } from './Reveal';
 import { GithubIcon } from './SocialIcons';
 
@@ -20,9 +21,9 @@ const UNIQUE_STACKS = Array.from(
 const MAX_INLINE_SHOTS = 4;
 
 export function Projects({ standalone = false }) {
+  const { openProject } = useRouter();
   const [selectedCategory, setSelectedCategory] = useState('Semua');
   const [selectedTech, setSelectedTech] = useState('Semua');
-  const [modalState, setModalState] = useState({ project: null, initialShot: 0 });
   const [cardShotMap, setCardShotMap] = useState({});
   const prefersReducedMotion = useReducedMotion();
   const categoryTabRefs = useRef([]);
@@ -53,7 +54,7 @@ export function Projects({ standalone = false }) {
   };
 
   const openModal = (project, initialShot = 0) => {
-    setModalState({ project, initialShot });
+    openProject(project, initialShot);
   };
 
   const setCardShot = (projectId, idx) => {
@@ -303,20 +304,23 @@ export function Projects({ standalone = false }) {
                               className={`block w-full text-left ${project.aspectClass}`}
                             >
                               <AnimatePresence mode="wait">
-                                <motion.img
+                                <motion.div
                                   key={activeShot.src}
-                                  src={activeShot.src}
-                                  alt={`Tangkapan layar aplikasi ${project.name} - ${activeShot.label}`}
-                                  width={project.imageWidth}
-                                  height={project.imageHeight}
-                                  loading={idx === 0 ? 'eager' : 'lazy'}
-                                  decoding="async"
                                   initial={prefersReducedMotion ? false : { opacity: 0.35, scale: 1.01 }}
                                   animate={{ opacity: 1, scale: 1 }}
                                   exit={prefersReducedMotion ? undefined : { opacity: 0.35 }}
                                   transition={{ duration: 0.16, ease: 'easeOut' }}
-                                  className="w-full h-full object-cover block transition-transform duration-300 ease-out group-hover:scale-[1.015]"
-                                />
+                                  className="w-full h-full"
+                                >
+                                  <ProgressiveImage
+                                    src={activeShot.src}
+                                    alt={`Tangkapan layar aplikasi ${project.name} - ${activeShot.label}`}
+                                    width={project.imageWidth}
+                                    height={project.imageHeight}
+                                    loading={idx === 0 ? 'eager' : 'lazy'}
+                                    className="w-full h-full object-cover block transition-transform duration-300 ease-out group-hover:scale-[1.015]"
+                                  />
+                                </motion.div>
                               </AnimatePresence>
                             </button>
                           </AppWindowFrame>
@@ -484,14 +488,6 @@ export function Projects({ standalone = false }) {
           )}
         </div>
       </div>
-
-      {/* Expandable Case Study Modal with Filmstrip & Zoom */}
-      <ProjectModal
-        key={modalState.project ? `${modalState.project.id}-${modalState.initialShot}` : 'closed'}
-        project={modalState.project}
-        initialShot={modalState.initialShot}
-        onClose={() => setModalState({ project: null, initialShot: 0 })}
-      />
     </section>
   );
 }

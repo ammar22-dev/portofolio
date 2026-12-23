@@ -42,7 +42,7 @@ export function Footer() {
                 className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-[var(--surface-card)] text-[var(--ink-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] active:scale-[0.98] transition-all duration-150"
               >
                 <FileText className="w-4 h-4 text-[var(--ink-secondary)]" aria-hidden="true" />
-                <span>Minta CV</span>
+                <span>Minta CV via Email</span>
               </a>
             </div>
           </div>

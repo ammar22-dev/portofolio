@@ -19,6 +19,7 @@
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
     <meta
       property="og:title"
       content="Mohammad Ammar Nasywa Rizqi | Portofolio Full Stack Web Developer"
@@ -27,25 +28,29 @@
       property="og:description"
       content="Mengembangkan aplikasi web Full Stack yang fungsional dan modern. Mahasiswa Teknologi Informasi di Institut Teknologi dan Bisnis Ahmad Dahlan Lamongan."
     />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Portofolio Mohammad Ammar Nasywa Rizqi, Full Stack Web Developer"
+    />
 
-    <!-- Prevent theme flash before React mounts -->
-    <script>
-      (function () {
-        try {
-          var saved = window.localStorage.getItem('portfolio-theme');
-          var theme =
-            saved === 'light' || saved === 'dark'
-              ? saved
-              : window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
-                ? 'light'
-                : 'dark';
-          document.documentElement.dataset.theme = theme;
-          document.documentElement.style.colorScheme = theme;
-          var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', theme === 'light' ? '#FAF9F5' : '#090B10');
-        } catch (e) {}
-      })();
-    </script>
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Mohammad Ammar Nasywa Rizqi | Portofolio Full Stack Web Developer"
+    />
+    <meta
+      name="twitter:description"
+      content="Mengembangkan aplikasi web Full Stack yang fungsional dan modern. 4 studi kasus nyata, 21 layar UI, dan 14 teknologi."
+    />
+    <meta name="twitter:image" content="/og-image.png" />
+
+    <!-- Prevent theme flash before React mounts (external same-origin script for strict CSP) -->
+    <script src="/theme-init.js"></script>
 
     <!-- Tipografi Studio Editorial: Bricolage Grotesque, Instrument Serif, DM Sans, IBM Plex Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

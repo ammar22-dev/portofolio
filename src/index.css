@@ -314,6 +314,14 @@
     var(--stack-shadow);
 }
 
+/* Sticky showcase pinning guarded for tall desktop viewports so short laptops (e.g. 1366x768) never clip cards */
+@media (min-width: 1024px) and (min-height: 780px) {
+  .sticky-deck-slot {
+    position: sticky;
+    top: var(--stack-top, 6rem);
+  }
+}
+
 /* Transparent portrait cutout natural silhouette shadow (zero background box) */
 .portrait-cutout {
   filter: var(--portrait-cutout-shadow);

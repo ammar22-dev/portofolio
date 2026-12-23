@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   AlertCircle,
   Check,
@@ -6,10 +6,13 @@ import {
   Copy,
   Mail,
   MessageCircle,
+  RotateCcw,
   Send,
+  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { PROFILE } from '../data/portfolioData';
+import { useRouter } from '../context/useRouter';
+import { PROFILE, PROJECTS } from '../data/portfolioData';
 import { MaskLine } from './MotionPrimitives';
 import { Reveal } from './Reveal';
 import { GithubIcon, InstagramIcon, LinkedinIcon } from './SocialIcons';
@@ -63,12 +66,56 @@ const sanitizeMessage = (value, maxLength) =>
     .trim()
     .slice(0, maxLength);
 
+function buildProjectDemoPrefill(project) {
+  return {
+    subject: `Permintaan Demo: ${project.name}`.slice(0, FIELD_LIMITS.subject.max),
+    message: `Halo Ammar, saya tertarik melihat demo proyek ${project.name} (${project.type}). Berikut kebutuhan atau jadwal diskusi yang saya usulkan:\n\n`.slice(
+      0,
+      FIELD_LIMITS.message.max
+    ),
+  };
+}
+
 export function Contact({ standalone = false }) {
-  const [form, setForm] = useState(INITIAL_FORM);
+  const { search, navigate } = useRouter();
+
+  const requestedProject = useMemo(() => {
+    const params = new URLSearchParams(search);
+    const projectId = params.get('proyek');
+    if (!projectId) return null;
+    return PROJECTS.find((item) => item.id === projectId) || null;
+  }, [search]);
+
+  const requestedProjectId = requestedProject?.id || null;
+  const [syncedProjectId, setSyncedProjectId] = useState(requestedProjectId);
+  const [form, setForm] = useState(() => {
+    if (!requestedProject) return INITIAL_FORM;
+    return { ...INITIAL_FORM, ...buildProjectDemoPrefill(requestedProject) };
+  });
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [lastPayload, setLastPayload] = useState(null);
   const [copyStatus, setCopyStatus] = useState('idle');
+  const [messageCopyStatus, setMessageCopyStatus] = useState('idle');
+
+  if (requestedProjectId !== syncedProjectId) {
+    setSyncedProjectId(requestedProjectId);
+    if (requestedProject) {
+      const prefill = buildProjectDemoPrefill(requestedProject);
+      setForm((prev) => ({
+        ...prev,
+        subject: prefill.subject,
+        message: prefill.message,
+      }));
+      setErrors((prev) => {
+        const copy = { ...prev };
+        delete copy.subject;
+        delete copy.message;
+        return copy;
+      });
+      setSubmitted(false);
+    }
+  }
 
   const channels = [
     {
@@ -158,6 +205,11 @@ export function Contact({ standalone = false }) {
     }
   };
 
+  const handleClearProjectContext = () => {
+    setForm((prev) => ({ ...prev, subject: '', message: '' }));
+    navigate('/kontak');
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -177,14 +229,16 @@ export function Contact({ standalone = false }) {
       email: sanitizeSingleLine(form.email, FIELD_LIMITS.email.max),
       subject: sanitizeSingleLine(form.subject, FIELD_LIMITS.subject.max),
       message: sanitizeMessage(form.message, FIELD_LIMITS.message.max),
+      projectName: requestedProject?.name || null,
     };
 
     setLastPayload(safePayload);
     setSubmitted(true);
+    setMessageCopyStatus('idle');
     setErrors({});
     setForm(INITIAL_FORM);
-    toast.success('Pesan siap dikirim', {
-      description: 'Klik "Buka di Aplikasi Email" untuk meneruskan pesan Anda.',
+    toast.success('Draft pesan siap dikirim', {
+      description: 'Pilih kirim via Email, WhatsApp, atau salin teks pesan.',
     });
   };
 
@@ -207,6 +261,43 @@ export function Contact({ standalone = false }) {
     }
   };
 
+  const formattedMessageText = lastPayload
+    ? `Subjek: ${lastPayload.subject}\nDari: ${lastPayload.name} (${lastPayload.email})\n\n${lastPayload.message}`
+    : '';
+
+  const handleCopyPreparedMessage = async () => {
+    if (!formattedMessageText) return;
+    try {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+        throw new Error('Clipboard API tidak tersedia');
+      }
+      await navigator.clipboard.writeText(formattedMessageText);
+      setMessageCopyStatus('copied');
+      toast.success('Teks pesan disalin', {
+        description: 'Tempel langsung di Gmail, webmail, atau aplikasi pesan Anda.',
+      });
+      window.setTimeout(() => setMessageCopyStatus('idle'), 2500);
+    } catch {
+      setMessageCopyStatus('error');
+      toast.error('Gagal menyalin pesan otomatis', {
+        description: 'Silakan blok dan salin teks dari kotak pratinjau di atas.',
+      });
+    }
+  };
+
+  const handleEditPrepared = () => {
+    if (lastPayload) {
+      setForm({
+        ...INITIAL_FORM,
+        name: lastPayload.name,
+        email: lastPayload.email,
+        subject: lastPayload.subject,
+        message: lastPayload.message,
+      });
+    }
+    setSubmitted(false);
+  };
+
   const mailtoDispatchHref = lastPayload
     ? `mailto:${PROFILE.links.email}?subject=${encodeURIComponent(
         lastPayload.subject
@@ -214,6 +305,12 @@ export function Contact({ standalone = false }) {
         `Dari: ${lastPayload.name} (${lastPayload.email})\n\n${lastPayload.message}`
       )}`
     : `mailto:${PROFILE.links.email}`;
+
+  const whatsappDispatchHref = lastPayload
+    ? `${PROFILE.links.whatsapp}?text=${encodeURIComponent(
+        `Halo Ammar,\n\n*Subjek:* ${lastPayload.subject}\n*Nama:* ${lastPayload.name}\n*Email:* ${lastPayload.email}\n\n${lastPayload.message}`
+      )}`
+    : PROFILE.links.whatsapp;
 
   const inputBaseClass =
     'w-full min-h-[44px] px-3.5 sm:px-4 py-2.5 rounded-lg text-base sm:text-sm bg-[var(--surface-ground)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] border transition-colors duration-150 focus:border-[var(--accent-secondary)]';
@@ -262,7 +359,7 @@ export function Contact({ standalone = false }) {
               </h2>
             )}
             <p className="text-[var(--ink-secondary)] text-sm sm:text-[0.95rem] max-w-lg leading-relaxed">
-              Silakan hubungi saya untuk kesempatan magang, diskusi proyek web, atau kolaborasi pengembangan sistem.
+              Silakan hubungi saya untuk kesempatan magang, diskusi proyek web, permintaan demo aplikasi, atau kolaborasi pengembangan sistem.
             </p>
           </div>
         </div>
@@ -389,11 +486,11 @@ export function Contact({ standalone = false }) {
               <div className="px-5 py-4 sm:px-7 bg-[var(--surface-band)] border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="text-sm font-semibold text-[var(--ink-primary)]">
-                    Kirim Pesan Langsung
+                    Susun Pesan Terarah
                   </span>
                 </div>
                 <span className="font-mono text-xs text-[var(--ink-muted)]">
-                  Formulir Tervalidasi
+                  Email · WhatsApp · Salin
                 </span>
               </div>
 
@@ -410,38 +507,88 @@ export function Contact({ standalone = false }) {
                     />
                     <div className="min-w-0">
                       <h3 className="font-display text-lg font-semibold text-[var(--ink-primary)]">
-                        Pesan Siap Dikirim
+                        Draft Pesan Siap Dikirim
                       </h3>
                       <p className="mt-1.5 text-sm text-[var(--ink-secondary)] leading-relaxed">
                         Terima kasih, <span className="text-[var(--ink-primary)] font-medium">{lastPayload.name}</span>.
-                        Pesan Anda telah tervalidasi dan disiapkan. Anda dapat langsung membukanya di aplikasi email melalui tombol di bawah atau mengirim pesan lainnya.
+                        Pesan Anda sudah tervalidasi. Pilih jalur pengiriman di bawah (aplikasi Email, WhatsApp langsung, atau salin teks untuk webmail).
                       </p>
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-lg bg-[var(--surface-band)] border border-[var(--border-subtle)] text-xs font-mono space-y-1.5 text-[var(--ink-secondary)] break-words">
+                  <div className="p-4 rounded-lg bg-[var(--surface-band)] border border-[var(--border-subtle)] text-xs font-mono space-y-2 text-[var(--ink-secondary)] break-words">
                     <p>
                       <span className="text-[var(--ink-muted)]">DARI:</span> {lastPayload.name} &lt;{lastPayload.email}&gt;
                     </p>
                     <p>
                       <span className="text-[var(--ink-muted)]">SUBJEK:</span> {lastPayload.subject}
                     </p>
+                    <p className="pt-2 border-t border-[var(--border-subtle)] whitespace-pre-line text-[var(--ink-primary)] leading-relaxed">
+                      {lastPayload.message}
+                    </p>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
                     <a
                       href={mailtoDispatchHref}
                       className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.98] transition-all duration-150"
                     >
-                      <Mail className="w-4 h-4" aria-hidden="true" />
+                      <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>Buka di Aplikasi Email</span>
+                    </a>
+                    <a
+                      href={whatsappDispatchHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold bg-[var(--surface-invert)] text-[var(--ink-on-invert)] border border-[var(--border-invert)] hover:opacity-90 active:scale-[0.98] transition-all duration-150"
+                    >
+                      <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>Lanjut via WhatsApp</span>
                     </a>
                     <button
                       type="button"
-                      onClick={() => setSubmitted(false)}
-                      className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium bg-[var(--surface-band)] text-[var(--ink-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] active:scale-[0.98] transition-all duration-150"
+                      onClick={handleCopyPreparedMessage}
+                      className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-[var(--surface-band)] text-[var(--ink-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] active:scale-[0.98] transition-all duration-150"
                     >
-                      Kirim Pesan Lain
+                      {messageCopyStatus === 'copied' ? (
+                        <>
+                          <Check className="w-4 h-4 text-[var(--status-success)] shrink-0" aria-hidden="true" />
+                          <span className="text-[var(--status-success)] font-semibold">Teks Tersalin</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
+                          <span>Salin Teks</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {messageCopyStatus === 'error' && (
+                    <p className="flex items-start gap-2 text-xs text-[var(--status-error)]">
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>Gagal menyalin otomatis. Silakan salin teks dari kotak pratinjau di atas.</span>
+                    </p>
+                  )}
+
+                  <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={handleEditPrepared}
+                      className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-text)] hover:underline"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Ubah Pesan Ini</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSubmitted(false);
+                        setLastPayload(null);
+                      }}
+                      className="min-h-[44px] inline-flex items-center text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline"
+                    >
+                      Tulis Pesan Baru
                     </button>
                   </div>
                 </div>
@@ -451,6 +598,44 @@ export function Contact({ standalone = false }) {
                   noValidate
                   className="p-5 sm:p-7 space-y-5"
                 >
+                  {/* Contextual Demo Request Banner when arriving from a Project Case Study */}
+                  {requestedProject && (
+                    <div className="p-3.5 rounded-xl bg-[var(--surface-band)] border border-[var(--accent-primary)] flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="hidden min-[400px]:block w-16 shrink-0 rounded-md overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-ground)] aspect-[1024/486]">
+                          <img
+                            src={requestedProject.screenshot}
+                            alt={`Pratinjau ${requestedProject.name}`}
+                            width={requestedProject.imageWidth}
+                            height={requestedProject.imageHeight}
+                            decoding="async"
+                            className="w-full h-full object-cover block"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-mono text-[11px] font-semibold text-[var(--accent-text)]">
+                            Permintaan Demo Proyek
+                          </p>
+                          <p className="text-sm font-semibold text-[var(--ink-primary)] truncate">
+                            {requestedProject.name}
+                          </p>
+                          <p className="text-xs text-[var(--ink-muted)] truncate">
+                            {requestedProject.type}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleClearProjectContext}
+                        aria-label="Hapus konteks permintaan demo proyek"
+                        title="Hapus konteks proyek"
+                        className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-[var(--surface-card)] border border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] active:scale-95 transition-all duration-150 shrink-0"
+                      >
+                        <X className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+
                   {/* Honeypot field */}
                   <div className="hidden" aria-hidden="true">
                     <label htmlFor="contact-website">Website</label>
@@ -647,15 +832,15 @@ export function Contact({ standalone = false }) {
 
                   {/* Submit Button */}
                   <div className="pt-2 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3.5 sm:gap-4">
-                    <p className="text-xs text-[var(--ink-muted)]">
-                      Pesan akan diteruskan ke {PROFILE.links.email}
+                    <p className="text-xs text-[var(--ink-muted)] max-w-sm leading-relaxed">
+                      Validasi form lalu siapkan pengiriman instan via Email, WhatsApp, atau salin teks.
                     </p>
                     <button
                       type="submit"
-                      className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.98] transition-all duration-150"
+                      className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.98] transition-all duration-150 shrink-0"
                     >
                       <Send className="w-4 h-4" aria-hidden="true" />
-                      <span>Kirim Pesan</span>
+                      <span>Siapkan Pesan</span>
                     </button>
                   </div>
                 </form>
