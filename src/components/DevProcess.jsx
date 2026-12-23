@@ -16,7 +16,7 @@ export function DevProcess() {
           id="process-heading"
           index="04"
           eyebrow="Alur Kerja"
-          title="Dari Perencanaan Hingga Deployment"
+          title="Dari Perencanaan Hingga Rilis"
           description="Tujuh tahapan pengembangan yang saya terapkan agar struktur data, logika backend, dan antarmuka tetap terkendali."
         />
 

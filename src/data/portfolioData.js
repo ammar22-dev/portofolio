@@ -454,23 +454,23 @@ export const EDITABLE_RECORDS = [
 export const PROCESS_STEPS = [
   {
     step: '01',
-    title: 'Perencanaan',
+    title: 'Perencanaan & UI/UX',
     summary:
-      'Memetakan masalah nyata, daftar peran pengguna (seperti Admin, Guru, dan Siswa), hak akses tiap modul, serta batasan fitur inti sebelum mulai menulis kode.',
-    example: 'Contoh nyata: pemisahan alur kerja Admin, Guru, dan Siswa pada SIAKAD & Sarpras.',
-    tools: ['GitHub'],
+      'Memetakan masalah nyata, daftar peran pengguna (Admin, Guru, Siswa), hak akses tiap modul, serta menyusun wireframe dan tata letak responsif sebelum menulis kode.',
+    example: 'Contoh nyata: pemetaan alur 3 peran SIAKAD & Sarpras serta konsistensi tampilan publik hingga Admin CMS SMAGAPALA.',
+    tools: ['Figma', 'Draw.io'],
   },
   {
     step: '02',
-    title: 'UI/UX',
+    title: 'Perancangan Database',
     summary:
-      'Menyusun wireframe, struktur sidebar atau navigasi publik, hierarki data di tabel maupun kartu, dan memastikan tata letak nyaman dibuka dari layar ponsel.',
-    example: 'Contoh nyata: tampilan publik editorial SMAGAPALA yang tetap konsisten dengan panel Admin CMS.',
-    tools: ['Figma'],
+      'Merancang tabel dan relasi antar entitas sejak awal agar data master, transaksi, jadwal, serta log aktivitas tersimpan konsisten dan cepat saat dicari atau direkap.',
+    example: 'Contoh nyata: relasi tahun ajaran, 36 rombel, penugasan wali kelas, presensi, dan nilai di MySQL.',
+    tools: ['MySQL', 'phpMyAdmin'],
   },
   {
     step: '03',
-    title: 'Frontend',
+    title: 'Pengembangan Frontend',
     summary:
       'Membangun komponen antarmuka yang responsif, interaksi pencarian dan filter data, modal detail, serta validasi input langsung di sisi klien.',
     example: 'Contoh nyata: pencarian mahasiswa nama/NIM dan pengalih mode Kartu/Tabel di Portal Kelas TI.',
@@ -478,34 +478,34 @@ export const PROCESS_STEPS = [
   },
   {
     step: '04',
-    title: 'Backend',
+    title: 'Pengembangan Backend',
     summary:
-      'Mengimplementasikan autentikasi berbasis peran, validasi sisi server, operasi CRUD, serta aturan bisnis seperti batas kuota pinjam.',
+      'Mengimplementasikan autentikasi berbasis peran, validasi sisi server, operasi CRUD, CMS, serta aturan bisnis seperti batas kuota pinjam.',
     example: 'Contoh nyata: validasi kuota maksimal 3 barang aktif dan alur verifikasi admin di sistem Sarpras.',
     tools: ['PHP', 'Laravel', 'Node.js'],
   },
   {
     step: '05',
-    title: 'Database',
+    title: 'Lingkungan Pengembangan',
     summary:
-      'Merancang tabel dan relasi antar entitas agar data master, transaksi, jadwal, serta log aktivitas tersimpan konsisten dan cepat saat dicari atau direkap.',
-    example: 'Contoh nyata: relasi tahun ajaran, 36 rombel, penugasan wali kelas, presensi, dan nilai di MySQL.',
-    tools: ['MySQL'],
+      'Menyusun struktur folder yang terorganisir, menjalankan server lokal pengembangan, dan menjaga kerapian komponen selama iterasi proyek.',
+    example: 'Contoh nyata: server lokal domain proyek (.test) serta pemisahan komponen UI dan konteks secara modular.',
+    tools: ['VS Code', 'Antigravity IDE', 'Laragon'],
   },
   {
     step: '06',
-    title: 'Pengujian',
+    title: 'Pengujian & Verifikasi',
     summary:
-      'Menguji alur login lintas peran, kasus input kosong atau berlebih, konsistensi data di MySQL, serta pengecekan tampilan di berbagai ukuran layar.',
-    example: 'Contoh nyata: uji batas akses antar portal Admin/Guru/Siswa dan validasi input formulir.',
-    tools: ['VS Code', 'Antigravity IDE'],
+      'Menguji alur login lintas peran, kasus input kosong atau berlebih, inspeksi console dan network, pengecekan lint, serta tampilan responsif dari ponsel hingga desktop.',
+    example: 'Contoh nyata: uji batas akses antar portal Admin/Guru/Siswa, validasi form, cek lint tanpa warning, dan responsivitas mobile.',
+    tools: ['Browser DevTools', 'Oxlint', 'Vite'],
   },
   {
     step: '07',
-    title: 'Deployment',
+    title: 'Kontrol Versi & Rilis',
     summary:
-      'Menjaga riwayat commit tetap rapi di Git, mengoptimalkan aset build produksi, memisahkan konfigurasi lingkungan, dan memverifikasi aplikasi berjalan stabil.',
-    example: 'Contoh nyata: build produksi Vite tanpa error/warning serta manajemen repositori privat di GitHub.',
-    tools: ['Git', 'GitHub'],
+      'Menjaga riwayat commit tetap rapi, mengelola repositori publik maupun privat, dan memastikan hasil build produksi siap dipublikasikan.',
+    example: 'Contoh nyata: manajemen commit bertahap di GitHub dan konfigurasi deployment produksi untuk portofolio.',
+    tools: ['Git', 'GitHub', 'Vercel'],
   },
 ];
