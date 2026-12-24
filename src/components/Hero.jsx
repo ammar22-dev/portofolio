@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 import {
   ArrowRight,
   Check,
@@ -10,7 +17,7 @@ import {
 import { toast } from 'sonner';
 import { RouteLink } from '../context/RouterContext';
 import { PROFILE, PROJECTS, TECH_STACK } from '../data/portfolioData';
-import { MagneticAction, MaskLine } from './MotionPrimitives';
+import { CountUpStat, HairlineDraw, MagneticAction, MaskLine } from './MotionPrimitives';
 import { GithubIcon, LinkedinIcon } from './SocialIcons';
 
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
@@ -43,7 +50,29 @@ export function Hero() {
     target: sectionRef,
     offset: ['start start', 'end start'],
   });
-  const portraitParallaxY = useTransform(scrollYProgress, [0, 1], [0, -24]);
+  const portraitParallaxY = useTransform(scrollYProgress, [0, 1], [0, -30]);
+  const signatureParallaxY = useTransform(scrollYProgress, [0, 1], [0, -10]);
+
+  const rawPointerX = useMotionValue(0);
+  const rawPointerY = useMotionValue(0);
+  const smoothPointerX = useSpring(rawPointerX, { stiffness: 160, damping: 24, mass: 0.6 });
+  const smoothPointerY = useSpring(rawPointerY, { stiffness: 160, damping: 24, mass: 0.6 });
+  const photoShiftX = useTransform(smoothPointerX, [-0.5, 0.5], [-6, 6]);
+  const photoShiftY = useTransform(smoothPointerY, [-0.5, 0.5], [-5, 5]);
+  const barShiftX = useTransform(smoothPointerX, [-0.5, 0.5], [8, -8]);
+  const barShiftY = useTransform(smoothPointerY, [-0.5, 0.5], [4, -4]);
+
+  const handlePortraitPointerMove = (e) => {
+    if (prefersReducedMotion || e.pointerType !== 'mouse') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    rawPointerX.set((e.clientX - rect.left) / rect.width - 0.5);
+    rawPointerY.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handlePortraitPointerLeave = () => {
+    rawPointerX.set(0);
+    rawPointerY.set(0);
+  };
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -106,14 +135,7 @@ export function Hero() {
         </div>
 
         {/* Drawing Architectural Divider */}
-        <motion.div
-          aria-hidden="true"
-          initial={prefersReducedMotion ? false : { scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 0.48, ease: EASE_EDITORIAL }}
-          style={{ transformOrigin: '0% 50%' }}
-          className="h-px w-full bg-[var(--border-subtle)]"
-        />
+        <HairlineDraw onMount />
 
         {/* First-Impression Personal Stage: Single DOM for Mobile (Name -> Photo -> Actions) & Desktop (Left Name+Actions / Right Tall Cutout Photo) */}
         <div className="pt-6 sm:pt-8 lg:pt-10 grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-y-6 lg:gap-y-6 lg:gap-x-10 items-start">
@@ -135,13 +157,22 @@ export function Hero() {
             </h1>
           </div>
 
-          {/* Block 2: Prominent Transparent Cutout Portrait (Mobile right beneath Name / Desktop Right 5 cols spanning both rows) */}
-          <motion.div
-            style={prefersReducedMotion ? undefined : { y: portraitParallaxY }}
+          {/* Block 2: Prominent Transparent Cutout Portrait with 2-Layer Scroll & Pointer Depth */}
+          <div
+            onPointerMove={handlePortraitPointerMove}
+            onPointerLeave={handlePortraitPointerLeave}
             className="lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 lg:self-center flex flex-col items-center w-full max-w-[350px] sm:max-w-[400px] lg:max-w-none mx-auto"
           >
-            <div className="relative w-full flex justify-center items-end">
-              <img
+            <motion.div
+              style={
+                prefersReducedMotion
+                  ? undefined
+                  : { y: portraitParallaxY, x: photoShiftX }
+              }
+              className="relative w-full flex justify-center items-end will-change-transform"
+            >
+              <motion.img
+                style={prefersReducedMotion ? undefined : { y: photoShiftY }}
                 src={PROFILE.photo}
                 alt={PROFILE.photoAlt}
                 width={PROFILE.photoWidth}
@@ -150,27 +181,39 @@ export function Hero() {
                 decoding="async"
                 className="portrait-cutout relative z-10 h-[300px] min-[400px]:h-[335px] sm:h-[395px] lg:h-[490px] xl:h-[540px] w-auto object-contain object-bottom select-none pointer-events-none block"
               />
-            </div>
+            </motion.div>
 
             {/* Slim Anchored Liquid Glass Signature Bar (Focal Liquid Glass Surface #2, R-10) */}
-            <div className="relative z-20 -mt-1 w-full max-w-[420px] liquid-glass-frame rounded-2xl px-4 py-3 sm:py-3.5 flex items-center justify-between gap-3 transition-colors duration-200">
-              <div className="min-w-0">
-                <p className="font-display text-xs sm:text-sm font-bold text-[var(--ink-primary)] leading-snug truncate">
-                  {PROFILE.universityShort}
-                </p>
-                <p className="mt-0.5 font-mono text-[11px] sm:text-xs text-[var(--ink-secondary)] truncate">
-                  {PROFILE.major} · {PROFILE.semester}
-                </p>
-              </div>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--surface-card)]/90 border border-[var(--border-subtle)] text-[11px] sm:text-xs font-semibold text-[var(--ink-primary)] shrink-0">
-                <span
-                  className="inline-block rounded-full h-2 w-2 bg-[var(--status-success)]"
-                  aria-hidden="true"
-                />
-                <span>Siap Magang</span>
-              </span>
-            </div>
-          </motion.div>
+            <motion.div
+              style={
+                prefersReducedMotion
+                  ? undefined
+                  : { y: signatureParallaxY, x: barShiftX }
+              }
+              className="relative z-20 -mt-1 w-full max-w-[420px] will-change-transform"
+            >
+              <motion.div
+                style={prefersReducedMotion ? undefined : { y: barShiftY }}
+                className="liquid-glass-frame rounded-2xl px-4 py-3 sm:py-3.5 flex items-center justify-between gap-3 transition-colors duration-200"
+              >
+                <div className="min-w-0">
+                  <p className="font-display text-xs sm:text-sm font-bold text-[var(--ink-primary)] leading-snug truncate">
+                    {PROFILE.universityShort}
+                  </p>
+                  <p className="mt-0.5 font-mono text-[11px] sm:text-xs text-[var(--ink-secondary)] truncate">
+                    {PROFILE.major} · {PROFILE.semester}
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--surface-card)]/90 border border-[var(--border-subtle)] text-[11px] sm:text-xs font-semibold text-[var(--ink-primary)] shrink-0">
+                  <span
+                    className="inline-block rounded-full h-2 w-2 bg-[var(--status-success)]"
+                    aria-hidden="true"
+                  />
+                  <span>Siap Magang</span>
+                </span>
+              </motion.div>
+            </motion.div>
+          </div>
 
           {/* Block 3: Concise Personal Statement, Actions & Verifiable Facts */}
           <div className="lg:col-span-7 lg:col-start-1 lg:row-start-2 lg:self-start min-w-0">
@@ -178,7 +221,7 @@ export function Hero() {
               {...riseProps(0.14)}
               className="text-[var(--ink-secondary)] text-sm sm:text-base lg:text-[1.05rem] leading-relaxed max-w-xl"
             >
-              Mahasiswa <span className="text-[var(--ink-primary)] font-medium">S1 {PROFILE.major} ({PROFILE.semester})</span> di {PROFILE.universityShort}. {PROFILE.description}
+              Mahasiswa <span className="text-[var(--ink-primary)] font-medium">S1 {PROFILE.major} ({PROFILE.semester})</span> di {PROFILE.universityShort}. Saya membangun aplikasi web dari tampilan depan sampai database, mulai dari sistem akademik multi-peran hingga portal organisasi yang langsung dipakai.
             </motion.p>
 
             {/* Primary & Secondary CTAs */}
@@ -256,19 +299,19 @@ export function Hero() {
               <div>
                 <dt className="font-mono text-[11px] text-[var(--ink-muted)]">Proyek Nyata</dt>
                 <dd className="mt-1 font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)] leading-none">
-                  0{PROJECTS.length}
+                  <CountUpStat value={PROJECTS.length} padZero />
                 </dd>
               </div>
               <div>
                 <dt className="font-mono text-[11px] text-[var(--ink-muted)]">Layar UI</dt>
                 <dd className="mt-1 font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)] leading-none">
-                  {TOTAL_SCREENSHOTS}
+                  <CountUpStat value={TOTAL_SCREENSHOTS} />
                 </dd>
               </div>
               <div>
                 <dt className="font-mono text-[11px] text-[var(--ink-muted)]">Teknologi</dt>
                 <dd className="mt-1 font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)] leading-none">
-                  {TOTAL_TECH_COUNT}
+                  <CountUpStat value={TOTAL_TECH_COUNT} />
                 </dd>
               </div>
             </motion.dl>

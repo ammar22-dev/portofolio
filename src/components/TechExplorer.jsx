@@ -65,7 +65,7 @@ function InspectorBody({
         <div className="flex items-center justify-between gap-2 mb-3">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-primary)]">
             <Layers className="w-3.5 h-3.5 text-[var(--accent-text)]" aria-hidden="true" />
-            <span>Digunakan pada Proyek</span>
+            <span>Dipakai di Proyek</span>
           </span>
           <span className="font-mono text-xs text-[var(--ink-muted)]">
             {matchedProjects.length} proyek
@@ -118,7 +118,7 @@ function InspectorBody({
         <div className="pt-4 border-t border-[var(--border-subtle)]">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-primary)] mb-2.5">
             <Workflow className="w-3.5 h-3.5 text-[var(--accent-text)]" aria-hidden="true" />
-            <span>Tahap Alur Kerja</span>
+            <span>Peran di Alur Kerja</span>
           </div>
           <div className="space-y-2">
             {matchedStages.map((stage) => (
@@ -380,7 +380,7 @@ export function TechExplorer({ onOpenProject, defaultTool = 'PHP' }) {
           </span>
         </button>
         <p className="mt-2 text-xs text-[var(--ink-muted)]">
-          Ketuk teknologi mana saja di bawah untuk langsung melihat proyek dan tahap kerjanya.
+          Ketuk teknologi di bawah untuk langsung melihat proyek dan penggunaannya.
         </p>
       </div>
 
@@ -468,7 +468,7 @@ export function TechExplorer({ onOpenProject, defaultTool = 'PHP' }) {
             {/* Inspector Header */}
             <div className="px-5 py-4 bg-[var(--surface-band)] border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
               <span className="font-mono text-xs text-[var(--accent-text)] font-semibold">
-                Inspeksi Teknologi
+                Detail Teknologi
               </span>
               <span className="font-mono text-xs text-[var(--ink-muted)]">
                 {activeTool.categoryCode} · {activeTool.category}
@@ -531,7 +531,7 @@ export function TechExplorer({ onOpenProject, defaultTool = 'PHP' }) {
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <span className="font-mono text-xs text-[var(--accent-text)] font-semibold">
-                      Inspeksi Teknologi
+                      Detail Teknologi
                     </span>
                     <span className="ml-2 font-mono text-xs text-[var(--ink-muted)]">
                       {activeTool.categoryCode} · {activeTool.category}

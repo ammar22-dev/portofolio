@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  animate,
   motion,
   useMotionTemplate,
   useMotionValue,
@@ -42,10 +43,78 @@ export function MaskLine({ children, delay = 0, className = '', onMount = false 
 }
 
 /**
- * High-contrast inverted horizontal typographic ribbon driven strictly by scroll (MOTION 3).
+ * Architectural hairline divider that draws cleanly from left to right.
+ * Respects prefers-reduced-motion with instant full width.
+ */
+export function HairlineDraw({
+  className = '',
+  onMount = false,
+  delay = 0,
+}) {
+  const prefersReducedMotion = useReducedMotion();
+
+  if (prefersReducedMotion) {
+    return (
+      <div
+        aria-hidden="true"
+        className={`h-px w-full bg-[var(--border-subtle)] ${className}`}
+      />
+    );
+  }
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      initial={{ scaleX: 0 }}
+      {...(onMount
+        ? { animate: { scaleX: 1 } }
+        : {
+            whileInView: { scaleX: 1 },
+            viewport: { once: true, amount: 0.35 },
+          })}
+      transition={{ duration: 0.52, delay, ease: EASE_EDITORIAL }}
+      style={{ transformOrigin: '0% 50%' }}
+      className={`h-px w-full bg-[var(--border-subtle)] ${className}`}
+    />
+  );
+}
+
+/**
+ * One-shot roll-up numeric counter for verifiable facts (R-17, R-39).
+ * Renders the final value immediately under prefers-reduced-motion.
+ */
+export function CountUpStat({ value, padZero = false, duration = 0.65 }) {
+  const prefersReducedMotion = useReducedMotion();
+  const [display, setDisplay] = useState(() =>
+    prefersReducedMotion ? value : 0
+  );
+
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+    const controls = animate(0, value, {
+      duration,
+      ease: EASE_EDITORIAL,
+      onUpdate: (latest) => {
+        setDisplay(Math.round(latest));
+      },
+    });
+    return () => controls.stop();
+  }, [value, duration, prefersReducedMotion]);
+
+  const currentValue = prefersReducedMotion ? value : display;
+  const formatted = padZero
+    ? String(currentValue).padStart(2, '0')
+    : String(currentValue);
+
+  return <span className="tabular-nums">{formatted}</span>;
+}
+
+/**
+ * High-contrast inverted dual-track horizontal typographic ribbon driven strictly by scroll (MOTION 3).
+ * Primary row glides left and optional secondary row glides right on scroll.
  * Zero endless loops or timers: stops the instant scrolling stops and freezes under reduced motion.
  */
-export function ScrollKineticRibbon({ items = [] }) {
+export function ScrollKineticRibbon({ items = [], secondaryItems = [] }) {
   const prefersReducedMotion = useReducedMotion();
   const trackRef = useRef(null);
 
@@ -60,16 +129,17 @@ export function ScrollKineticRibbon({ items = [] }) {
     restDelta: 0.001,
   });
 
-  const x = useTransform(smoothProgress, [0, 1], ['2%', '-24%']);
+  const xPrimary = useTransform(smoothProgress, [0, 1], ['2%', '-24%']);
+  const xSecondary = useTransform(smoothProgress, [0, 1], ['-18%', '4%']);
 
   return (
     <div
       ref={trackRef}
-      aria-label="Daftar teknologi utama"
-      className="relative overflow-x-clip border-y border-[var(--border-invert)] bg-[var(--surface-invert)] text-[var(--ink-on-invert)] py-4 sm:py-5 select-none transition-colors duration-200"
+      aria-label="Daftar teknologi dan bidang sistem utama"
+      className="relative overflow-x-clip border-y border-[var(--border-invert)] bg-[var(--surface-invert)] text-[var(--ink-on-invert)] py-4 sm:py-5 select-none transition-colors duration-200 space-y-2.5 sm:space-y-3"
     >
       <motion.div
-        style={prefersReducedMotion ? undefined : { x }}
+        style={prefersReducedMotion ? undefined : { x: xPrimary }}
         className="flex items-center gap-6 sm:gap-9 whitespace-nowrap px-4 sm:px-8 will-change-transform"
       >
         {items.map((item, idx) => (
@@ -93,27 +163,52 @@ export function ScrollKineticRibbon({ items = [] }) {
           </div>
         ))}
       </motion.div>
+
+      {secondaryItems.length > 0 && (
+        <motion.div
+          style={prefersReducedMotion ? undefined : { x: xSecondary }}
+          className="flex items-center gap-5 sm:gap-8 whitespace-nowrap px-4 sm:px-8 will-change-transform"
+        >
+          {secondaryItems.map((item, idx) => (
+            <div key={`sec-${item}-${idx}`} className="inline-flex items-center gap-5 sm:gap-8 shrink-0">
+              <span className="font-mono text-xs sm:text-sm font-medium text-[var(--ink-on-invert-secondary)] tracking-tight">
+                {item}
+              </span>
+              <span
+                aria-hidden="true"
+                className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--accent-on-invert)] opacity-80"
+              />
+            </div>
+          ))}
+        </motion.div>
+      )}
     </div>
   );
 }
 
 /**
  * Scroll-linked sticky stacked showcase card (MOTION 3).
- * On tall desktop viewports (min-width: 1024px & min-height: 780px), pins cleanly with staggered top offsets
- * and subtly scales as the next card rises. On mobile, short laptops (e.g. 1366x768), or prefers-reduced-motion,
- * renders as standard vertical flow with zero clipping or overlap issues.
+ * On desktop & standard laptops (min-width: 1024px & min-height: 560px), pins cleanly with staggered top offsets
+ * so each incoming project covers the previous one with progressive depth scale.
+ * On mobile, very short windows, single-item filtered lists, or prefers-reduced-motion, renders as standard vertical flow.
  */
-export function StickyStackCard({ children, index = 0, total = 4, className = '' }) {
+export function StickyStackCard({
+  children,
+  index = 0,
+  total = 4,
+  enabled = true,
+  className = '',
+}) {
   const prefersReducedMotion = useReducedMotion();
   const cardRef = useRef(null);
   const [canPin, setCanPin] = useState(() =>
     typeof window !== 'undefined'
-      ? window.matchMedia('(min-width: 1024px) and (min-height: 780px)').matches
+      ? window.matchMedia('(min-width: 1024px) and (min-height: 560px)').matches
       : false
   );
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px) and (min-height: 780px)');
+    const mq = window.matchMedia('(min-width: 1024px) and (min-height: 560px)');
     const handleChange = (e) => setCanPin(e.matches);
     mq.addEventListener('change', handleChange);
     return () => mq.removeEventListener('change', handleChange);
@@ -121,23 +216,35 @@ export function StickyStackCard({ children, index = 0, total = 4, className = ''
 
   const { scrollYProgress } = useScroll({
     target: cardRef,
-    offset: ['start 18%', 'end start'],
+    offset: ['start 16%', 'end start'],
   });
 
-  const targetScale = Math.max(0.94, 1 - (total - 1 - index) * 0.018);
+  const targetScale = Math.max(0.93, 1 - (total - 1 - index) * 0.02);
   const scale = useTransform(scrollYProgress, [0, 1], [1, targetScale]);
 
-  const stackTopValues = ['6rem', '7rem', '8rem', '9rem'];
-  const stackTop = stackTopValues[index] || '6rem';
+  const isStackActive = enabled && total > 1;
+  const compactTopValues = ['5.5rem', '6rem', '6.5rem', '7rem'];
+  const tallTopValues = ['5.75rem', '6.5rem', '7.25rem', '8rem'];
+  const stackTopCompact = compactTopValues[index] || `${5.5 + index * 0.5}rem`;
+  const stackTopTall = tallTopValues[index] || `${5.75 + index * 0.75}rem`;
 
   return (
     <div
       ref={cardRef}
-      style={{ zIndex: index + 1, '--stack-top': stackTop }}
+      data-stack-enabled={isStackActive ? 'true' : 'false'}
+      style={{
+        zIndex: index + 1,
+        '--stack-top-compact': stackTopCompact,
+        '--stack-top-tall': stackTopTall,
+      }}
       className={`sticky-deck-slot ${className}`}
     >
       <motion.div
-        style={prefersReducedMotion || !canPin ? undefined : { scale, transformOrigin: 'top center' }}
+        style={
+          prefersReducedMotion || !canPin || !isStackActive
+            ? undefined
+            : { scale, transformOrigin: 'top center' }
+        }
         className="will-change-transform"
       >
         {children}

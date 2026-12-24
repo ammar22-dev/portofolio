@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { RouteLink } from '../context/RouterContext';
 import { PROCESS_STEPS } from '../data/portfolioData';
+import { HairlineDraw } from './MotionPrimitives';
 import { Reveal } from './Reveal';
 import { SectionHeader } from './SectionHeader';
 
@@ -53,12 +54,13 @@ export function DevProcess() {
           id="process-heading"
           index="04"
           eyebrow="Alur Kerja"
-          title="Dari Perencanaan Hingga Rilis"
-          description="Pilih setiap tahapan di bawah untuk melihat bagaimana struktur data, backend, pengujian, dan rilis dikerjakan pada proyek nyata."
+          title="Cara Saya Mengerjakan Proyek"
+          description="Klik setiap tahap di bawah untuk melihat bagaimana saya menyusun fitur, database, pengujian, sampai aplikasi siap dipakai."
         />
 
         {/* Interactive Architectural Stepper (Left 5 cols rail + Right 7 cols live detail stage) */}
-        <Reveal className="border-t border-[var(--border-subtle)] pt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <HairlineDraw />
+        <Reveal className="pt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Left 5 cols: Interactive Stepper Rail */}
           <div className="lg:col-span-5 min-w-0">
             <div className="mb-3 flex items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
@@ -141,12 +143,12 @@ export function DevProcess() {
           </div>
 
           {/* Right 7 cols: Active Stage Detail Stage */}
-          <div className="lg:col-span-7 min-w-0 space-y-4">
+          <div className="lg:col-span-7 min-w-0 space-y-5">
             <div
               id={`process-panel-${activeStage.step}`}
               role="tabpanel"
               aria-labelledby={`process-tab-${activeStage.step}`}
-              className="relative overflow-hidden rounded-xl bg-[var(--surface-card)] border border-[var(--border-subtle)] editorial-card p-5 sm:p-7"
+              className="relative overflow-hidden rounded-2xl bg-[var(--surface-card)] editorial-card p-6 sm:p-8"
             >
               <span
                 aria-hidden="true"
@@ -199,9 +201,9 @@ export function DevProcess() {
                   </p>
 
                   {activeStage.example && (
-                    <div className="mt-5 p-4 rounded-lg bg-[var(--surface-band)] border border-[var(--border-subtle)]">
-                      <p className="text-xs font-medium text-[var(--ink-muted)] mb-1">
-                        Penerapan di Proyek Nyata
+                    <div className="mt-6 pl-4 border-l-2 border-[var(--accent-primary)]">
+                      <p className="font-mono text-xs text-[var(--accent-text)] mb-1">
+                        Contoh di Proyek
                       </p>
                       <p className="text-sm text-[var(--ink-primary)] leading-relaxed">
                         {activeStage.example.replace(/^Contoh nyata:\s*/i, '')}
@@ -209,9 +211,9 @@ export function DevProcess() {
                     </div>
                   )}
 
-                  <div className="mt-6 pt-4 border-t border-[var(--border-subtle)]">
+                  <div className="mt-6 pt-5 border-t border-[var(--border-subtle)]">
                     <p className="text-xs font-medium text-[var(--ink-muted)] mb-2.5">
-                      Perangkat pada Tahap Ini
+                      Tools yang Dipakai
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {activeStage.tools.map((tool) => (

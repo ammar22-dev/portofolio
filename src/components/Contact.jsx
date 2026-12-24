@@ -13,7 +13,7 @@ import {
 import { toast } from 'sonner';
 import { useRouter } from '../context/useRouter';
 import { PROFILE, PROJECTS } from '../data/portfolioData';
-import { MaskLine } from './MotionPrimitives';
+import { HairlineDraw, MaskLine } from './MotionPrimitives';
 import { Reveal } from './Reveal';
 import { GithubIcon, InstagramIcon, LinkedinIcon } from './SocialIcons';
 
@@ -359,12 +359,13 @@ export function Contact({ standalone = false }) {
               </h2>
             )}
             <p className="text-[var(--ink-secondary)] text-sm sm:text-[0.95rem] max-w-lg leading-relaxed">
-              Silakan hubungi saya untuk kesempatan magang, diskusi proyek web, permintaan demo aplikasi, atau kolaborasi pengembangan sistem.
+              Punya tawaran magang, ide proyek web, atau mau lihat demo aplikasi? Langsung hubungi saya lewat kanal di samping atau tulis pesan di sini.
             </p>
           </div>
         </div>
 
-        <div className="border-t border-[var(--border-subtle)] pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <HairlineDraw onMount={standalone} />
+        <div className="pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left Column (5 cols): Availability Brief + Direct Channels */}
           <Reveal className="lg:col-span-5 space-y-6 min-w-0">
             {/* High-Contrast Inverted Availability & Logistics Card */}
@@ -423,7 +424,7 @@ export function Contact({ standalone = false }) {
                         rel={channel.external ? 'noopener noreferrer' : undefined}
                         className="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1 group min-h-[44px] py-1 rounded-lg active:opacity-80"
                       >
-                        <div className="w-11 h-11 rounded-lg bg-[var(--surface-card)] border border-[var(--border-subtle)] group-hover:border-[var(--accent-primary)] flex items-center justify-center shrink-0 transition-colors duration-150">
+                        <div className="w-11 h-11 rounded-xl bg-[var(--surface-band)] border border-transparent group-hover:border-[var(--accent-primary)] flex items-center justify-center shrink-0 transition-colors duration-150">
                           <Icon
                             className="w-4 h-4 text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)] transition-colors"
                             aria-hidden="true"
@@ -480,15 +481,13 @@ export function Contact({ standalone = false }) {
             </div>
           </Reveal>
 
-          {/* Right Column (7 cols): Validated Editorial Contact Form */}
+          {/* Right Column (7 cols): Open Studio Contact Form Surface */}
           <Reveal delay={0.05} className="lg:col-span-7 min-w-0">
-            <div className="bg-[var(--surface-card)] border border-[var(--border-subtle)] editorial-card rounded-xl overflow-hidden">
-              <div className="px-5 py-4 sm:px-7 bg-[var(--surface-band)] border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <span className="text-sm font-semibold text-[var(--ink-primary)]">
-                    Susun Pesan Terarah
-                  </span>
-                </div>
+            <div className="bg-[var(--surface-card)] editorial-card rounded-2xl p-6 sm:p-8">
+              <div className="pb-5 mb-6 border-b border-[var(--border-subtle)] flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--ink-primary)]">
+                  Kirim Pesan
+                </h2>
                 <span className="font-mono text-xs text-[var(--ink-muted)]">
                   Email · WhatsApp · Salin
                 </span>
@@ -498,20 +497,20 @@ export function Contact({ standalone = false }) {
                 <div
                   role="status"
                   aria-live="polite"
-                  className="p-5 sm:p-7 space-y-5"
+                  className="space-y-5"
                 >
-                  <div className="flex items-start gap-3.5 p-4 sm:p-5 rounded-lg bg-[var(--surface-ground)] border border-[var(--accent-primary)]">
+                  <div className="flex items-start gap-3.5 p-4 sm:p-5 rounded-xl bg-[var(--surface-ground)] border border-[var(--accent-primary)]">
                     <CheckCircle2
                       className="w-5 h-5 text-[var(--status-success)] shrink-0 mt-0.5"
                       aria-hidden="true"
                     />
                     <div className="min-w-0">
                       <h3 className="font-display text-lg font-semibold text-[var(--ink-primary)]">
-                        Draft Pesan Siap Dikirim
+                        Pesan Siap Dikirim
                       </h3>
                       <p className="mt-1.5 text-sm text-[var(--ink-secondary)] leading-relaxed">
                         Terima kasih, <span className="text-[var(--ink-primary)] font-medium">{lastPayload.name}</span>.
-                        Pesan Anda sudah tervalidasi. Pilih jalur pengiriman di bawah (aplikasi Email, WhatsApp langsung, atau salin teks untuk webmail).
+                        Pesan sudah siap. Pilih mau langsung kirim lewat Email, WhatsApp, atau salin teksnya.
                       </p>
                     </div>
                   </div>
@@ -596,7 +595,7 @@ export function Contact({ standalone = false }) {
                 <form
                   onSubmit={handleSubmit}
                   noValidate
-                  className="p-5 sm:p-7 space-y-5"
+                  className="space-y-5"
                 >
                   {/* Contextual Demo Request Banner when arriving from a Project Case Study */}
                   {requestedProject && (
@@ -833,7 +832,7 @@ export function Contact({ standalone = false }) {
                   {/* Submit Button */}
                   <div className="pt-2 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3.5 sm:gap-4">
                     <p className="text-xs text-[var(--ink-muted)] max-w-sm leading-relaxed">
-                      Validasi form lalu siapkan pengiriman instan via Email, WhatsApp, atau salin teks.
+                      Setelah diisi, kamu bisa langsung kirim lewat Email, WhatsApp, atau salin teksnya.
                     </p>
                     <button
                       type="submit"

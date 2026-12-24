@@ -16,6 +16,16 @@ import { Reveal } from './Reveal';
 import { TechExplorer } from './TechExplorer';
 
 const ALL_TECH_NAMES = TECH_STACK.flatMap((group) => group.items.map((item) => item.name));
+const CAPABILITY_TRACK = [
+  'Sistem Akademik Multi-Peran',
+  'Role-Based Access Control',
+  'Admin Console CMS',
+  'Basis Data Relasional MySQL',
+  'Inventaris & Audit Log',
+  'Portal Kelas & Organisasi',
+  'Antarmuka Responsif',
+  'Validasi & Keamanan Web',
+];
 const TOTAL_TECH_COUNT = ALL_TECH_NAMES.length;
 const TOTAL_SCREENSHOTS = PROJECTS.reduce(
   (sum, project) => sum + (project.screenshots?.length || 1),
@@ -27,23 +37,23 @@ const DIRECTORY_LINKS = [
   {
     code: '01',
     to: '/proyek',
-    title: 'Arsip Studi Kasus',
+    title: 'Semua Studi Kasus',
     meta: `${PROJECTS.length} Proyek · ${TOTAL_SCREENSHOTS} Layar`,
-    summary: 'Telusuri galeri layar lengkap, masalah yang diselesaikan, dan arsitektur tiap aplikasi.',
+    summary: 'Lihat galeri layar lengkap, masalah yang diselesaikan, dan struktur peran tiap aplikasi.',
   },
   {
     code: '02',
     to: '/tentang',
-    title: 'Profil, Stack & Alur Kerja',
+    title: 'Tentang & Cara Kerja',
     meta: `${TOTAL_TECH_COUNT} Teknologi · 7 Tahap`,
-    summary: `Latar belakang di ${PROFILE.universityShort}, daftar stack, pendidikan, dan tahapan kerja.`,
+    summary: `Latar belakang di ${PROFILE.universityShort}, stack yang dipakai, pendidikan, dan alur pengerjaan.`,
   },
   {
     code: '03',
     to: '/kontak',
     title: 'Kontak & Magang',
     meta: 'WIB (UTC+7)',
-    summary: 'Saluran langsung via email, WhatsApp, GitHub, LinkedIn, atau formulir pesan tervalidasi.',
+    summary: 'Hubungi langsung lewat email, WhatsApp, GitHub, LinkedIn, atau kirim pesan lewat form.',
   },
 ];
 
@@ -62,8 +72,8 @@ export function HomeHighlights() {
 
   return (
     <>
-      {/* Band 0: High-Contrast Inverted Scroll-Driven Kinetic Ribbon */}
-      <ScrollKineticRibbon items={ALL_TECH_NAMES} />
+      {/* Band 0: High-Contrast Inverted Dual-Track Scroll-Driven Kinetic Ribbon */}
+      <ScrollKineticRibbon items={ALL_TECH_NAMES} secondaryItems={CAPABILITY_TRACK} />
 
       {/* Band 1: Scroll-Linked Sticky Stacked Project Showcase Deck (01 - 04) */}
       <section
@@ -78,7 +88,7 @@ export function HomeHighlights() {
                 <span className="font-mono text-xs text-[var(--accent-text)] font-semibold">01</span>
                 <span className="h-px w-6 bg-[var(--accent-primary)]" aria-hidden="true" />
                 <span className="text-xs font-medium text-[var(--ink-secondary)]">
-                  Pameran Karya Interaktif
+                  Karya Pilihan
                 </span>
               </div>
 
@@ -101,7 +111,7 @@ export function HomeHighlights() {
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               <p className="text-sm text-[var(--ink-secondary)] max-w-sm leading-relaxed">
-                Gulir ke bawah untuk melihat tumpukan studi kasus. Ganti layar langsung pada bingkai aplikasi atau klik untuk galeri penuh.
+                Geser ke bawah untuk melihat keempat sistem yang saya bangun. Ganti layar langsung di bingkai, atau klik untuk membuka detail lengkapnya.
               </p>
               <RouteLink
                 to="/proyek"
@@ -308,7 +318,7 @@ export function HomeHighlights() {
                 <span className="font-mono text-xs text-[var(--accent-text)] font-semibold">02</span>
                 <span className="h-px w-6 bg-[var(--accent-primary)]" aria-hidden="true" />
                 <span className="text-xs font-medium text-[var(--ink-secondary)]">
-                  Eksplorasi Stack & Bukti Proyek
+                  Teknologi & Proyek
                 </span>
               </div>
               <h2
@@ -316,18 +326,18 @@ export function HomeHighlights() {
                 className="font-display text-[clamp(1.85rem,3.8vw,3rem)] font-extrabold text-[var(--ink-primary)] tracking-[-0.035em] leading-[1.06]"
               >
                 <MaskLine>
-                  Klik Teknologi untuk Melihat{' '}
+                  Pilih Teknologi, Lihat{' '}
                   <span
                     style={{ fontFamily: 'var(--font-serif)' }}
                     className="italic font-normal text-[var(--accent-text)] tracking-normal"
                   >
-                    Penerapannya
+                    Buktinya
                   </span>
                 </MaskLine>
               </h2>
             </div>
             <p className="text-sm text-[var(--ink-secondary)] max-w-md leading-relaxed">
-              Pilih salah satu dari {TOTAL_TECH_COUNT} teknologi di bawah untuk melihat peran, proyek nyata, dan tahap kerja yang menggunakannya.
+              Klik salah satu dari {TOTAL_TECH_COUNT} teknologi di bawah untuk melihat peran, proyek nyata, dan tahap kerja yang memakainya.
             </p>
           </div>
 
@@ -351,7 +361,7 @@ export function HomeHighlights() {
               <span className="font-mono text-xs text-[var(--accent-on-invert)] font-semibold">03</span>
               <span className="h-px w-6 bg-[var(--accent-on-invert)]" aria-hidden="true" />
               <span className="text-xs font-medium text-[var(--ink-on-invert-secondary)]">
-                Navigasi Studio
+                Jelajahi Lainnya
               </span>
             </div>
             <h2

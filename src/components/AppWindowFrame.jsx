@@ -1,9 +1,12 @@
+import { useRef } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { Maximize2 } from 'lucide-react';
 import { CursorInspectStage } from './MotionPrimitives';
 
 /**
  * Clean editorial application showcase frame for real project screenshots.
  * Displays real project metadata and active view label without fake URLs or terminal chrome.
+ * Includes subtle scroll-driven image parallax inside the clipped frame for both mobile and desktop.
  */
 export function AppWindowFrame({
   indexLabel,
@@ -15,8 +18,17 @@ export function AppWindowFrame({
   children,
   className = '',
 }) {
+  const prefersReducedMotion = useReducedMotion();
+  const stageRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: stageRef,
+    offset: ['start end', 'end start'],
+  });
+  const parallaxY = useTransform(scrollYProgress, [0, 1], ['-3.5%', '3.5%']);
+
   return (
     <div
+      ref={stageRef}
       className={`rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-ground)] overflow-hidden transition-colors duration-200 ${className}`}
     >
       {/* Authentic Studio App Frame Header */}
@@ -61,9 +73,18 @@ export function AppWindowFrame({
         </div>
       </div>
 
-      {/* Interactive Screenshot Stage */}
+      {/* Interactive Screenshot Stage with Scroll-Driven Micro-Parallax */}
       <CursorInspectStage label={inspectLabel} className="bg-[var(--surface-ground)]">
-        {children}
+        {prefersReducedMotion ? (
+          children
+        ) : (
+          <motion.div
+            style={{ y: parallaxY, scale: 1.08 }}
+            className="will-change-transform"
+          >
+            {children}
+          </motion.div>
+        )}
       </CursorInspectStage>
     </div>
   );

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { RouteLink } from '../context/RouterContext';
 import { EDITABLE_RECORDS, EDUCATION } from '../data/portfolioData';
+import { HairlineDraw } from './MotionPrimitives';
 import { Reveal } from './Reveal';
 import { SectionHeader } from './SectionHeader';
 
@@ -62,11 +63,12 @@ export function Education() {
           index="03"
           eyebrow="Pendidikan & Pengalaman"
           title="Pendidikan & Pengalaman"
-          description="Riwayat pendidikan saat ini di Institut Teknologi dan Bisnis Ahmad Dahlan Lamongan serta proyek akademik dan ketersediaan magang."
+          description="Saat ini kuliah S1 Teknologi Informasi di ITB Ahmad Dahlan Lamongan, aktif mengerjakan proyek web, dan terbuka untuk magang."
         />
 
         {/* Asymmetric 5 / 7 Split from lg upward */}
-        <Reveal className="border-t border-[var(--border-subtle)] pt-8 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <HairlineDraw />
+        <Reveal className="pt-8 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left 5 cols: Academic Background & Coursework */}
           <div className="md:col-span-5 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-2.5">
@@ -115,64 +117,63 @@ export function Education() {
             </div>
           </div>
 
-          {/* Right 7 cols: Editable Experience / Credentials Tab Panel */}
-          <div className="md:col-span-7 min-w-0">
-            <div className="bg-[var(--surface-card)] border border-[var(--border-subtle)] editorial-card rounded-xl overflow-hidden">
-              <div
-                role="tablist"
-                aria-label="Kategori pengalaman dan kredensial"
-                className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap border-b border-[var(--border-subtle)] bg-[var(--surface-band)]"
-              >
-                {visibleRecords.map((record, idx) => {
-                  const Icon = RECORD_ICONS[record.id] || FolderGit2;
-                  const isSelected = record.id === activeTabId;
-                  return (
-                    <button
-                      key={record.id}
-                      ref={(el) => {
-                        tabRefs.current[idx] = el;
-                      }}
-                      type="button"
-                      role="tab"
-                      id={`tab-${record.id}`}
-                      aria-selected={isSelected}
-                      aria-controls={`panel-${record.id}`}
-                      tabIndex={isSelected ? 0 : -1}
-                      onClick={() => setActiveTabId(record.id)}
-                      onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                      className={`relative flex items-center gap-2 px-4 min-h-[44px] py-3 text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 active:bg-[var(--surface-hover)] ${
-                        isSelected
-                          ? 'text-[var(--ink-primary)] bg-[var(--surface-card)]'
-                          : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-hover)]'
-                      }`}
-                    >
-                      <Icon
-                        className={`w-3.5 h-3.5 shrink-0 ${
-                          isSelected ? 'text-[var(--accent-text)]' : 'text-[var(--ink-muted)]'
-                        }`}
+          {/* Right 7 cols: Open Segmented Tab Bar + Clean Surface Panel */}
+          <div className="md:col-span-7 min-w-0 space-y-4">
+            <div
+              role="tablist"
+              aria-label="Kategori pengalaman dan kredensial"
+              className="inline-flex max-w-full flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap gap-1 p-1 rounded-xl bg-[var(--surface-band)]"
+            >
+              {visibleRecords.map((record, idx) => {
+                const Icon = RECORD_ICONS[record.id] || FolderGit2;
+                const isSelected = record.id === activeTabId;
+                return (
+                  <button
+                    key={record.id}
+                    ref={(el) => {
+                      tabRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    id={`tab-${record.id}`}
+                    aria-selected={isSelected}
+                    aria-controls={`panel-${record.id}`}
+                    tabIndex={isSelected ? 0 : -1}
+                    onClick={() => setActiveTabId(record.id)}
+                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                    className={`relative isolate flex items-center gap-2 px-4 min-h-[44px] py-2 rounded-lg text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 active:scale-[0.98] ${
+                      isSelected
+                        ? 'text-[var(--ink-primary)] font-semibold'
+                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="education-tab-pill"
+                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                         aria-hidden="true"
+                        className="absolute inset-0 z-0 rounded-lg bg-[var(--surface-card)] editorial-card"
                       />
-                      <span>{record.label}</span>
-                      {isSelected && (
-                        <motion.span
-                          layoutId="education-tab-underline"
-                          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                          aria-hidden="true"
-                          className="absolute inset-x-0 bottom-0 h-0.5 bg-[var(--accent-primary)]"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+                    )}
+                    <Icon
+                      className={`relative z-10 w-3.5 h-3.5 shrink-0 ${
+                        isSelected ? 'text-[var(--accent-text)]' : 'text-[var(--ink-muted)]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span className="relative z-10">{record.label}</span>
+                  </button>
+                );
+              })}
+            </div>
 
-              {/* Active Panel Content */}
-              <div
-                role="tabpanel"
-                id={`panel-${activeRecord.id}`}
-                aria-labelledby={`tab-${activeRecord.id}`}
-                className="p-5 sm:p-7"
-              >
+            {/* Active Panel Content (Open Surface, Less Boxy Chrome) */}
+            <div
+              role="tabpanel"
+              id={`panel-${activeRecord.id}`}
+              aria-labelledby={`tab-${activeRecord.id}`}
+              className="rounded-2xl bg-[var(--surface-card)] editorial-card p-6 sm:p-8"
+            >
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeRecord.id}
@@ -253,7 +254,6 @@ export function Education() {
                     )}
                   </motion.div>
                 </AnimatePresence>
-              </div>
             </div>
           </div>
         </Reveal>

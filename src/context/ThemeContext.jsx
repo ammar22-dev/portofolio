@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ThemeContext } from './useTheme';
 
 const THEME_STORAGE_KEY = 'portfolio-theme';
@@ -16,24 +17,55 @@ function getInitialTheme() {
   return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 }
 
+function applyThemeToDom(nextTheme) {
+  const root = document.documentElement;
+  root.dataset.theme = nextTheme;
+  root.style.colorScheme = nextTheme;
+
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute('content', nextTheme === 'light' ? '#FAF9F5' : '#090B10');
+  }
+
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+  } catch {
+    // Ignore storage write errors
+  }
+}
+
+function resolveOrigin(eventOrOrigin) {
+  if (typeof window === 'undefined') return { x: 0, y: 0 };
+
+  if (eventOrOrigin && typeof eventOrOrigin === 'object') {
+    if (typeof eventOrOrigin.x === 'number' && typeof eventOrOrigin.y === 'number') {
+      return { x: eventOrOrigin.x, y: eventOrOrigin.y };
+    }
+    if (
+      typeof eventOrOrigin.clientX === 'number' &&
+      typeof eventOrOrigin.clientY === 'number' &&
+      (eventOrOrigin.clientX !== 0 || eventOrOrigin.clientY !== 0)
+    ) {
+      return { x: eventOrOrigin.clientX, y: eventOrOrigin.clientY };
+    }
+    const target = eventOrOrigin.currentTarget;
+    if (target && typeof target.getBoundingClientRect === 'function') {
+      const rect = target.getBoundingClientRect();
+      return {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+      };
+    }
+  }
+
+  return { x: window.innerWidth - 56, y: 36 };
+}
+
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(getInitialTheme);
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.theme = theme;
-    root.style.colorScheme = theme;
-
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) {
-      meta.setAttribute('content', theme === 'light' ? '#FAF9F5' : '#090B10');
-    }
-
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // Ignore storage write errors
-    }
+    applyThemeToDom(theme);
   }, [theme]);
 
   const setTheme = useCallback((next) => {
@@ -42,9 +74,57 @@ export function ThemeProvider({ children }) {
     }
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  }, []);
+  const toggleTheme = useCallback(
+    (eventOrOrigin) => {
+      const nextTheme = theme === 'dark' ? 'light' : 'dark';
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (
+        typeof document === 'undefined' ||
+        typeof document.startViewTransition !== 'function' ||
+        prefersReduced
+      ) {
+        setThemeState(nextTheme);
+        return;
+      }
+
+      const { x, y } = resolveOrigin(eventOrOrigin);
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      const transition = document.startViewTransition(() => {
+        flushSync(() => {
+          setThemeState(nextTheme);
+        });
+        applyThemeToDom(nextTheme);
+      });
+
+      transition.ready
+        .then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 460,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              pseudoElement: '::view-transition-new(root)',
+            }
+          );
+        })
+        .catch(() => {
+          // Graceful fallback if transition is interrupted
+        });
+    },
+    [theme]
+  );
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>

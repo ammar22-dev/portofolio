@@ -134,7 +134,7 @@ export function Navbar({ onOpenCommand }) {
 
               <button
                 type="button"
-                onClick={toggleTheme}
+                onClick={(e) => toggleTheme(e)}
                 aria-label={themeActionLabel}
                 aria-pressed={!isDark}
                 title={themeActionLabel}
@@ -172,7 +172,7 @@ export function Navbar({ onOpenCommand }) {
             <div className="md:hidden flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                onClick={toggleTheme}
+                onClick={(e) => toggleTheme(e)}
                 aria-label={themeActionLabel}
                 aria-pressed={!isDark}
                 className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg bg-[var(--surface-card)] border border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] active:scale-95 transition-all duration-150 shrink-0"

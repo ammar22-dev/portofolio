@@ -314,11 +314,17 @@
     var(--stack-shadow);
 }
 
-/* Sticky showcase pinning guarded for tall desktop viewports so short laptops (e.g. 1366x768) never clip cards */
-@media (min-width: 1024px) and (min-height: 780px) {
-  .sticky-deck-slot {
+/* Sticky showcase pinning for desktop & standard laptops (tighter step on compact heights so cards never clip) */
+@media (min-width: 1024px) and (min-height: 560px) {
+  .sticky-deck-slot[data-stack-enabled="true"] {
     position: sticky;
-    top: var(--stack-top, 6rem);
+    top: var(--stack-top-compact, 5.5rem);
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 820px) {
+  .sticky-deck-slot[data-stack-enabled="true"] {
+    top: var(--stack-top-tall, 6rem);
   }
 }
 
@@ -362,6 +368,21 @@
     scroll-behavior: auto;
     transition: none;
   }
+}
+
+/* Native View Transitions API circular reveal for Dark/Light theme toggle */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
 }
 
 /* Lenis smooth scroll compatibility */

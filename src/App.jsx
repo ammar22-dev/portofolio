@@ -13,6 +13,7 @@ import { Navbar } from './components/Navbar';
 import { NotFound } from './components/NotFound';
 import { ProjectModal } from './components/ProjectModal';
 import { Projects } from './components/Projects';
+import { ScrollProgressButton } from './components/ScrollProgressButton';
 import { TechStack } from './components/TechStack';
 import { RouterProvider } from './context/RouterContext';
 import { SmoothScrollProvider } from './context/SmoothScrollContext';
@@ -92,16 +93,18 @@ function PageView() {
         <AnimatePresence mode="wait">
           <motion.div
             key={currentPath}
-            initial={prefersReducedMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0, transitionEnd: { transform: 'none' } }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
           >
             {renderPage()}
           </motion.div>
         </AnimatePresence>
       </main>
       <Footer />
+
+      <ScrollProgressButton hidden={Boolean(activeProject) || commandOpen} />
 
       <CommandPalette
         open={commandOpen}

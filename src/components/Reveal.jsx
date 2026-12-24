@@ -1,10 +1,17 @@
 import { motion, useReducedMotion } from 'framer-motion';
 
 /**
- * Restrained scroll-reveal wrapper aligned with MOTION 2 dial.
- * Honors prefers-reduced-motion cleanly.
+ * Fluid scroll-reveal wrapper aligned with MOTION 3 dial.
+ * Clears transform on completion so sticky descendants never break,
+ * and honors prefers-reduced-motion cleanly.
  */
-export function Reveal({ children, delay = 0, className = '', y = 10 }) {
+export function Reveal({
+  children,
+  delay = 0,
+  className = '',
+  y = 22,
+  duration = 0.54,
+}) {
   const prefersReducedMotion = useReducedMotion();
 
   if (prefersReducedMotion) {
@@ -14,9 +21,9 @@ export function Reveal({ children, delay = 0, className = '', y = 10 }) {
   return (
     <motion.div
       initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.32, delay, ease: [0.22, 1, 0.36, 1] }}
+      whileInView={{ opacity: 1, y: 0, transitionEnd: { transform: 'none' } }}
+      viewport={{ once: true, amount: 0.14 }}
+      transition={{ duration, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}

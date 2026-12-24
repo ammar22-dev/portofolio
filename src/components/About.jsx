@@ -1,5 +1,5 @@
 import { ABOUT_CONTENT, PROFILE } from '../data/portfolioData';
-import { MaskLine } from './MotionPrimitives';
+import { HairlineDraw, MaskLine } from './MotionPrimitives';
 import { Reveal } from './Reveal';
 
 const IDENTITY_DOSSIER = [
@@ -59,16 +59,17 @@ export function About({ standalone = false }) {
               </h2>
             )}
             <p className="text-[var(--ink-secondary)] text-sm sm:text-[0.95rem] max-w-lg leading-relaxed">
-              Fokus mengembangkan aplikasi web Full Stack dari perancangan basis data hingga antarmuka responsif.
+              Dari merancang struktur database sampai merapikan tampilan di layar HP dan desktop.
             </p>
           </div>
         </div>
 
         {/* Editorial Split: Compact Identity Dossier (left 4) + Narrative Bio & Principles (right 8) */}
-        <div className="border-t border-[var(--border-subtle)] pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <HairlineDraw onMount={standalone} />
+        <div className="pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left Sticky High-Contrast Inverted Identity Spec Card */}
           <Reveal className="lg:col-span-4 min-w-0 lg:sticky lg:top-24">
-            <div className="rounded-2xl bg-[var(--surface-invert)] text-[var(--ink-on-invert)] border border-[var(--border-invert)] p-5 sm:p-6">
+            <div className="rounded-2xl bg-[var(--surface-invert)] text-[var(--ink-on-invert)] p-6 sm:p-7">
               {/* Transparent Cutout Portrait Header (no box background behind photo) */}
               <div className="flex items-end gap-3.5 pb-4 border-b border-[var(--border-invert)]">
                 <div className="w-16 h-20 shrink-0 overflow-hidden flex items-end justify-center">
@@ -128,13 +129,13 @@ export function About({ standalone = false }) {
             </Reveal>
 
             {/* Principles Band underneath Biography */}
-            <div className="mt-10 pt-8 border-t border-[var(--border-subtle)]">
-              <p className="text-xs font-medium text-[var(--ink-muted)] mb-5">
+            <div className="mt-12 pt-9 border-t border-[var(--border-subtle)]">
+              <p className="font-mono text-xs text-[var(--ink-muted)] mb-6">
                 Prinsip Kerja
               </p>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-7">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-8">
                 {ABOUT_CONTENT.principles.map((item, idx) => (
-                  <Reveal key={item.code} delay={idx * 0.05} className="min-w-0">
+                  <Reveal key={item.code} delay={idx * 0.08} className="min-w-0">
                     <div className="flex items-center gap-2.5 mb-2">
                       <span className="font-mono text-xs text-[var(--accent-text)]">
                         {item.code}

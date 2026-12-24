@@ -4,9 +4,8 @@ import { ArrowUpRight, ExternalLink, Lock, RotateCcw } from 'lucide-react';
 import { useRouter } from '../context/useRouter';
 import { PROJECT_CATEGORIES, PROJECTS } from '../data/portfolioData';
 import { AppWindowFrame } from './AppWindowFrame';
-import { MaskLine, SpotlightCard } from './MotionPrimitives';
+import { HairlineDraw, MaskLine, SpotlightCard, StickyStackCard } from './MotionPrimitives';
 import { ProgressiveImage } from './ProgressiveImage';
-import { Reveal } from './Reveal';
 import { GithubIcon } from './SocialIcons';
 
 const TOTAL_SCREENSHOTS = PROJECTS.reduce(
@@ -86,7 +85,7 @@ export function Projects({ standalone = false }) {
             <span className="font-mono text-xs text-[var(--accent-text)] font-semibold">01</span>
             <span className="h-px w-6 bg-[var(--accent-primary)]" aria-hidden="true" />
             <span className="text-xs font-medium text-[var(--ink-secondary)]">
-              Arsip Proyek
+              Karya & Proyek
             </span>
           </div>
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
@@ -95,23 +94,24 @@ export function Projects({ standalone = false }) {
               className="font-display text-[clamp(2.1rem,4.8vw,3.75rem)] font-extrabold text-[var(--ink-primary)] tracking-[-0.035em] leading-[1.03]"
             >
               <MaskLine onMount={standalone}>
-                Studi Kasus{' '}
+                Proyek yang Pernah{' '}
                 <span
                   style={{ fontFamily: 'var(--font-serif)' }}
                   className="italic font-normal text-[var(--accent-text)] tracking-normal"
                 >
-                  Aplikasi Web
+                  Dibangun
                 </span>
               </MaskLine>
             </Heading>
             <p className="text-[var(--ink-secondary)] text-sm sm:text-[0.95rem] max-w-lg leading-relaxed">
-              Empat aplikasi web nyata untuk sekolah, organisasi, dan kelas perkuliahan. Saring berdasarkan kategori atau teknologi, ganti layar langsung, atau klik untuk galeri penuh.
+              Empat aplikasi web untuk kebutuhan sekolah, organisasi, dan kelas. Filter kategori atau teknologi, ganti layar langsung, lalu klik untuk melihat detail lengkapnya.
             </p>
           </div>
         </div>
 
         {/* Category Tabs + Interactive Stack Filter Strip */}
-        <div className="mb-9 pb-5 border-b border-[var(--border-subtle)] space-y-4">
+        <div className="mb-9 space-y-4">
+          <HairlineDraw onMount={standalone} className="mb-5" />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div
               role="tablist"
@@ -224,6 +224,7 @@ export function Projects({ standalone = false }) {
               </button>
             )}
           </div>
+          <HairlineDraw onMount={standalone} delay={0.12} className="mt-5" />
         </div>
 
         {/* Alternating Asymmetric Editorial Dossiers */}
@@ -255,11 +256,11 @@ export function Projects({ standalone = false }) {
             <AnimatePresence mode="wait">
               <motion.div
                 key={`${selectedCategory}-${selectedTech}`}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+                initial={prefersReducedMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0 }}
                 transition={{ duration: 0.18, ease: 'easeOut' }}
-                className="space-y-8"
+                className="space-y-8 lg:space-y-10"
               >
                 {filteredProjects.map((project, idx) => {
                   const shots = project.screenshots?.length
@@ -274,13 +275,32 @@ export function Projects({ standalone = false }) {
                   ).padStart(2, '0');
                   const isFlagship = project.featured && selectedCategory === 'Semua' && selectedTech === 'Semua';
                   const flipOnDesktop = !isFlagship && idx % 2 === 0;
+                  const canStack = filteredProjects.length > 1;
 
                   return (
-                    <Reveal key={project.id} delay={idx * 0.04} className="min-w-0">
+                    <StickyStackCard
+                      key={project.id}
+                      index={idx}
+                      total={filteredProjects.length}
+                      enabled={canStack}
+                      className="min-w-0"
+                    >
                       <SpotlightCard
                         as="article"
-                        className="group bg-[var(--surface-card)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] editorial-card rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 transition-colors duration-200"
+                        className={`group relative bg-[var(--surface-card)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] ${
+                          canStack ? 'stack-deck-card' : 'editorial-card'
+                        } rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 transition-colors duration-200`}
                       >
+                        {/* Subtle Editorial Serif Numeral Watermark */}
+                        <span
+                          aria-hidden="true"
+                          style={{ fontFamily: 'var(--font-serif)' }}
+                          className={`pointer-events-none select-none hidden xl:block absolute -bottom-8 ${
+                            flipOnDesktop ? 'left-6' : 'right-6'
+                          } text-[8.5rem] italic leading-none text-[var(--border-subtle)] opacity-45`}
+                        >
+                          {indexNumber}
+                        </span>
                         {/* Interactive App Window Media Column */}
                         <div
                           className={`lg:col-span-7 ${
@@ -366,7 +386,7 @@ export function Projects({ standalone = false }) {
 
                         {/* Dossier Content Column */}
                         <div
-                          className={`lg:col-span-5 ${
+                          className={`relative z-10 lg:col-span-5 ${
                             flipOnDesktop ? 'lg:order-1' : 'lg:order-2'
                           } p-5 sm:p-6 lg:p-7 flex flex-col justify-between min-w-0`}
                         >
@@ -480,7 +500,7 @@ export function Projects({ standalone = false }) {
                           </div>
                         </div>
                       </SpotlightCard>
-                    </Reveal>
+                    </StickyStackCard>
                   );
                 })}
               </motion.div>

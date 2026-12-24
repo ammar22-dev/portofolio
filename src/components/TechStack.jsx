@@ -18,8 +18,8 @@ export function TechStack() {
           id="stack-heading"
           index="02"
           eyebrow="Teknologi"
-          title="Teknologi & Bukti Penerapan"
-          description="Pilih salah satu bahasa, framework, basis data, atau perangkat di bawah untuk menelusuri proyek nyata dan tahap kerja yang menggunakannya."
+          title="Teknologi yang Saya Pakai"
+          description="Klik bahasa, framework, database, atau tools di bawah untuk melihat proyek nyata dan tahap kerja yang memakainya."
         />
 
         <Reveal>
