@@ -6,9 +6,7 @@ import {
   Layers,
   LayoutGrid,
   Lock,
-  RotateCcw,
   ShieldCheck,
-  SlidersHorizontal,
 } from 'lucide-react';
 import { useRouter } from '../context/useRouter';
 import { PROJECT_CATEGORIES, PROJECTS } from '../data/portfolioData';
@@ -22,31 +20,20 @@ const TOTAL_SCREENSHOTS = PROJECTS.reduce(
   0
 );
 
-const UNIQUE_STACKS = Array.from(
-  new Set(PROJECTS.flatMap((project) => project.stack))
-);
-
 const MAX_INLINE_SHOTS = 3;
 
 export function Projects({ standalone = false }) {
   const { openProject } = useRouter();
   const [selectedCategory, setSelectedCategory] = useState('Semua');
-  const [selectedTech, setSelectedTech] = useState('Semua');
-  const [stackFilterOpen, setStackFilterOpen] = useState(false);
   const [viewMode, setViewMode] = useState('deck');
   const [cardShotMap, setCardShotMap] = useState({});
   const prefersReducedMotion = useReducedMotion();
   const categoryTabRefs = useRef([]);
 
   const filteredProjects = useMemo(() => {
-    return PROJECTS.filter((project) => {
-      const matchCategory =
-        selectedCategory === 'Semua' || project.category === selectedCategory;
-      const matchTech =
-        selectedTech === 'Semua' || project.stack.includes(selectedTech);
-      return matchCategory && matchTech;
-    });
-  }, [selectedCategory, selectedTech]);
+    if (selectedCategory === 'Semua') return PROJECTS;
+    return PROJECTS.filter((project) => project.category === selectedCategory);
+  }, [selectedCategory]);
 
   const handleCategoryKeyDown = (e, currentIdx) => {
     let nextIdx = null;
@@ -69,11 +56,6 @@ export function Projects({ standalone = false }) {
 
   const setCardShot = (projectId, idx) => {
     setCardShotMap((prev) => ({ ...prev, [projectId]: idx }));
-  };
-
-  const resetFilters = () => {
-    setSelectedCategory('Semua');
-    setSelectedTech('Semua');
   };
 
   const Heading = standalone ? 'h1' : 'h2';
@@ -115,204 +97,122 @@ export function Projects({ standalone = false }) {
               </MaskLine>
             </Heading>
             <p className="text-[var(--ink-secondary)] text-sm sm:text-[0.95rem] max-w-lg leading-relaxed">
-              Empat aplikasi web untuk kebutuhan sekolah, organisasi, dan kelas. Filter kategori atau teknologi, ganti layar langsung, lalu klik untuk melihat detail lengkapnya.
+              Empat aplikasi web untuk kebutuhan sekolah, organisasi, dan kelas. Pilih kategori, ganti tampilan Deck atau Grid, lalu klik proyek untuk melihat studi kasus lengkapnya.
             </p>
           </div>
         </div>
 
-        {/* Category Tabs + Interactive Stack Filter Strip (Open editorial bar, zero nested boxes) */}
-        <div className="mb-9 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)]">
-            <div
-              role="tablist"
-              aria-label="Filter proyek berdasarkan kategori"
-              className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-x-5 gap-y-1 max-w-full"
-            >
-              {PROJECT_CATEGORIES.map((category, idx) => {
-                const count =
-                  category === 'Semua'
-                    ? PROJECTS.length
-                    : PROJECTS.filter((p) => p.category === category).length;
-                const isSelected = selectedCategory === category;
+        {/* Category Tabs + View Mode Switcher (Open editorial bar, zero nested boxes) */}
+        <div className="mb-9 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)]">
+          <div
+            role="tablist"
+            aria-label="Filter proyek berdasarkan kategori"
+            className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-x-5 gap-y-1 max-w-full"
+          >
+            {PROJECT_CATEGORIES.map((category, idx) => {
+              const count =
+                category === 'Semua'
+                  ? PROJECTS.length
+                  : PROJECTS.filter((p) => p.category === category).length;
+              const isSelected = selectedCategory === category;
 
-                return (
-                  <button
-                    key={category}
-                    ref={(el) => {
-                      categoryTabRefs.current[idx] = el;
-                    }}
-                    id={`project-filter-tab-${idx}`}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    aria-controls="projects-grid-panel"
-                    tabIndex={isSelected ? 0 : -1}
-                    onClick={() => setSelectedCategory(category)}
-                    onKeyDown={(e) => handleCategoryKeyDown(e, idx)}
-                    className={`relative min-h-[44px] py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 ${
-                      isSelected
-                        ? 'text-[var(--ink-primary)] font-semibold'
-                        : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
-                    }`}
-                  >
-                    <span>
-                      {category}{' '}
-                      <span className="font-mono text-xs text-[var(--ink-muted)]">
-                        ({count})
-                      </span>
+              return (
+                <button
+                  key={category}
+                  ref={(el) => {
+                    categoryTabRefs.current[idx] = el;
+                  }}
+                  id={`project-filter-tab-${idx}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  aria-controls="projects-grid-panel"
+                  tabIndex={isSelected ? 0 : -1}
+                  onClick={() => setSelectedCategory(category)}
+                  onKeyDown={(e) => handleCategoryKeyDown(e, idx)}
+                  className={`relative min-h-[44px] py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                    isSelected
+                      ? 'text-[var(--ink-primary)] font-semibold'
+                      : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  <span>
+                    {category}{' '}
+                    <span className="font-mono text-xs text-[var(--ink-muted)]">
+                      ({count})
                     </span>
-                    {isSelected && (
-                      <motion.span
-                        layoutId="projects-cat-underline"
-                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                        aria-hidden="true"
-                        className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent-primary)] rounded-full"
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1 pb-1">
-              <div
-                role="group"
-                aria-label="Pilih mode tampilan daftar proyek"
-                className="inline-flex items-center gap-0.5"
-              >
-                <button
-                  type="button"
-                  onClick={() => setViewMode('deck')}
-                  aria-pressed={viewMode === 'deck'}
-                  aria-label="Tampilan tumpuk (Deck)"
-                  className={`relative isolate min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-full text-xs font-medium transition-colors ${
-                    viewMode === 'deck'
-                      ? 'text-[var(--ink-primary)] font-semibold'
-                      : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
-                  }`}
-                >
-                  {viewMode === 'deck' && (
+                  </span>
+                  {isSelected && (
                     <motion.span
-                      layoutId="projects-view-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      layoutId="projects-cat-underline"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                       aria-hidden="true"
-                      className="absolute inset-0 z-0 rounded-full bg-[var(--surface-band)]"
+                      className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent-primary)] rounded-full"
                     />
                   )}
-                  <Layers className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
-                  <span className="relative z-10">Deck</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode('grid')}
-                  aria-pressed={viewMode === 'grid'}
-                  aria-label="Tampilan galeri (Grid)"
-                  className={`relative isolate min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-full text-xs font-medium transition-colors ${
-                    viewMode === 'grid'
-                      ? 'text-[var(--ink-primary)] font-semibold'
-                      : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
-                  }`}
-                >
-                  {viewMode === 'grid' && (
-                    <motion.span
-                      layoutId="projects-view-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      aria-hidden="true"
-                      className="absolute inset-0 z-0 rounded-full bg-[var(--surface-band)]"
-                    />
-                  )}
-                  <LayoutGrid className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
-                  <span className="relative z-10">Grid</span>
-                </button>
-              </div>
-
-              <span aria-hidden="true" className="h-4 w-px bg-[var(--border-subtle)] mx-1" />
-
-              <button
-                type="button"
-                onClick={() => setStackFilterOpen((prev) => !prev)}
-                aria-expanded={stackFilterOpen}
-                aria-controls="projects-stack-filter"
-                className={`min-h-[44px] inline-flex items-center gap-2 px-3 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors duration-150 active:scale-[0.98] ${
-                  stackFilterOpen || selectedTech !== 'Semua'
-                    ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] font-semibold'
-                    : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-band)]'
-                }`}
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>
-                  {selectedTech === 'Semua' ? 'Filter Stack' : `Stack: ${selectedTech}`}
-                </span>
-              </button>
-
-              {(selectedCategory !== 'Semua' || selectedTech !== 'Semua') && (
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-1.5 rounded-full text-xs font-medium text-[var(--accent-text)] hover:underline"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Reset</span>
-                </button>
-              )}
-
-              <p className="font-mono text-xs text-[var(--ink-muted)] ml-1 hidden sm:block">
-                {filteredProjects.length}/{PROJECTS.length} · {TOTAL_SCREENSHOTS} layar
-              </p>
-            </div>
+              );
+            })}
           </div>
 
-          {/* Collapsible Technology Filter Strip (Open borderless pills) */}
-          <AnimatePresence initial={false}>
-            {stackFilterOpen && (
-              <motion.div
-                id="projects-stack-filter"
-                role="group"
-                aria-label="Filter proyek berdasarkan teknologi"
-                initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={prefersReducedMotion ? undefined : { opacity: 0, height: 0 }}
-                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="overflow-hidden"
+          <div className="flex items-center gap-1 pb-1">
+            <div
+              role="group"
+              aria-label="Pilih mode tampilan daftar proyek"
+              className="inline-flex items-center gap-0.5"
+            >
+              <button
+                type="button"
+                onClick={() => setViewMode('deck')}
+                aria-pressed={viewMode === 'deck'}
+                aria-label="Tampilan tumpuk (Deck)"
+                className={`relative isolate min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-full text-xs font-medium transition-colors ${
+                  viewMode === 'deck'
+                    ? 'text-[var(--ink-primary)] font-semibold'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+                }`}
               >
-                <div className="pt-1 flex flex-wrap items-center gap-1">
-                  <span className="font-mono text-xs text-[var(--ink-muted)] mr-1.5">
-                    Teknologi:
-                  </span>
-                  <button
-                    type="button"
-                    aria-pressed={selectedTech === 'Semua'}
-                    onClick={() => setSelectedTech('Semua')}
-                    className={`min-h-[44px] px-3 py-1.5 rounded-full font-mono text-xs transition-colors duration-150 ${
-                      selectedTech === 'Semua'
-                        ? 'bg-[var(--surface-invert)] text-[var(--ink-on-invert)] font-semibold'
-                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-band)]'
-                    }`}
-                  >
-                    Semua
-                  </button>
-                  {UNIQUE_STACKS.map((tech) => {
-                    const isSelected = selectedTech === tech;
-                    return (
-                      <button
-                        key={tech}
-                        type="button"
-                        aria-pressed={isSelected}
-                        onClick={() => setSelectedTech(isSelected ? 'Semua' : tech)}
-                        className={`min-h-[44px] px-3 py-1.5 rounded-full font-mono text-xs transition-colors duration-150 ${
-                          isSelected
-                            ? 'bg-[var(--surface-invert)] text-[var(--ink-on-invert)] font-semibold'
-                            : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-band)]'
-                        }`}
-                      >
-                        {tech}
-                      </button>
-                    );
-                  })}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                {viewMode === 'deck' && (
+                  <motion.span
+                    layoutId="projects-view-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    aria-hidden="true"
+                    className="absolute inset-0 z-0 rounded-full bg-[var(--surface-band)]"
+                  />
+                )}
+                <Layers className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
+                <span className="relative z-10">Deck</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('grid')}
+                aria-pressed={viewMode === 'grid'}
+                aria-label="Tampilan galeri (Grid)"
+                className={`relative isolate min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-full text-xs font-medium transition-colors ${
+                  viewMode === 'grid'
+                    ? 'text-[var(--ink-primary)] font-semibold'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+                }`}
+              >
+                {viewMode === 'grid' && (
+                  <motion.span
+                    layoutId="projects-view-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    aria-hidden="true"
+                    className="absolute inset-0 z-0 rounded-full bg-[var(--surface-band)]"
+                  />
+                )}
+                <LayoutGrid className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
+                <span className="relative z-10">Grid</span>
+              </button>
+            </div>
+
+            <span aria-hidden="true" className="hidden sm:inline-block h-4 w-px bg-[var(--border-subtle)] mx-1.5" />
+
+            <p className="font-mono text-xs text-[var(--ink-muted)] hidden sm:block">
+              {filteredProjects.length}/{PROJECTS.length} · {TOTAL_SCREENSHOTS} layar
+            </p>
+          </div>
         </div>
 
         {/* Alternating Asymmetric Editorial Dossiers */}
@@ -327,14 +227,14 @@ export function Projects({ standalone = false }) {
           {filteredProjects.length === 0 ? (
             <div className="p-8 rounded-2xl bg-[var(--surface-card)] border border-[var(--border-subtle)] text-center space-y-3">
               <p className="font-display text-lg font-bold text-[var(--ink-primary)]">
-                Tidak ada proyek yang cocok dengan kombinasi filter
+                Belum ada proyek pada kategori ini
               </p>
               <p className="text-sm text-[var(--ink-secondary)]">
-                Kategori &ldquo;{selectedCategory}&rdquo; dengan stack &ldquo;{selectedTech}&rdquo; belum memiliki proyek.
+                Kategori &ldquo;{selectedCategory}&rdquo; belum memiliki proyek.
               </p>
               <button
                 type="button"
-                onClick={resetFilters}
+                onClick={() => setSelectedCategory('Semua')}
                 className="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.98] transition-all duration-150"
               >
                 Tampilkan Semua Proyek
@@ -344,7 +244,7 @@ export function Projects({ standalone = false }) {
             <AnimatePresence mode="wait">
               {viewMode === 'grid' ? (
                 <motion.div
-                  key={`grid-${selectedCategory}-${selectedTech}`}
+                  key={`grid-${selectedCategory}`}
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
@@ -428,7 +328,7 @@ export function Projects({ standalone = false }) {
                 </motion.div>
               ) : (
               <motion.div
-                key={`deck-${selectedCategory}-${selectedTech}`}
+                key={`deck-${selectedCategory}`}
                 initial={prefersReducedMotion ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={prefersReducedMotion ? undefined : { opacity: 0 }}
@@ -446,7 +346,7 @@ export function Projects({ standalone = false }) {
                   const indexNumber = String(
                     PROJECTS.findIndex((p) => p.id === project.id) + 1
                   ).padStart(2, '0');
-                  const isFlagship = project.featured && selectedCategory === 'Semua' && selectedTech === 'Semua';
+                  const isFlagship = project.featured && selectedCategory === 'Semua';
                   const flipOnDesktop = !isFlagship && idx % 2 === 0;
                   const canStack = filteredProjects.length > 1;
 
@@ -611,7 +511,7 @@ export function Projects({ standalone = false }) {
                               </div>
                             )}
 
-                            {/* Scannable Stack Metadata (Filtering centralized in top Filter Stack bar) */}
+                            {/* Scannable Stack Metadata */}
                             <p className="font-mono text-xs text-[var(--ink-muted)] leading-relaxed">
                               {project.stack.join(' · ')}
                             </p>

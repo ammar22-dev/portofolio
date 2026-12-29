@@ -103,9 +103,13 @@ export function About({ standalone = false }) {
           {/* Left Sticky Open Editorial Identity Column (Zero heavy inverted box) */}
           <Reveal className="lg:col-span-4 min-w-0 lg:sticky lg:top-24 lg:border-r lg:border-[var(--border-subtle)] lg:pr-8">
             <div>
-              {/* Transparent Cutout Portrait Header */}
-              <div className="flex items-end gap-3.5 pb-5 border-b border-[var(--border-subtle)]">
-                <div className="w-16 h-20 shrink-0 overflow-hidden flex items-end justify-center">
+              {/* Frameless Studio Cutout Portrait Header (Soft Spotlight Behind Portrait) */}
+              <div className="flex items-end gap-4 pb-5 border-b border-[var(--border-subtle)]">
+                <div className="relative w-18 h-22 shrink-0 flex items-end justify-center">
+                  <div
+                    aria-hidden="true"
+                    className="portrait-studio-spotlight pointer-events-none absolute -inset-2 z-0"
+                  />
                   <img
                     src={PROFILE.photo}
                     alt={PROFILE.photoAlt}
@@ -113,7 +117,7 @@ export function About({ standalone = false }) {
                     height={PROFILE.photoHeight}
                     loading="lazy"
                     decoding="async"
-                    className="w-full h-full object-cover object-top block"
+                    className="portrait-cutout relative z-10 w-full h-full object-cover object-top block"
                   />
                 </div>
                 <div className="min-w-0">

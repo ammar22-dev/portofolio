@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
-  useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
@@ -10,12 +9,19 @@ import {
   useTransform,
   useVelocity,
 } from 'framer-motion';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Lock, ShieldCheck } from 'lucide-react';
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Lock,
+  ShieldCheck,
+  Terminal,
+} from 'lucide-react';
 import { RouteLink } from '../context/RouterContext';
 import { useRouter } from '../context/useRouter';
 import { useSmoothScroll } from '../context/useSmoothScroll';
 import { useTheme } from '../context/useTheme';
-import { PROFILE, PROJECTS, TECH_STACK } from '../data/portfolioData';
+import { PROCESS_STEPS, PROFILE, PROJECTS, TECH_STACK } from '../data/portfolioData';
 import { AppWindowFrame } from './AppWindowFrame';
 import { GsapScrollParallax, GsapStaggerGroup } from './GsapEffects';
 import {
@@ -34,6 +40,10 @@ const TOTAL_SCREENSHOTS = PROJECTS.reduce(
   (sum, project) => sum + (project.screenshots?.length || 1),
   0
 );
+const TOTAL_SCHEMA_TABLES = PROJECTS.reduce(
+  (sum, project) => sum + (project.schemaEntities?.length || 0),
+  0
+);
 const MAX_INLINE_SHOTS = 3;
 
 const SHORT_CHAPTER_NAMES = {
@@ -43,29 +53,68 @@ const SHORT_CHAPTER_NAMES = {
   'kelas-teknologi-informasi': 'Portal Kelas TI',
 };
 
-const DIRECTORY_LINKS = [
+const PEEK_CHAPTERS = [
   {
+    id: '/proyek',
     code: '01',
+    shortLabel: 'Proyek',
     to: '/proyek',
-    title: 'Semua Studi Kasus',
-    meta: `${PROJECTS.length} Proyek · ${TOTAL_SCREENSHOTS} Layar`,
-    summary: 'Lihat galeri layar lengkap, masalah yang diselesaikan, dan struktur peran tiap aplikasi.',
+    title: 'Arsip Studi Kasus',
+    hook: 'Bandingkan layar Admin vs Siswa & bedah relasi database',
+    meta: `${PROJECTS.length} Aplikasi · ${TOTAL_SCREENSHOTS} Layar · ${TOTAL_SCHEMA_TABLES} Tabel`,
+    ctaLabel: 'Buka Halaman Proyek',
   },
   {
+    id: '/tentang',
     code: '02',
+    shortLabel: 'Tentang',
     to: '/tentang',
-    title: 'Tentang & Cara Kerja',
-    meta: `${TOTAL_TECH_COUNT} Teknologi · 7 Tahap`,
-    summary: `Latar belakang di ${PROFILE.universityShort}, stack yang dipakai, pendidikan, dan alur pengerjaan.`,
+    title: 'Profil & 7 Tahap Kerja',
+    hook: 'Cerita di balik layar, peta 3D Lamongan & alur pengerjaan',
+    meta: `${PROFILE.major} · ${PROCESS_STEPS.length} Tahap`,
+    ctaLabel: 'Buka Halaman Tentang',
   },
   {
+    id: '/kontak',
     code: '03',
+    shortLabel: 'Kontak',
     to: '/kontak',
     title: 'Kontak & Magang',
-    meta: 'WIB (UTC+7)',
-    summary: 'Hubungi langsung lewat email, WhatsApp, GitHub, LinkedIn, atau kirim pesan lewat form.',
+    hook: 'Kirim pesan langsung ke inbox atau diskusi peluang kolaborasi',
+    meta: 'Form Otomatis · WhatsApp · WIB',
+    ctaLabel: 'Buka Halaman Kontak',
+  },
+  {
+    id: 'cli',
+    code: '04',
+    shortLabel: 'Mode CLI',
+    to: null,
+    title: 'Terminal Interaktif',
+    hook: 'Jelajahi proyek, skema MySQL, dan profil lewat perintah Unix',
+    meta: 'ls · mysql siakad · neofetch',
+    ctaLabel: 'Jalankan Mode CLI',
   },
 ];
+
+const INNER_SHOT_SIAKAD_GURU =
+  PROJECTS[0]?.screenshots?.[1]?.src || PROJECTS[0]?.screenshot;
+const INNER_SHOT_SMAGAPALA_ADMIN =
+  PROJECTS[2]?.screenshots?.[6]?.src || PROJECTS[2]?.screenshot;
+const INNER_SHOT_KELAS_ADMIN =
+  PROJECTS[3]?.screenshots?.[7]?.src || PROJECTS[3]?.screenshot;
+
+function formatCurrentWibTime() {
+  try {
+    return new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(new Date());
+  } catch {
+    return 'WIB';
+  }
+}
 
 /**
  * Individual horizontal showcase card with scroll-linked focal depth,
@@ -379,7 +428,7 @@ function ChapterSegmentButton({
   );
 }
 
-export function HomeHighlights() {
+export function HomeHighlights({ onOpenTerminal }) {
   const { openProject } = useRouter();
   const { scrollToTarget } = useSmoothScroll();
   const { theme } = useTheme();
@@ -389,7 +438,8 @@ export function HomeHighlights() {
   const [activeCardIdx, setActiveCardIdx] = useState(0);
   const [maxTranslateX, setMaxTranslateX] = useState(0);
   const [mobileProgress, setMobileProgress] = useState(0);
-  const [hoveredDirPath, setHoveredDirPath] = useState(null);
+  const [activePeekId, setActivePeekId] = useState('/proyek');
+  const [peekWibTime, setPeekWibTime] = useState(formatCurrentWibTime);
   const [isDesktopSticky, setIsDesktopSticky] = useState(() =>
     typeof window !== 'undefined'
       ? window.matchMedia('(min-width: 1024px) and (min-height: 680px)').matches
@@ -399,22 +449,16 @@ export function HomeHighlights() {
   const runwayRef = useRef(null);
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
-  const directoryRef = useRef(null);
 
-  const dirRawX = useMotionValue(0);
-  const dirRawY = useMotionValue(0);
-  const dirSmoothX = useSpring(dirRawX, { stiffness: 260, damping: 28, mass: 0.45 });
-  const dirSmoothY = useSpring(dirRawY, { stiffness: 260, damping: 28, mass: 0.45 });
-  const dirVelocityX = useVelocity(dirSmoothX);
-  const dirRotate = useTransform(dirVelocityX, [-900, 0, 900], [-4.5, 0, 4.5]);
-  const dirSmoothRotate = useSpring(dirRotate, { stiffness: 220, damping: 24 });
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setPeekWibTime(formatCurrentWibTime());
+    }, 30000);
+    return () => window.clearInterval(timer);
+  }, []);
 
-  const handleDirectoryPointerMove = (e) => {
-    if (prefersReducedMotion || e.pointerType !== 'mouse' || !directoryRef.current) return;
-    const rect = directoryRef.current.getBoundingClientRect();
-    dirRawX.set(e.clientX - rect.left + 24);
-    dirRawY.set(e.clientY - rect.top - 72);
-  };
+  const activePeekChapter =
+    PEEK_CHAPTERS.find((chapter) => chapter.id === activePeekId) || PEEK_CHAPTERS[0];
 
   const useDesktopHorizontalPin = isDesktopSticky && !prefersReducedMotion;
 
@@ -698,6 +742,27 @@ export function HomeHighlights() {
                 />
               ))}
             </div>
+
+            {/* Subtle Editorial Curiosity Bridge to /proyek */}
+            <div className="mt-4 pt-3 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+              <p className="text-[var(--ink-secondary)] leading-relaxed">
+                Baru mengintip 4 sampul utama dari{' '}
+                <span className="font-mono font-semibold text-[var(--ink-primary)]">
+                  {TOTAL_SCREENSHOTS} layar
+                </span>
+                . Mode Deck/Grid, bandingkan peran, dan {TOTAL_SCHEMA_TABLES} tabel MySQL tersedia di halaman Proyek.
+              </p>
+              <RouteLink
+                to="/proyek"
+                className="group inline-flex items-center gap-1.5 min-h-[44px] font-semibold text-[var(--accent-text)] hover:underline underline-offset-4 shrink-0"
+              >
+                <span>Buka Arsip Proyek</span>
+                <ArrowUpRight
+                  className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </RouteLink>
+            </div>
           </div>
         </div>
       </section>
@@ -745,22 +810,39 @@ export function HomeHighlights() {
               onOpenProject={(project) => openModal(project, 0)}
             />
           </Reveal>
+
+          {/* Editorial Bridge from TechExplorer to /tentang */}
+          <div className="mt-8 pt-5 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm">
+            <p className="text-[var(--ink-secondary)] leading-relaxed">
+              Ingin melihat bagaimana {TOTAL_TECH_COUNT} perangkat ini dirangkai dari perancangan tabel hingga rilis produksi?
+            </p>
+            <RouteLink
+              to="/tentang"
+              className="group inline-flex items-center gap-1.5 min-h-[44px] font-semibold text-[var(--accent-text)] hover:underline underline-offset-4 shrink-0"
+            >
+              <span>Baca Profil &amp; 7 Tahap Kerja</span>
+              <ArrowUpRight
+                className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </RouteLink>
+          </div>
         </div>
       </section>
 
-      {/* Band 3: Full-Bleed Inverted High-Contrast Studio Directory */}
+      {/* Band 3: Full-Bleed Inverted Interactive "Intip Halaman Lainnya" Stage */}
       <section
         aria-labelledby="home-overview-heading"
         className="py-12 sm:py-20 lg:py-24 bg-[var(--surface-invert)] text-[var(--ink-on-invert)] border-t border-[var(--border-invert)] transition-colors duration-200"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-8">
-          <GsapScrollParallax fromY={20} toY={-12} className="mb-10 sm:mb-12 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+          <GsapScrollParallax fromY={20} toY={-12} className="mb-9 sm:mb-12 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
             <div className="max-w-3xl">
               <div className="flex items-center gap-2.5 mb-3">
                 <span className="font-mono text-xs text-[var(--accent-on-invert)] font-semibold">03</span>
                 <span className="h-px w-6 bg-[var(--accent-on-invert)]" aria-hidden="true" />
                 <span className="text-xs font-medium text-[var(--ink-on-invert-secondary)]">
-                  Lanjut Jelajahi
+                  Di Balik Halaman Lain
                 </span>
               </div>
               <h2
@@ -768,168 +850,439 @@ export function HomeHighlights() {
                 className="font-display text-[clamp(1.9rem,4vw,3.2rem)] font-extrabold text-[var(--ink-on-invert)] tracking-[-0.035em] leading-[1.06]"
               >
                 <MaskLine>
-                  Dari skema{' '}
+                  Bukan cuma{' '}
                   <span
                     style={{ fontFamily: 'var(--font-serif)' }}
                     className="italic font-normal text-[var(--accent-on-invert)] tracking-normal"
                   >
-                    basis data
-                  </span>{' '}
-                  hingga
+                    beranda,
+                  </span>
                 </MaskLine>
-                <MaskLine delay={0.08}>antarmuka yang siap digunakan.</MaskLine>
+                <MaskLine delay={0.08}>intip isi menu lainnya.</MaskLine>
               </h2>
             </div>
 
             <p className="text-sm text-[var(--ink-on-invert-secondary)] max-w-sm leading-relaxed">
-              Pilih bagian yang ingin kamu dalami selanjutnya: arsip studi kasus, latar belakang, atau kontak langsung.
+              Arahkan kursor atau pilih salah satu bab untuk melihat pratinjau langsung sebelum membukanya.
             </p>
           </GsapScrollParallax>
 
-          {/* Full-Width Inverted Hover-Sweep Directory Rows with GSAP Stagger & Floating Cursor Preview */}
+          {/* Mobile Quick Chapter Switcher (< lg) so touch visitors can peek all 4 stages cleanly */}
           <div
-            ref={directoryRef}
-            onPointerMove={handleDirectoryPointerMove}
-            onPointerLeave={() => setHoveredDirPath(null)}
-            className="relative"
+            role="tablist"
+            aria-label="Pilih pratinjau halaman"
+            className="lg:hidden mb-5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"
           >
+            {PEEK_CHAPTERS.map((chapter) => {
+              const isSelected = activePeekId === chapter.id;
+              return (
+                <button
+                  key={`mobile-peek-${chapter.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setActivePeekId(chapter.id)}
+                  className={`relative isolate min-h-[44px] px-3.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                    isSelected
+                      ? 'text-[var(--ink-on-invert)] font-semibold'
+                      : 'text-[var(--ink-on-invert-muted)] hover:text-[var(--ink-on-invert)]'
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="home-peek-mobile-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      aria-hidden="true"
+                      className="absolute inset-0 z-0 rounded-full bg-[var(--surface-invert-hover)] border border-[var(--border-invert)]"
+                    />
+                  )}
+                  <span className="relative z-10 font-mono text-[11px] text-[var(--accent-on-invert)] mr-1.5">
+                    {chapter.code}
+                  </span>
+                  <span className="relative z-10">{chapter.shortLabel}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 12-Column Asymmetric Interactive Split Stage */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-start">
+            {/* Left (7 cols on desktop): Full-Width Editorial Chapter List */}
             <GsapStaggerGroup
               y={22}
-              stagger={0.08}
+              stagger={0.07}
               ease="power3.out"
-              className="divide-y divide-[var(--border-invert)] border-y border-[var(--border-invert)]"
+              className="hidden lg:block lg:col-span-7 divide-y divide-[var(--border-invert)] border-y border-[var(--border-invert)]"
             >
-              {DIRECTORY_LINKS.map((item) => (
-                <div key={item.to}>
-                  <RouteLink
-                    to={item.to}
-                    data-cursor="Jelajahi ↗"
-                    onPointerEnter={(e) => {
-                      if (e.pointerType === 'mouse') setHoveredDirPath(item.to);
-                    }}
-                    className="group relative block py-6 sm:py-8 px-3 -mx-3 rounded-xl hover:bg-[var(--surface-invert-hover)] active:opacity-90 transition-colors duration-200"
-                  >
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-center">
-                      <div className="md:col-span-5 flex items-baseline gap-4 min-w-0">
-                        <span
-                          style={{ fontFamily: 'var(--font-serif)' }}
-                          className="italic text-2xl sm:text-3xl leading-none text-[var(--ink-on-invert-muted)] group-hover:text-[var(--accent-on-invert)] transition-colors shrink-0"
-                        >
-                          {item.code}
-                        </span>
-                        <span className="font-display text-xl sm:text-2xl font-bold text-[var(--ink-on-invert)] group-hover:text-[var(--accent-on-invert)] group-hover:translate-x-2 transition-all duration-200">
-                          {item.title}
-                        </span>
-                      </div>
+              {PEEK_CHAPTERS.map((chapter) => {
+                const isActive = activePeekId === chapter.id;
+                const sharedClassName = `group relative w-full text-left block py-6 px-4 -mx-4 rounded-xl transition-colors duration-200 ${
+                  isActive
+                    ? 'bg-[var(--surface-invert-hover)]'
+                    : 'hover:bg-[var(--surface-invert-hover)]/60'
+                }`;
 
-                      <p className="md:col-span-5 text-sm text-[var(--ink-on-invert-secondary)] leading-relaxed">
-                        {item.summary}
-                      </p>
-
-                      <div className="md:col-span-2 flex items-center justify-between md:justify-end gap-3">
-                        <span className="font-mono text-xs text-[var(--ink-on-invert-muted)]">
-                          {item.meta}
-                        </span>
-                        <ArrowUpRight
-                          className="w-4 h-4 text-[var(--ink-on-invert-muted)] group-hover:text-[var(--accent-on-invert)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-150 shrink-0"
-                          aria-hidden="true"
-                        />
+                const rowContent = (
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-baseline gap-4 min-w-0">
+                      <span
+                        style={{ fontFamily: 'var(--font-serif)' }}
+                        className={`italic text-2xl sm:text-3xl leading-none transition-colors shrink-0 ${
+                          isActive
+                            ? 'text-[var(--accent-on-invert)]'
+                            : 'text-[var(--ink-on-invert-muted)] group-hover:text-[var(--accent-on-invert)]'
+                        }`}
+                      >
+                        {chapter.code}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                          <span
+                            className={`font-display text-xl sm:text-2xl font-bold transition-all duration-200 ${
+                              isActive
+                                ? 'text-[var(--accent-on-invert)] translate-x-1'
+                                : 'text-[var(--ink-on-invert)] group-hover:text-[var(--accent-on-invert)] group-hover:translate-x-1'
+                            }`}
+                          >
+                            {chapter.title}
+                          </span>
+                          <span className="font-mono text-[11px] text-[var(--ink-on-invert-muted)]">
+                            {chapter.meta}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-sm text-[var(--ink-on-invert-secondary)] leading-relaxed">
+                          {chapter.hook}
+                        </p>
                       </div>
                     </div>
-                  </RouteLink>
-                </div>
-              ))}
+
+                    <span
+                      className={`mt-1 inline-flex items-center justify-center w-9 h-9 rounded-full border transition-all duration-200 shrink-0 ${
+                        isActive
+                          ? 'border-[var(--accent-on-invert)] text-[var(--accent-on-invert)]'
+                          : 'border-[var(--border-invert)] text-[var(--ink-on-invert-muted)] group-hover:border-[var(--accent-on-invert)] group-hover:text-[var(--accent-on-invert)]'
+                      }`}
+                    >
+                      {chapter.id === 'cli' ? (
+                        <Terminal className="w-4 h-4" aria-hidden="true" />
+                      ) : (
+                        <ArrowUpRight
+                          className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </span>
+                  </div>
+                );
+
+                return (
+                  <div key={chapter.id}>
+                    {chapter.to ? (
+                      <RouteLink
+                        to={chapter.to}
+                        data-cursor={`${chapter.shortLabel} ↗`}
+                        onPointerEnter={() => setActivePeekId(chapter.id)}
+                        onFocus={() => setActivePeekId(chapter.id)}
+                        className={sharedClassName}
+                      >
+                        {rowContent}
+                      </RouteLink>
+                    ) : (
+                      <button
+                        type="button"
+                        data-cursor="Buka CLI ↗"
+                        onPointerEnter={() => setActivePeekId(chapter.id)}
+                        onFocus={() => setActivePeekId(chapter.id)}
+                        onClick={() => onOpenTerminal?.()}
+                        className={sharedClassName}
+                      >
+                        {rowContent}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
             </GsapStaggerGroup>
 
-            {/* Floating Editorial Cursor Preview Card (Desktop Mouse Only, Zero Blur) */}
-            {!prefersReducedMotion && (
-              <AnimatePresence>
-                {hoveredDirPath && (
-                  <motion.div
-                    aria-hidden="true"
-                    style={{
-                      x: dirSmoothX,
-                      y: dirSmoothY,
-                      rotate: dirSmoothRotate,
-                      boxShadow: 'var(--dialog-shadow)',
-                    }}
-                    initial={{ opacity: 0, scale: 0.88 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    transition={{ duration: 0.16, ease: 'easeOut' }}
-                    className="pointer-events-none hidden lg:block absolute top-0 left-0 z-30 w-64 rounded-xl overflow-hidden bg-[var(--surface-elevated)] border border-[var(--border-strong)] text-[var(--ink-primary)] will-change-transform"
-                  >
-                    {hoveredDirPath === '/proyek' && (
-                      <div>
-                        <div className="aspect-[1024/486] bg-[var(--surface-ground)] overflow-hidden">
-                          <img
-                            src={PROJECTS[0].screenshot}
-                            alt=""
-                            width={PROJECTS[0].imageWidth}
-                            height={PROJECTS[0].imageHeight}
-                            className="w-full h-full object-cover block"
-                          />
+            {/* Right (5 cols on desktop, full width on mobile): Live Real-Content Visual Peek Stage */}
+            <div className="lg:col-span-5 lg:sticky lg:top-28">
+              <div className="rounded-2xl border border-[var(--border-invert)] bg-[var(--surface-invert-card)] overflow-hidden">
+                {/* Stage Header Bar */}
+                <div className="px-4 sm:px-5 py-3 border-b border-[var(--border-invert)] flex items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] text-[var(--accent-on-invert)] font-semibold">
+                    PRATINJAU {activePeekChapter.code} · {activePeekChapter.shortLabel.toUpperCase()}
+                  </span>
+                  <span className="font-mono text-[11px] text-[var(--ink-on-invert-muted)] truncate">
+                    {activePeekChapter.to || 'Ctrl + `'}
+                  </span>
+                </div>
+
+                {/* Live Animated Preview Body (Real Screenshots, Real Data, Zero Fake Skeletons) */}
+                <div className="p-4 sm:p-5">
+                  <AnimatePresence mode="wait">
+                    {activePeekId === '/proyek' && (
+                      <motion.div
+                        key="peek-proyek"
+                        initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="space-y-4"
+                      >
+                        {/* Fanned Real Inner Screens (Not Shown as Main Covers on Home) */}
+                        <div className="relative pt-3 pb-1">
+                          <div className="grid grid-cols-2 gap-2.5 mb-2.5">
+                            <div className="rounded-lg overflow-hidden border border-[var(--border-invert)] aspect-[1024/486] opacity-80">
+                              <img
+                                src={INNER_SHOT_SMAGAPALA_ADMIN}
+                                alt="Cuplikan Admin CMS SMAGAPALA"
+                                width={1024}
+                                height={486}
+                                loading="lazy"
+                                className="w-full h-full object-cover block"
+                              />
+                            </div>
+                            <div className="rounded-lg overflow-hidden border border-[var(--border-invert)] aspect-[1024/486] opacity-80">
+                              <img
+                                src={INNER_SHOT_KELAS_ADMIN}
+                                alt="Cuplikan Panel Admin Kelas TI"
+                                width={1024}
+                                height={486}
+                                loading="lazy"
+                                className="w-full h-full object-cover block"
+                              />
+                            </div>
+                          </div>
+                          <div className="rounded-xl overflow-hidden border border-[var(--border-invert)] aspect-[1024/486]">
+                            <img
+                              src={INNER_SHOT_SIAKAD_GURU}
+                              alt="Cuplikan Portal Guru SIAKAD SMAN 3 Lamongan"
+                              width={1024}
+                              height={486}
+                              loading="lazy"
+                              className="w-full h-full object-cover block"
+                            />
+                          </div>
                         </div>
-                        <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)]">
-                          <span className="font-display text-xs font-bold text-[var(--ink-primary)] truncate">
-                            4 Studi Kasus Nyata
-                          </span>
-                          <span className="font-mono text-[11px] text-[var(--accent-text)] shrink-0">
-                            {TOTAL_SCREENSHOTS} layar
-                          </span>
+
+                        <div>
+                          <p className="font-display text-base sm:text-lg font-bold text-[var(--ink-on-invert)]">
+                            {TOTAL_SCREENSHOTS} Layar &amp; Bandingkan Peran
+                          </p>
+                          <p className="mt-1 text-xs sm:text-sm text-[var(--ink-on-invert-secondary)] leading-relaxed">
+                            Intip portal Guru, Admin CMS, mode Deck atau Grid, serta peta relasi {TOTAL_SCHEMA_TABLES} tabel MySQL di setiap studi kasus.
+                          </p>
+                          <p className="mt-2.5 font-mono text-[11px] text-[var(--ink-on-invert-muted)]">
+                            tahun_ajaran → jadwal_pelajaran → presensi &amp; nilai
+                          </p>
                         </div>
-                      </div>
+                      </motion.div>
                     )}
 
-                    {hoveredDirPath === '/tentang' && (
-                      <div className="p-3.5 space-y-2.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[11px] text-[var(--accent-text)] font-semibold">
-                            Stack & Alur
-                          </span>
-                          <span className="font-mono text-[11px] text-[var(--ink-muted)]">
-                            {TOTAL_TECH_COUNT} tools
-                          </span>
+                    {activePeekId === '/tentang' && (
+                      <motion.div
+                        key="peek-tentang"
+                        initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="space-y-4"
+                      >
+                        <div className="flex items-center gap-3.5 pb-4 border-b border-[var(--border-invert)]">
+                          <div className="relative w-14 h-16 shrink-0 flex items-end justify-center">
+                            <div
+                              aria-hidden="true"
+                              className="portrait-studio-spotlight pointer-events-none absolute -inset-2 z-0"
+                            />
+                            <img
+                              src={PROFILE.photo}
+                              alt={PROFILE.name}
+                              width={PROFILE.photoWidth}
+                              height={PROFILE.photoHeight}
+                              loading="lazy"
+                              className="portrait-cutout relative z-10 w-full h-full object-cover object-top block"
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-display text-sm sm:text-base font-bold text-[var(--ink-on-invert)] truncate">
+                              {PROFILE.name}
+                            </p>
+                            <p className="font-mono text-[11px] text-[var(--ink-on-invert-muted)] truncate">
+                              {PROFILE.universityShort} · {PROFILE.semester}
+                            </p>
+                          </div>
                         </div>
+
                         <div className="grid grid-cols-4 gap-2">
-                          {['laravel', 'react', 'php', 'mysql'].map((iconKey) => (
-                            <span
-                              key={iconKey}
-                              className="h-10 rounded-lg bg-[var(--surface-band)] border border-[var(--border-subtle)] flex items-center justify-center"
+                          {[
+                            { icon: 'laravel', label: 'Laravel' },
+                            { icon: 'react', label: 'React' },
+                            { icon: 'php', label: 'PHP' },
+                            { icon: 'mysql', label: 'MySQL' },
+                          ].map((tool) => (
+                            <div
+                              key={tool.icon}
+                              className="py-2.5 px-2 rounded-lg bg-[var(--surface-invert)] border border-[var(--border-invert)] flex flex-col items-center gap-1.5"
                             >
                               <TechIcon
-                                name={iconKey}
+                                name={tool.icon}
                                 colored
-                                theme={theme}
+                                theme={theme === 'dark' ? 'light' : 'dark'}
                                 className="w-5 h-5"
                               />
-                            </span>
+                              <span className="font-mono text-[10px] text-[var(--ink-on-invert-muted)]">
+                                {tool.label}
+                              </span>
+                            </div>
                           ))}
                         </div>
-                        <p className="text-[11px] text-[var(--ink-secondary)] leading-snug">
-                          7 tahap pengerjaan dari skema database hingga rilis produksi.
-                        </p>
-                      </div>
+
+                        <div>
+                          <p className="font-mono text-[11px] text-[var(--accent-on-invert)] mb-2">
+                            ALUR PENGERJAAN ({PROCESS_STEPS.length} TAHAP)
+                          </p>
+                          <ol className="space-y-1.5 text-xs text-[var(--ink-on-invert-secondary)]">
+                            {PROCESS_STEPS.slice(0, 4).map((step) => (
+                              <li key={step.step} className="flex items-center gap-2">
+                                <span className="font-mono text-[11px] text-[var(--ink-on-invert-muted)]">
+                                  {step.step}
+                                </span>
+                                <span className="truncate">{step.title}</span>
+                              </li>
+                            ))}
+                            <li className="font-mono text-[11px] text-[var(--ink-on-invert-muted)]">
+                              + {PROCESS_STEPS.length - 4} tahap lainnya hingga rilis produksi &amp; peta 3D Lamongan
+                            </li>
+                          </ol>
+                        </div>
+                      </motion.div>
                     )}
 
-                    {hoveredDirPath === '/kontak' && (
-                      <div className="p-3.5 space-y-2">
-                        <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[var(--status-success)]">
-                          <span className="inline-block w-2 h-2 rounded-full bg-[var(--status-success)]" />
-                          <span>Siap Magang & Kolaborasi</span>
+                    {activePeekId === '/kontak' && (
+                      <motion.div
+                        key="peek-kontak"
+                        initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="space-y-4"
+                      >
+                        <div className="p-3.5 rounded-xl bg-[var(--surface-invert)] border border-[var(--border-invert)] space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold text-[var(--accent-on-invert)]">
+                              <span className="inline-block w-2 h-2 rounded-full bg-[var(--accent-on-invert)]" />
+                              <span>Siap Magang &amp; Kolaborasi</span>
+                            </span>
+                            <span className="font-mono text-[11px] text-[var(--ink-on-invert-muted)]">
+                              {peekWibTime} WIB
+                            </span>
+                          </div>
+                          <p className="font-display text-sm sm:text-base font-bold text-[var(--ink-on-invert)] break-all">
+                            {PROFILE.links.email}
+                          </p>
+                          <p className="font-mono text-[11px] text-[var(--ink-on-invert-muted)]">
+                            {PROFILE.location}
+                          </p>
                         </div>
-                        <p className="font-display text-xs font-bold text-[var(--ink-primary)]">
-                          {PROFILE.links.email}
-                        </p>
-                        <p className="font-mono text-[11px] text-[var(--ink-muted)]">
-                          Email · WhatsApp · Lamongan (WIB)
-                        </p>
-                      </div>
+
+                        <div>
+                          <p className="font-display text-base font-bold text-[var(--ink-on-invert)]">
+                            Kirim Pesan Langsung ke Inbox
+                          </p>
+                          <p className="mt-1 text-xs sm:text-sm text-[var(--ink-on-invert-secondary)] leading-relaxed">
+                            Tersedia formulir kirim pesan otomatis tanpa perlu buka aplikasi email, ditambah tautan langsung WhatsApp, GitHub, dan LinkedIn.
+                          </p>
+                        </div>
+                      </motion.div>
                     )}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            )}
+
+                    {activePeekId === 'cli' && (
+                      <motion.div
+                        key="peek-cli"
+                        initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="space-y-4"
+                      >
+                        <div className="rounded-xl bg-[#0b0e14] text-[#e6edf3] border border-[var(--border-invert)] p-3.5 font-mono text-[11px] leading-relaxed overflow-x-auto">
+                          <div className="flex items-center gap-1.5 mb-2.5 pb-2 border-b border-white/10">
+                            <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f56]" aria-hidden="true" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]" aria-hidden="true" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-[#27c93f]" aria-hidden="true" />
+                            <span className="ml-2 text-[10px] text-white/50">zsh · ammar@portfolio</span>
+                          </div>
+                          <p>
+                            <span className="text-[#34d399]">ammar@portfolio</span>{' '}
+                            <span className="text-white/50">~ %</span> mysql siakad
+                          </p>
+                          <p className="text-white/70 mt-1">
+                            +------------------+--------+
+                          </p>
+                          <p className="text-white/85">
+                            | tabel            | relasi |
+                          </p>
+                          <p className="text-white/70">
+                            +------------------+--------+
+                          </p>
+                          <p className="text-white/85">
+                            | tahun_ajaran     | 1:N    |
+                          </p>
+                          <p className="text-white/85">
+                            | jadwal_pelajaran | 1:N    |
+                          </p>
+                          <p className="text-white/70">
+                            +------------------+--------+
+                          </p>
+                          <p className="mt-1.5">
+                            <span className="text-[#34d399]">ammar@portfolio</span>{' '}
+                            <span className="text-white/50">~ %</span>{' '}
+                            <span className="inline-block w-1.5 h-3.5 bg-[#34d399] align-middle animate-pulse" aria-hidden="true" />
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="font-display text-base font-bold text-[var(--ink-on-invert)]">
+                            Mode Terminal Interaktif
+                          </p>
+                          <p className="mt-1 text-xs sm:text-sm text-[var(--ink-on-invert-secondary)] leading-relaxed">
+                            Coba perintah seperti <code className="font-mono text-[var(--accent-on-invert)]">ls</code>,{' '}
+                            <code className="font-mono text-[var(--accent-on-invert)]">neofetch</code>,{' '}
+                            <code className="font-mono text-[var(--accent-on-invert)]">mysql siakad</code>, atau{' '}
+                            <code className="font-mono text-[var(--accent-on-invert)]">cat README.md</code> langsung di browser.
+                          </p>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  {/* Action Footer inside the Live Peek Stage */}
+                  <div className="mt-5 pt-4 border-t border-[var(--border-invert)] flex items-center justify-between gap-3">
+                    {activePeekChapter.to ? (
+                      <RouteLink
+                        to={activePeekChapter.to}
+                        className="group w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--accent-on-invert)] text-[var(--surface-invert)] hover:opacity-90 active:scale-[0.98] transition-all duration-150"
+                      >
+                        <span>{activePeekChapter.ctaLabel}</span>
+                        <ArrowUpRight
+                          className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          aria-hidden="true"
+                        />
+                      </RouteLink>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onOpenTerminal?.()}
+                        className="group w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--accent-on-invert)] text-[var(--surface-invert)] hover:opacity-90 active:scale-[0.98] transition-all duration-150"
+                      >
+                        <Terminal className="w-4 h-4" aria-hidden="true" />
+                        <span>{activePeekChapter.ctaLabel}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>

@@ -462,9 +462,86 @@
   }
 }
 
-/* Transparent portrait cutout natural silhouette shadow (zero background box) */
+/* Transparent portrait cutout studio depth & seamless bottom blend (frameless) */
 .portrait-cutout {
-  filter: var(--portrait-cutout-shadow);
+  filter: contrast(1.03) saturate(1.05) var(--portrait-cutout-shadow);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
+}
+
+/* Open frameless studio backlight behind portrait cutout (adapts across 5 accents & Dark/Light) */
+.portrait-studio-spotlight {
+  background:
+    radial-gradient(ellipse 56% 52% at 50% 42%, var(--hero-refract-a) 0%, transparent 72%),
+    radial-gradient(ellipse 46% 40% at 58% 60%, var(--hero-refract-b) 0%, transparent 70%);
+}
+
+/* Seamless 2.5D orbital light streak wrapping behind (z-4) and in front of (z-15) the portrait */
+@keyframes portrait-orbit-back {
+  0% {
+    stroke-dashoffset: 12;
+    opacity: 0.65;
+  }
+  50% {
+    stroke-dashoffset: -88;
+    opacity: 0.65;
+  }
+  56% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+  99.9% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: 12;
+    opacity: 0;
+  }
+}
+
+@keyframes portrait-orbit-front {
+  0% {
+    stroke-dashoffset: -88;
+    opacity: 0.95;
+  }
+  6% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+  49.9% {
+    stroke-dashoffset: 12;
+    opacity: 0;
+  }
+  50% {
+    stroke-dashoffset: 12;
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: -88;
+    opacity: 0.95;
+  }
+}
+
+.portrait-orbit-pulse-back {
+  animation: portrait-orbit-back 7.5s linear infinite;
+}
+
+.portrait-orbit-pulse-front {
+  animation: portrait-orbit-front 7.5s linear infinite;
+}
+
+.portrait-orbit-pulse-back[data-paused="true"],
+.portrait-orbit-pulse-front[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait-orbit-pulse-back,
+  .portrait-orbit-pulse-front {
+    animation: none;
+    opacity: 0;
+  }
 }
 
 /* Soft horizontal edge fade mask for scroll-driven logo ribbon */

@@ -169,7 +169,7 @@ function PageView() {
         return (
           <>
             <Hero />
-            <HomeHighlights />
+            <HomeHighlights onOpenTerminal={handleOpenTerminal} />
           </>
         );
     }

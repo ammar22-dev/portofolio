@@ -22,7 +22,7 @@ import { RouteLink } from '../context/RouterContext';
 import { useSmoothScroll } from '../context/useSmoothScroll';
 import { useTheme } from '../context/useTheme';
 import { ACCENT_PALETTES } from '../data/accentPalettes';
-import { PROFILE, PROJECTS, TECH_STACK } from '../data/portfolioData';
+import { PROFILE, PROJECTS } from '../data/portfolioData';
 import { GsapStaggerGroup } from './GsapEffects';
 const HeroOrb3D = lazy(() =>
   import('./HeroOrb3D').then((m) => ({ default: m.HeroOrb3D }))
@@ -38,11 +38,6 @@ import { GithubIcon, LinkedinIcon } from './SocialIcons';
 import { VantaBackdrop } from './VantaBackdrop';
 
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
-const TOTAL_SCREENSHOTS = PROJECTS.reduce(
-  (sum, project) => sum + (project.screenshots?.length || 1),
-  0
-);
-const TOTAL_TECH_COUNT = TECH_STACK.reduce((sum, group) => sum + group.items.length, 0);
 
 function formatWibTime() {
   try {
@@ -80,7 +75,9 @@ export function Hero() {
   const smoothPointerX = useSpring(rawPointerX, { stiffness: 160, damping: 24, mass: 0.6 });
   const smoothPointerY = useSpring(rawPointerY, { stiffness: 160, damping: 24, mass: 0.6 });
   const photoShiftX = useTransform(smoothPointerX, [-0.5, 0.5], [-6, 6]);
-  const photoShiftY = useTransform(smoothPointerY, [-0.5, 0.5], [-5, 5]);
+  const photoShiftY = useTransform(smoothPointerY, [-0.5, 0.5], [-4, 4]);
+  const orbitShiftX = useTransform(smoothPointerX, [-0.5, 0.5], [10, -10]);
+  const orbitShiftY = useTransform(smoothPointerY, [-0.5, 0.5], [6, -6]);
   const barShiftX = useTransform(smoothPointerX, [-0.5, 0.5], [8, -8]);
   const barShiftY = useTransform(smoothPointerY, [-0.5, 0.5], [4, -4]);
 
@@ -258,18 +255,70 @@ export function Hero() {
             </h1>
           </motion.div>
 
-          {/* Block 2: Prominent Transparent Cutout Portrait with 3-Layer Depth (3D Orb -> Cutout Photo -> Liquid Glass Bar) */}
+          {/* Block 2: Frameless Portrait Stage with Front & Back 3D Orbital Rings + Soft Backlight */}
           <div
             onPointerMove={handlePortraitPointerMove}
             onPointerLeave={handlePortraitPointerLeave}
-            className="relative lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 lg:self-center flex flex-col items-center w-full max-w-[350px] sm:max-w-[400px] lg:max-w-none mx-auto"
+            className="relative lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 lg:self-center flex flex-col items-center w-full max-w-[360px] sm:max-w-[420px] lg:max-w-none mx-auto"
           >
-            {/* Layer 0 (z-0): Sculptural 3D Geometric Halo behind the Cutout Portrait */}
-            <Suspense fallback={null}>
-              <HeroOrb3D paused={vantaPaused} />
-            </Suspense>
+            {/* Layer 0 (z-0): Soft Frameless Studio Backlight Behind Shoulders */}
+            <div
+              aria-hidden="true"
+              className="portrait-studio-spotlight pointer-events-none absolute left-1/2 top-[44%] -translate-x-1/2 -translate-y-1/2 z-0 w-[290px] h-[290px] sm:w-[400px] sm:h-[400px] lg:w-[500px] lg:h-[500px]"
+            />
 
-            {/* Layer 1 (z-10): Cutout Portrait */}
+            {/* Layer 1 (z-[2]): Sculptural 3D Geometric Halo Behind Portrait */}
+            <div className="pointer-events-none absolute inset-0 z-[2]">
+              <Suspense fallback={null}>
+                <HeroOrb3D paused={vantaPaused} />
+              </Suspense>
+            </div>
+
+            {/* Layer 2 (z-[4]): Back Half of Dual Orbital Rings (Passes BEHIND Torso & Shoulders) */}
+            <motion.svg
+              aria-hidden="true"
+              viewBox="0 0 460 220"
+              fill="none"
+              style={
+                prefersReducedMotion
+                  ? undefined
+                  : { x: orbitShiftX, y: orbitShiftY }
+              }
+              className="pointer-events-none absolute left-1/2 top-[51%] sm:top-[53%] -translate-x-1/2 -translate-y-1/2 z-[4] w-[310px] min-[400px]:w-[340px] sm:w-[430px] lg:w-[510px] xl:w-[550px] max-w-[96vw] h-auto overflow-visible will-change-transform"
+            >
+              {/* Primary Accent Orbit - Back Arc */}
+              <g transform="rotate(-13 230 110)">
+                <path
+                  d="M 30 110 A 200 52 0 0 1 430 110"
+                  stroke="var(--accent-primary)"
+                  strokeWidth="1.25"
+                  strokeOpacity="0.38"
+                />
+                <path
+                  d="M 30 110 A 200 52 0 0 1 430 110"
+                  pathLength="100"
+                  stroke="var(--accent-primary)"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeDasharray="12 220"
+                  data-paused={vantaPaused ? 'true' : 'false'}
+                  className="portrait-orbit-pulse-back"
+                />
+              </g>
+
+              {/* Secondary Counter-Tilted Hairline Orbit - Back Arc */}
+              <g transform="rotate(11 230 110)">
+                <path
+                  d="M 18 110 A 212 44 0 0 1 442 110"
+                  stroke="var(--ink-secondary)"
+                  strokeWidth="1"
+                  strokeOpacity="0.28"
+                  strokeDasharray="4 6"
+                />
+              </g>
+            </motion.svg>
+
+            {/* Layer 3 (z-10): Frameless Cutout Portrait */}
             <motion.div
               style={
                 prefersReducedMotion
@@ -286,18 +335,68 @@ export function Hero() {
                 height={PROFILE.photoHeight}
                 fetchPriority="high"
                 decoding="async"
-                className="portrait-cutout relative z-10 h-[235px] min-[400px]:h-[265px] sm:h-[360px] lg:h-[490px] xl:h-[540px] w-auto object-contain object-bottom select-none pointer-events-none block"
+                className="portrait-cutout relative z-10 h-[250px] min-[400px]:h-[280px] sm:h-[372px] lg:h-[492px] xl:h-[542px] w-auto object-contain object-bottom select-none pointer-events-none block"
               />
             </motion.div>
 
-            {/* Slim Anchored Liquid Glass Signature Bar (Focal Liquid Glass Surface #2, R-10) */}
+            {/* Layer 4 (z-[15]): Front Half of Dual Orbital Rings (Sweeps IN FRONT OF Torso) */}
+            <motion.svg
+              aria-hidden="true"
+              viewBox="0 0 460 220"
+              fill="none"
+              style={
+                prefersReducedMotion
+                  ? undefined
+                  : { x: orbitShiftX, y: orbitShiftY }
+              }
+              className="pointer-events-none absolute left-1/2 top-[51%] sm:top-[53%] -translate-x-1/2 -translate-y-1/2 z-[15] w-[310px] min-[400px]:w-[340px] sm:w-[430px] lg:w-[510px] xl:w-[550px] max-w-[96vw] h-auto overflow-visible will-change-transform"
+            >
+              <defs>
+                <linearGradient id="hero-orbit-front-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="var(--accent-primary)" stopOpacity="0.45" />
+                  <stop offset="50%" stopColor="var(--accent-primary)" stopOpacity="0.95" />
+                  <stop offset="100%" stopColor="var(--accent-primary)" stopOpacity="0.45" />
+                </linearGradient>
+              </defs>
+
+              {/* Primary Accent Orbit - Front Arc */}
+              <g transform="rotate(-13 230 110)">
+                <path
+                  d="M 430 110 A 200 52 0 0 1 30 110"
+                  stroke="url(#hero-orbit-front-grad)"
+                  strokeWidth="1.75"
+                />
+                <path
+                  d="M 430 110 A 200 52 0 0 1 30 110"
+                  pathLength="100"
+                  stroke="var(--accent-primary)"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                  strokeDasharray="12 220"
+                  data-paused={vantaPaused ? 'true' : 'false'}
+                  className="portrait-orbit-pulse-front"
+                />
+              </g>
+
+              {/* Secondary Counter-Tilted Hairline Orbit - Front Arc */}
+              <g transform="rotate(11 230 110)">
+                <path
+                  d="M 442 110 A 212 44 0 0 1 18 110"
+                  stroke="var(--ink-secondary)"
+                  strokeWidth="1.15"
+                  strokeOpacity="0.52"
+                />
+              </g>
+            </motion.svg>
+
+            {/* Layer 5 (z-20): Slim Anchored Liquid Glass Signature Bar (Focal Liquid Glass Surface #2, R-10) */}
             <motion.div
               style={
                 prefersReducedMotion
                   ? undefined
                   : { y: signatureParallaxY, x: barShiftX }
               }
-              className="relative z-20 -mt-1 w-full max-w-[420px] will-change-transform"
+              className="relative z-20 -mt-3 w-full max-w-[420px] will-change-transform"
             >
               <motion.div
                 style={prefersReducedMotion ? undefined : { y: barShiftY }}
@@ -329,7 +428,7 @@ export function Hero() {
               {...riseProps(0.11)}
               className="mb-2.5 font-mono text-xs text-[var(--accent-text)] font-medium tracking-tight"
             >
-              {PROFILE.role} · Laravel, React &amp; MySQL
+              {PROFILE.role}
             </motion.p>
 
             <motion.p
@@ -416,24 +515,24 @@ export function Hero() {
               y={14}
               stagger={0.08}
               aria-label="Ringkasan Fakta Portofolio"
-              className="mt-5 sm:mt-8 pt-4 sm:pt-5 mx-auto lg:mx-0 border-t border-[var(--border-subtle)] grid grid-cols-3 gap-4 max-w-lg"
+              className="mt-5 sm:mt-8 pt-4 sm:pt-5 mx-auto lg:mx-0 border-t border-[var(--border-subtle)] grid grid-cols-3 gap-3 sm:gap-6 max-w-xl"
             >
-              <div>
+              <div className="min-w-0">
                 <dt className="font-mono text-[11px] text-[var(--ink-muted)]">Proyek Nyata</dt>
-                <dd className="mt-1 font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)] leading-none">
+                <dd className="mt-1 font-display text-base sm:text-xl font-bold text-[var(--ink-primary)] tracking-tight leading-snug">
                   <CountUpStat value={PROJECTS.length} padZero />
                 </dd>
               </div>
-              <div>
-                <dt className="font-mono text-[11px] text-[var(--ink-muted)]">Layar UI</dt>
-                <dd className="mt-1 font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)] leading-none">
-                  <CountUpStat value={TOTAL_SCREENSHOTS} />
+              <div className="min-w-0">
+                <dt className="font-mono text-[11px] text-[var(--ink-muted)]">Fokus</dt>
+                <dd className="mt-1 font-display text-sm sm:text-lg font-bold text-[var(--ink-primary)] tracking-tight leading-snug">
+                  Full Stack
                 </dd>
               </div>
-              <div>
-                <dt className="font-mono text-[11px] text-[var(--ink-muted)]">Teknologi</dt>
-                <dd className="mt-1 font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)] leading-none">
-                  <CountUpStat value={TOTAL_TECH_COUNT} />
+              <div className="min-w-0">
+                <dt className="font-mono text-[11px] text-[var(--ink-muted)]">Ketersediaan</dt>
+                <dd className="mt-1 font-display text-sm sm:text-lg font-bold text-[var(--ink-primary)] tracking-tight leading-snug">
+                  Magang &amp; Proyek
                 </dd>
               </div>
             </GsapStaggerGroup>
