@@ -13,6 +13,7 @@ import {
   MessageCircle,
   Moon,
   Palette,
+  Play,
   Search,
   Sun,
   Terminal,
@@ -23,6 +24,7 @@ import { toast } from 'sonner';
 import { useRouter } from '../context/useRouter';
 import { useSmoothScroll } from '../context/useSmoothScroll';
 import { useTheme } from '../context/useTheme';
+import { ACCENT_PALETTES, getAccentPalette } from '../data/accentPalettes';
 import { NAV_ITEMS, PROFILE, PROJECTS } from '../data/portfolioData';
 import { GithubIcon, LinkedinIcon } from './SocialIcons';
 
@@ -36,7 +38,13 @@ const NAV_ICONS = {
 const FOCUSABLE_SELECTOR =
   'a[href], button:not(:disabled), textarea:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
-export function CommandPalette({ open, onClose, onSelectProject, onOpenTerminal }) {
+export function CommandPalette({
+  open,
+  onClose,
+  onSelectProject,
+  onOpenTerminal,
+  onReplayIntro,
+}) {
   const { currentPath, navigate } = useRouter();
   const { stop, start } = useSmoothScroll();
   const { theme, toggleTheme, accent, setAccent, blueprint, toggleBlueprint } = useTheme();
@@ -116,23 +124,18 @@ export function CommandPalette({ open, onClose, onSelectProject, onOpenTerminal 
   };
 
   const handleToggleTheme = () => {
-    const nextLabel = theme === 'dark' ? 'Mode Terang (Biru)' : 'Mode Gelap (Hijau)';
+    const nextLabel = theme === 'dark' ? 'Mode Terang' : 'Mode Gelap';
     toggleTheme();
     onClose();
     toast.success(`Tema diganti ke ${nextLabel}`);
   };
 
   const handleCycleAccent = () => {
-    const order = ['emerald', 'amber', 'cyan'];
-    const labels = {
-      emerald: 'Emerald / Cobalt',
-      amber: 'Amber / Terracotta',
-      cyan: 'Cyan / Teal',
-    };
-    const next = order[(order.indexOf(accent) + 1) % order.length];
-    setAccent(next);
+    const currentIdx = ACCENT_PALETTES.findIndex((p) => p.id === accent);
+    const next = ACCENT_PALETTES[(currentIdx + 1) % ACCENT_PALETTES.length];
+    setAccent(next.id);
     onClose();
-    toast.success(`Aksen studio diganti ke ${labels[next]}`);
+    toast.success(`Warna aksen diganti ke ${next.name}`);
   };
 
   const handleToggleBlueprint = () => {
@@ -297,25 +300,25 @@ export function CommandPalette({ open, onClose, onSelectProject, onOpenTerminal 
                         <Moon className="w-4 h-4 text-[var(--ink-secondary)] shrink-0" aria-hidden="true" />
                       )}
                       <span className="truncate">
-                        {isDark ? 'Beralih ke Mode Terang (Aksen Biru)' : 'Beralih ke Mode Gelap (Aksen Hijau)'}
+                        {isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
                       </span>
                     </div>
                     <span className="font-mono text-xs text-[var(--ink-muted)] shrink-0">
-                      {isDark ? 'Gelap · Hijau' : 'Terang · Biru'}
+                      {isDark ? 'Gelap' : 'Terang'} · {getAccentPalette(accent).name}
                     </span>
                   </Command.Item>
 
                   <Command.Item
-                    value="aksen accent warna palet emerald amber cyan studio"
+                    value="aksen accent warna palet emerald cobalt amber rose indigo studio"
                     onSelect={handleCycleAccent}
                     className="cmdk-item"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <Palette className="w-4 h-4 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
-                      <span className="truncate">Ganti Warna Aksen Studio (3D + UI)</span>
+                      <span className="truncate">Ganti Warna Aksen Studio (5 Palet + 3D)</span>
                     </div>
-                    <span className="font-mono text-xs text-[var(--ink-muted)] shrink-0 capitalize">
-                      {accent}
+                    <span className="font-mono text-xs text-[var(--ink-muted)] shrink-0">
+                      {getAccentPalette(accent).name}
                     </span>
                   </Command.Item>
 
@@ -334,6 +337,25 @@ export function CommandPalette({ open, onClose, onSelectProject, onOpenTerminal 
                       Shift B
                     </kbd>
                   </Command.Item>
+
+                  {onReplayIntro && (
+                    <Command.Item
+                      value="intro pembuka animasi replay putar ulang tirai"
+                      onSelect={() => {
+                        onClose();
+                        onReplayIntro();
+                      }}
+                      className="cmdk-item"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <Play className="w-4 h-4 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
+                        <span className="truncate">Putar Ulang Intro Pembuka</span>
+                      </div>
+                      <span className="font-mono text-xs text-[var(--ink-muted)] shrink-0">
+                        ~4s
+                      </span>
+                    </Command.Item>
+                  )}
 
                   {onOpenTerminal && (
                     <Command.Item

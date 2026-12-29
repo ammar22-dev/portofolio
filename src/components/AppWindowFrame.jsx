@@ -4,9 +4,9 @@ import { Maximize2 } from 'lucide-react';
 import { CursorInspectStage } from './MotionPrimitives';
 
 /**
- * Clean editorial application showcase frame for real project screenshots.
- * Displays real project metadata and active view label without fake URLs or terminal chrome.
- * Includes subtle scroll-driven image parallax inside the clipped frame for both mobile and desktop.
+ * Open, gallery-grade showcase frame for real project screenshots.
+ * Eliminates nested box-inside-box chrome: pairs a light typographic caption bar
+ * with a clean, edge-to-edge clipped media stage and subtle scroll micro-parallax.
  */
 export function AppWindowFrame({
   indexLabel,
@@ -29,15 +29,12 @@ export function AppWindowFrame({
   const useParallax = parallax && !prefersReducedMotion;
 
   return (
-    <div
-      ref={stageRef}
-      className={`rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-ground)] overflow-hidden transition-colors duration-200 ${className}`}
-    >
-      {/* Authentic Studio App Frame Header */}
-      <div className="px-3.5 py-2.5 bg-[var(--surface-card)] border-b border-[var(--border-subtle)] flex items-center justify-between gap-3">
+    <div ref={stageRef} className={`space-y-2 ${className}`}>
+      {/* Minimal Open Editorial Caption Row (Zero boxed chrome) */}
+      <div className="flex items-center justify-between gap-3 px-0.5">
         <div className="flex items-center gap-2 min-w-0">
           {indexLabel && (
-            <span className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-band)] text-[var(--accent-text)] border border-[var(--border-subtle)] shrink-0">
+            <span className="font-mono text-[11px] font-semibold text-[var(--accent-text)] shrink-0">
               {indexLabel}
             </span>
           )}
@@ -49,14 +46,14 @@ export function AppWindowFrame({
               <span className="text-[var(--border-strong)] shrink-0" aria-hidden="true">
                 /
               </span>
-              <span className="font-mono text-xs text-[var(--ink-secondary)] truncate">
+              <span className="font-mono text-xs text-[var(--ink-muted)] truncate">
                 {viewLabel}
               </span>
             </>
           )}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           {shotPosition && (
             <span className="font-mono text-[11px] text-[var(--ink-muted)] hidden sm:inline">
               {shotPosition}
@@ -67,7 +64,7 @@ export function AppWindowFrame({
               type="button"
               onClick={onInspect}
               aria-label={`Perbesar studi kasus ${title}`}
-              className="inline-flex items-center justify-center w-11 h-11 -my-1.5 -mr-1.5 rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-hover)] active:scale-95 transition-all duration-150"
+              className="inline-flex items-center justify-center w-11 h-11 -my-2 -mr-2 rounded-full text-[var(--ink-secondary)] hover:text-[var(--accent-text)] hover:bg-[var(--surface-hover)]/70 active:scale-95 transition-all duration-150"
             >
               <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -75,8 +72,11 @@ export function AppWindowFrame({
         </div>
       </div>
 
-      {/* Interactive Screenshot Stage with Optional Scroll-Driven Micro-Parallax */}
-      <CursorInspectStage label={inspectLabel} className="bg-[var(--surface-ground)]">
+      {/* Borderless Clipped Screenshot Stage with Optional Scroll-Driven Micro-Parallax */}
+      <CursorInspectStage
+        label={inspectLabel}
+        className="rounded-xl overflow-hidden bg-[var(--surface-ground)] ring-1 ring-[var(--border-subtle)]/70"
+      >
         {!useParallax ? (
           children
         ) : (

@@ -39,12 +39,12 @@
   --ink-muted: #95A0B3;
   --ink-tag: #D4DBE6;
 
-  /* Signature Dark Mode Accent: Studio Emerald Green */
+  /* Signature Dark Mode Accent: Studio Emerald Green (Consistent across Dark & Light) */
   --accent-primary: #2ED39A;
   --accent-primary-hover: #4DE0AD;
   --accent-on-primary: #090B10;
   --accent-text: #3ADBA3;
-  --accent-on-invert: #0A6E4A;
+  --accent-on-invert: #047857;
   --accent-soft: rgba(46, 211, 154, 0.15);
   --accent-secondary: #67D4CE;
   --accent-selection: rgba(46, 211, 154, 0.28);
@@ -120,15 +120,15 @@
   --ink-muted: #565E70;
   --ink-tag: #2E3442;
 
-  /* Signature Light Mode Accent: Studio Cobalt Blue */
-  --accent-primary: #1D52CC;
-  --accent-primary-hover: #1743AA;
+  /* Default Light Mode Accent: Studio Emerald (Stays consistent with chosen Emerald hue) */
+  --accent-primary: #047857;
+  --accent-primary-hover: #065F46;
   --accent-on-primary: #FFFFFF;
-  --accent-text: #1A4AB8;
-  --accent-on-invert: #6FA8FF;
-  --accent-soft: rgba(29, 82, 204, 0.10);
-  --accent-secondary: #1D52CC;
-  --accent-selection: rgba(29, 82, 204, 0.20);
+  --accent-text: #047857;
+  --accent-on-invert: #34D399;
+  --accent-soft: rgba(4, 120, 87, 0.11);
+  --accent-secondary: #059669;
+  --accent-selection: rgba(4, 120, 87, 0.20);
 
   /* Semantic Status (verified >= 5.37:1 on all light surfaces) */
   --status-success: #0A6B48;
@@ -154,15 +154,15 @@
   --glass-frame-shadow: 0 24px 48px -20px rgba(17, 19, 24, 0.20);
 
   /* Focal Portrait Refraction Backdrop */
-  --hero-refract-a: rgba(29, 82, 204, 0.20);
-  --hero-refract-b: rgba(15, 107, 102, 0.16);
+  --hero-refract-a: rgba(4, 120, 87, 0.18);
+  --hero-refract-b: rgba(5, 150, 105, 0.14);
 
   /* Specular Editorial Card Rim */
   --card-specular: rgba(255, 255, 255, 0.92);
   --card-shadow: 0 2px 12px -4px rgba(17, 19, 24, 0.08);
   --stack-shadow: 0 24px 52px -24px rgba(17, 19, 24, 0.22);
   --dialog-shadow: 0 24px 64px -16px rgba(17, 19, 24, 0.28);
-  --spotlight-tint: rgba(29, 82, 204, 0.08);
+  --spotlight-tint: rgba(4, 120, 87, 0.08);
   --portrait-cutout-shadow: drop-shadow(0 18px 24px rgba(17, 19, 24, 0.22));
 
   /* Scrollbar */
@@ -171,13 +171,41 @@
   --scrollbar-thumb-hover: #B2A998;
 }
 
-/* Live Curated Editorial Accent Palettes (all verified >= WCAG AA across Dark & Light) */
+/* Live Curated Editorial Accent Palettes (5 refined hues, 40/40 pairs verified >= WCAG AA) */
+[data-theme="dark"][data-accent="cobalt"] {
+  --accent-primary: #60A5FA;
+  --accent-primary-hover: #93C5FD;
+  --accent-on-primary: #090B10;
+  --accent-text: #75B3FF;
+  --accent-on-invert: #1D4ED8;
+  --accent-soft: rgba(96, 165, 250, 0.16);
+  --accent-secondary: #93C5FD;
+  --accent-selection: rgba(96, 165, 250, 0.28);
+  --hero-refract-a: rgba(96, 165, 250, 0.24);
+  --hero-refract-b: rgba(147, 197, 253, 0.16);
+  --spotlight-tint: rgba(96, 165, 250, 0.12);
+}
+
+[data-theme="light"][data-accent="cobalt"] {
+  --accent-primary: #1D4ED8;
+  --accent-primary-hover: #1E40AF;
+  --accent-on-primary: #FFFFFF;
+  --accent-text: #1D4ED8;
+  --accent-on-invert: #60A5FA;
+  --accent-soft: rgba(29, 78, 216, 0.10);
+  --accent-secondary: #2563EB;
+  --accent-selection: rgba(29, 78, 216, 0.20);
+  --hero-refract-a: rgba(29, 78, 216, 0.18);
+  --hero-refract-b: rgba(37, 99, 235, 0.14);
+  --spotlight-tint: rgba(29, 78, 216, 0.08);
+}
+
 [data-theme="dark"][data-accent="amber"] {
   --accent-primary: #F5B041;
   --accent-primary-hover: #F8C471;
   --accent-on-primary: #090B10;
   --accent-text: #F7C259;
-  --accent-on-invert: #9A5504;
+  --accent-on-invert: #9A4406;
   --accent-soft: rgba(245, 176, 65, 0.16);
   --accent-secondary: #F8C471;
   --accent-selection: rgba(245, 176, 65, 0.28);
@@ -187,45 +215,73 @@
 }
 
 [data-theme="light"][data-accent="amber"] {
-  --accent-primary: #9A3412;
-  --accent-primary-hover: #7C2D12;
+  --accent-primary: #B45309;
+  --accent-primary-hover: #92400E;
   --accent-on-primary: #FFFFFF;
-  --accent-text: #9A3412;
+  --accent-text: #9A4406;
   --accent-on-invert: #FBBF24;
-  --accent-soft: rgba(154, 52, 18, 0.10);
+  --accent-soft: rgba(180, 83, 9, 0.10);
   --accent-secondary: #B45309;
-  --accent-selection: rgba(154, 52, 18, 0.20);
-  --hero-refract-a: rgba(154, 52, 18, 0.18);
-  --hero-refract-b: rgba(180, 83, 9, 0.14);
-  --spotlight-tint: rgba(154, 52, 18, 0.08);
+  --accent-selection: rgba(180, 83, 9, 0.20);
+  --hero-refract-a: rgba(180, 83, 9, 0.18);
+  --hero-refract-b: rgba(217, 119, 6, 0.14);
+  --spotlight-tint: rgba(180, 83, 9, 0.08);
 }
 
-[data-theme="dark"][data-accent="cyan"] {
-  --accent-primary: #38BDF8;
-  --accent-primary-hover: #7DD3FC;
+[data-theme="dark"][data-accent="rose"] {
+  --accent-primary: #FB7185;
+  --accent-primary-hover: #FDA4AF;
   --accent-on-primary: #090B10;
-  --accent-text: #5CCBFF;
-  --accent-on-invert: #0369A1;
-  --accent-soft: rgba(56, 189, 248, 0.16);
-  --accent-secondary: #67E8F9;
-  --accent-selection: rgba(56, 189, 248, 0.28);
-  --hero-refract-a: rgba(56, 189, 248, 0.24);
-  --hero-refract-b: rgba(103, 232, 249, 0.16);
-  --spotlight-tint: rgba(56, 189, 248, 0.12);
+  --accent-text: #FF8DA0;
+  --accent-on-invert: #BE123C;
+  --accent-soft: rgba(251, 113, 133, 0.16);
+  --accent-secondary: #FDA4AF;
+  --accent-selection: rgba(251, 113, 133, 0.28);
+  --hero-refract-a: rgba(251, 113, 133, 0.22);
+  --hero-refract-b: rgba(253, 164, 175, 0.15);
+  --spotlight-tint: rgba(251, 113, 133, 0.11);
 }
 
-[data-theme="light"][data-accent="cyan"] {
-  --accent-primary: #0F766E;
-  --accent-primary-hover: #115E59;
+[data-theme="light"][data-accent="rose"] {
+  --accent-primary: #BE123C;
+  --accent-primary-hover: #9F1239;
   --accent-on-primary: #FFFFFF;
-  --accent-text: #0F766E;
-  --accent-on-invert: #38BDF8;
-  --accent-soft: rgba(15, 118, 110, 0.10);
-  --accent-secondary: #0E7490;
-  --accent-selection: rgba(15, 118, 110, 0.20);
-  --hero-refract-a: rgba(15, 118, 110, 0.18);
-  --hero-refract-b: rgba(14, 116, 144, 0.14);
-  --spotlight-tint: rgba(15, 118, 110, 0.08);
+  --accent-text: #BE123C;
+  --accent-on-invert: #FB7185;
+  --accent-soft: rgba(190, 18, 60, 0.10);
+  --accent-secondary: #E11D48;
+  --accent-selection: rgba(190, 18, 60, 0.20);
+  --hero-refract-a: rgba(190, 18, 60, 0.17);
+  --hero-refract-b: rgba(225, 29, 72, 0.13);
+  --spotlight-tint: rgba(190, 18, 60, 0.08);
+}
+
+[data-theme="dark"][data-accent="indigo"] {
+  --accent-primary: #A5B4FC;
+  --accent-primary-hover: #C7D2FE;
+  --accent-on-primary: #090B10;
+  --accent-text: #B4C2FF;
+  --accent-on-invert: #4338CA;
+  --accent-soft: rgba(165, 180, 252, 0.16);
+  --accent-secondary: #C7D2FE;
+  --accent-selection: rgba(165, 180, 252, 0.28);
+  --hero-refract-a: rgba(165, 180, 252, 0.22);
+  --hero-refract-b: rgba(199, 210, 254, 0.15);
+  --spotlight-tint: rgba(165, 180, 252, 0.11);
+}
+
+[data-theme="light"][data-accent="indigo"] {
+  --accent-primary: #4338CA;
+  --accent-primary-hover: #3730A3;
+  --accent-on-primary: #FFFFFF;
+  --accent-text: #4338CA;
+  --accent-on-invert: #A5B4FC;
+  --accent-soft: rgba(67, 56, 202, 0.10);
+  --accent-secondary: #4F46E5;
+  --accent-selection: rgba(67, 56, 202, 0.20);
+  --hero-refract-a: rgba(67, 56, 202, 0.17);
+  --hero-refract-b: rgba(79, 70, 229, 0.13);
+  --spotlight-tint: rgba(67, 56, 202, 0.08);
 }
 
 /* Interactive Architectural Blueprint X-Ray Mode (toggle via Footer, CLI, or Shift+B) */
@@ -466,11 +522,37 @@
   }
 }
 
-/* Native View Transitions API circular reveal for Dark/Light theme toggle */
+/* Freeze CSS color transitions during View Transition snapshot capture so the GPU circular wipe is razor-clean */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition: none !important;
+}
+
+/* Silky fallback cross-fade for browsers without View Transitions API */
+html.theme-smooth-fade,
+html.theme-smooth-fade body,
+html.theme-smooth-fade section,
+html.theme-smooth-fade article,
+html.theme-smooth-fade header,
+html.theme-smooth-fade footer,
+html.theme-smooth-fade nav,
+html.theme-smooth-fade button,
+html.theme-smooth-fade a {
+  transition:
+    background-color 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 480ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* Native View Transitions API GPU circular reveal for Dark/Light theme toggle */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+  will-change: clip-path;
 }
 
 ::view-transition-old(root) {

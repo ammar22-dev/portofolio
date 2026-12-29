@@ -6,19 +6,15 @@ import { RouteLink } from '../context/RouterContext';
 import { useRouter } from '../context/useRouter';
 import { useSmoothScroll } from '../context/useSmoothScroll';
 import { useTheme } from '../context/useTheme';
+import { ACCENT_PALETTES } from '../data/accentPalettes';
 import { NAV_ITEMS, PROFILE } from '../data/portfolioData';
+import { BrandLogo } from './BrandLogo';
 import { GsapScrollParallax } from './GsapEffects';
 import { HairlineDraw, MagneticAction, MaskLine } from './MotionPrimitives';
 import { GithubIcon, InstagramIcon, LinkedinIcon } from './SocialIcons';
 
 const CURRENT_YEAR = new Date().getFullYear();
 const MONOLITH_CHARS = 'AMMAR.DEV'.split('');
-
-const ACCENT_OPTIONS = [
-  { id: 'emerald', label: 'Aksen Emerald / Cobalt', swatchDark: '#2ED39A', swatchLight: '#1D52CC' },
-  { id: 'amber', label: 'Aksen Amber / Terracotta', swatchDark: '#F5B041', swatchLight: '#9A3412' },
-  { id: 'cyan', label: 'Aksen Cyan / Teal', swatchDark: '#38BDF8', swatchLight: '#0F766E' },
-];
 
 function formatFooterWib() {
   try {
@@ -68,7 +64,7 @@ export function Footer({ onOpenTerminal }) {
 
   return (
     <footer className="relative bg-[var(--surface-ground)] border-t border-[var(--border-subtle)] overflow-x-clip transition-colors duration-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-12 sm:pt-16 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-10 sm:pt-16 pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:pb-12">
         {/* Monumental Editorial Closing Statement (omitted on /kontak to avoid repetition) */}
         {currentPath !== '/kontak' && (
           <div className="pb-10 sm:pb-14">
@@ -100,18 +96,20 @@ export function Footer({ onOpenTerminal }) {
                   <MaskLine delay={0.07}>yang Terpakai Nyata.</MaskLine>
                 </h2>
 
-                {/* One-Click Direct Email Signature Trigger */}
+                {/* One-Click Direct Email Signature Trigger (Clean open typography, zero pill box) */}
                 <div className="mt-5 flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onClick={handleCopyEmail}
                     data-cursor="Salin Email"
                     aria-label={`Salin alamat email ${PROFILE.links.email}`}
-                    className="group inline-flex items-center gap-2.5 min-h-[44px] px-4 py-2 rounded-full bg-[var(--surface-band)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] text-xs sm:text-sm font-mono text-[var(--ink-primary)] active:scale-[0.98] transition-all duration-150"
+                    className="group inline-flex items-center gap-2.5 min-h-[44px] py-1.5 text-sm sm:text-base font-mono text-[var(--ink-primary)] hover:text-[var(--accent-text)] active:opacity-80 transition-colors duration-150"
                   >
-                    <span className="truncate">{PROFILE.links.email}</span>
+                    <span className="underline underline-offset-4 decoration-[var(--border-strong)] group-hover:decoration-[var(--accent-primary)] truncate">
+                      {PROFILE.links.email}
+                    </span>
                     {copied ? (
-                      <Check className="w-3.5 h-3.5 text-[var(--status-success)] shrink-0" aria-hidden="true" />
+                      <Check className="w-4 h-4 text-[var(--status-success)] shrink-0" aria-hidden="true" />
                     ) : (
                       <Copy className="w-3.5 h-3.5 text-[var(--ink-muted)] group-hover:text-[var(--accent-text)] shrink-0 transition-colors" aria-hidden="true" />
                     )}
@@ -119,16 +117,16 @@ export function Footer({ onOpenTerminal }) {
                 </div>
               </div>
 
-              <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col items-stretch gap-2.5">
+              <div className="lg:col-span-4 grid grid-cols-2 sm:flex lg:flex-col items-stretch gap-2.5">
                 <MagneticAction className="w-full">
                   <RouteLink
                     to="/kontak"
                     data-cursor="Buka Kontak"
-                    className="group w-full min-h-[48px] inline-flex items-center justify-between gap-3 px-5 py-3 rounded-xl text-sm font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.98] transition-all duration-150"
+                    className="group w-full min-h-[46px] inline-flex items-center justify-between gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.98] transition-all duration-150"
                   >
-                    <span className="inline-flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 sm:gap-2 truncate">
                       <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>Mulai Diskusi</span>
+                      <span>Diskusi</span>
                     </span>
                     <ArrowUpRight
                       className="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -138,11 +136,12 @@ export function Footer({ onOpenTerminal }) {
                 </MagneticAction>
                 <a
                   href={PROFILE.cvRequestMailto}
-                  className="w-full min-h-[48px] inline-flex items-center justify-between gap-3 px-5 py-3 rounded-xl text-sm font-medium bg-[var(--surface-card)] text-[var(--ink-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] active:scale-[0.98] transition-all duration-150"
+                  className="w-full min-h-[46px] inline-flex items-center justify-between gap-2 px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-medium bg-[var(--surface-band)] sm:bg-transparent text-[var(--ink-primary)] hover:bg-[var(--surface-band)] active:scale-[0.98] transition-all duration-150"
                 >
-                  <span className="inline-flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 sm:gap-2 truncate">
                     <FileText className="w-4 h-4 text-[var(--ink-secondary)] shrink-0" aria-hidden="true" />
-                    <span>Minta CV via Email</span>
+                    <span className="sm:hidden">Minta CV</span>
+                    <span className="hidden sm:inline">Minta CV via Email</span>
                   </span>
                   <ArrowUpRight className="w-4 h-4 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
                 </a>
@@ -157,11 +156,8 @@ export function Footer({ onOpenTerminal }) {
         <div className="py-8 grid grid-cols-1 md:grid-cols-12 gap-8 border-b border-[var(--border-subtle)]">
           {/* Identity */}
           <div className="md:col-span-5 min-w-0">
-            <div className="flex items-center gap-2.5">
-              <span
-                className="inline-block w-2 h-2 rounded-full bg-[var(--accent-primary)] shrink-0"
-                aria-hidden="true"
-              />
+            <div className="flex items-center gap-3 text-[var(--ink-primary)]">
+              <BrandLogo className="h-6 w-auto shrink-0" />
               <span className="font-display text-base font-semibold text-[var(--ink-primary)] leading-snug">
                 {PROFILE.name}
               </span>
@@ -205,11 +201,11 @@ export function Footer({ onOpenTerminal }) {
               <p className="font-mono text-[11px] text-[var(--ink-muted)] mb-2.5 md:text-right">
                 Profil & Kanal
               </p>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1 -mx-2 md:mx-0">
                 <a
                   href={`mailto:${PROFILE.links.email}`}
                   aria-label="Email"
-                  className="w-11 h-11 rounded-full bg-[var(--surface-card)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-text)] active:scale-95 text-[var(--ink-secondary)] flex items-center justify-center transition-all duration-150"
+                  className="w-11 h-11 rounded-full hover:bg-[var(--surface-band)] hover:text-[var(--accent-text)] active:scale-95 text-[var(--ink-secondary)] flex items-center justify-center transition-all duration-150"
                 >
                   <Mail className="w-4 h-4" aria-hidden="true" />
                 </a>
@@ -218,7 +214,7 @@ export function Footer({ onOpenTerminal }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="GitHub"
-                  className="w-11 h-11 rounded-full bg-[var(--surface-card)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-text)] active:scale-95 text-[var(--ink-secondary)] flex items-center justify-center transition-all duration-150"
+                  className="w-11 h-11 rounded-full hover:bg-[var(--surface-band)] hover:text-[var(--accent-text)] active:scale-95 text-[var(--ink-secondary)] flex items-center justify-center transition-all duration-150"
                 >
                   <GithubIcon className="w-4 h-4" />
                 </a>
@@ -227,7 +223,7 @@ export function Footer({ onOpenTerminal }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LinkedIn"
-                  className="w-11 h-11 rounded-full bg-[var(--surface-card)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-text)] active:scale-95 text-[var(--ink-secondary)] flex items-center justify-center transition-all duration-150"
+                  className="w-11 h-11 rounded-full hover:bg-[var(--surface-band)] hover:text-[var(--accent-text)] active:scale-95 text-[var(--ink-secondary)] flex items-center justify-center transition-all duration-150"
                 >
                   <LinkedinIcon className="w-4 h-4" />
                 </a>
@@ -236,7 +232,7 @@ export function Footer({ onOpenTerminal }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Instagram"
-                  className="w-11 h-11 rounded-full bg-[var(--surface-card)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-text)] active:scale-95 text-[var(--ink-secondary)] flex items-center justify-center transition-all duration-150"
+                  className="w-11 h-11 rounded-full hover:bg-[var(--surface-band)] hover:text-[var(--accent-text)] active:scale-95 text-[var(--ink-secondary)] flex items-center justify-center transition-all duration-150"
                 >
                   <InstagramIcon className="w-4 h-4" />
                 </a>
@@ -262,14 +258,14 @@ export function Footer({ onOpenTerminal }) {
           <p className="leading-relaxed">
             © {CURRENT_YEAR} {PROFILE.name}. Seluruh hak cipta dilindungi.
           </p>
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Live Studio Accent Swatch Switcher */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {/* Live Studio Accent Swatch Switcher (Open dots directly on canvas) */}
             <div
               role="group"
               aria-label="Pilih warna aksen studio"
-              className="inline-flex items-center gap-0.5 px-1.5 rounded-full bg-[var(--surface-band)] border border-[var(--border-subtle)]"
+              className="inline-flex items-center"
             >
-              {ACCENT_OPTIONS.map((opt) => {
+              {ACCENT_PALETTES.map((opt) => {
                 const isSelected = accent === opt.id;
                 const dotColor = theme === 'light' ? opt.swatchLight : opt.swatchDark;
                 return (
@@ -280,14 +276,14 @@ export function Footer({ onOpenTerminal }) {
                     aria-pressed={isSelected}
                     title={opt.label}
                     onClick={() => setAccent(opt.id)}
-                    className="inline-flex items-center justify-center w-11 h-11 rounded-full active:scale-90 transition-transform"
+                    className="inline-flex items-center justify-center w-11 h-11 -mx-2 sm:-mx-1.5 first:ml-0 last:mr-0 rounded-full active:scale-90 transition-transform"
                   >
                     <span
                       style={{ backgroundColor: dotColor }}
-                      className={`w-3.5 h-3.5 rounded-full transition-all duration-150 ${
+                      className={`w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full transition-all duration-150 ${
                         isSelected
-                          ? 'ring-2 ring-offset-2 ring-offset-[var(--surface-band)] ring-[var(--ink-primary)] scale-110'
-                          : 'opacity-70 hover:opacity-100'
+                          ? 'ring-2 ring-offset-2 ring-offset-[var(--surface-ground)] ring-[var(--ink-primary)] scale-110'
+                          : 'opacity-65 hover:opacity-100'
                       }`}
                     />
                   </button>
@@ -295,17 +291,19 @@ export function Footer({ onOpenTerminal }) {
               })}
             </div>
 
-            {/* Blueprint X-Ray Toggle */}
+            <span aria-hidden="true" className="h-4 w-px bg-[var(--border-subtle)] mx-1" />
+
+            {/* Blueprint X-Ray Toggle (Borderless ghost control) */}
             <button
               type="button"
               onClick={toggleBlueprint}
               aria-pressed={blueprint}
               data-cursor={blueprint ? 'Tutup X-Ray' : 'Mode X-Ray'}
               aria-label="Aktifkan atau matikan mode inspektor Blueprint (Shift+B)"
-              className={`inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full font-mono text-xs border active:scale-95 transition-all duration-150 ${
+              className={`inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full font-mono text-xs active:scale-95 transition-all duration-150 ${
                 blueprint
-                  ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)] font-semibold'
-                  : 'bg-[var(--surface-band)] text-[var(--ink-secondary)] border-[var(--border-subtle)] hover:text-[var(--accent-text)] hover:border-[var(--accent-primary)]'
+                  ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] font-semibold'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--accent-text)] hover:bg-[var(--surface-band)]'
               }`}
             >
               <Compass className="w-3.5 h-3.5" aria-hidden="true" />
@@ -318,7 +316,7 @@ export function Footer({ onOpenTerminal }) {
                 onClick={onOpenTerminal}
                 data-cursor="Buka CLI"
                 aria-label="Buka mode terminal interaktif"
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full font-mono text-xs bg-[var(--surface-band)] text-[var(--ink-secondary)] border border-[var(--border-subtle)] hover:text-[var(--accent-text)] hover:border-[var(--accent-primary)] active:scale-95 transition-all duration-150"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full font-mono text-xs text-[var(--ink-secondary)] hover:text-[var(--accent-text)] hover:bg-[var(--surface-band)] active:scale-95 transition-all duration-150"
               >
                 <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>CLI Mode</span>

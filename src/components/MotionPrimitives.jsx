@@ -8,6 +8,7 @@ import {
   useScroll,
   useSpring,
   useTransform,
+  useVelocity,
 } from 'framer-motion';
 import { useTheme } from '../context/useTheme';
 import { TechIcon } from './TechIcons';
@@ -133,6 +134,9 @@ export function ScrollKineticRibbon({ tools = [], onSelectTool }) {
   });
 
   const x = useTransform(smoothProgress, [0, 1], ['0%', '-34%']);
+  const scrollVel = useVelocity(smoothProgress);
+  const rawRibbonSkew = useTransform(scrollVel, [-1.5, 0, 1.5], [2.4, 0, -2.4]);
+  const smoothRibbonSkew = useSpring(rawRibbonSkew, { stiffness: 200, damping: 28 });
 
   const renderToolItem = (tool, key, isDuplicate = false) => {
     const itemClass =
@@ -187,7 +191,7 @@ export function ScrollKineticRibbon({ tools = [], onSelectTool }) {
     >
       <div className="ribbon-edge-mask">
         <motion.div
-          style={prefersReducedMotion ? undefined : { x }}
+          style={prefersReducedMotion ? undefined : { x, skewX: smoothRibbonSkew }}
           className="flex items-center gap-8 sm:gap-12 whitespace-nowrap px-4 sm:px-8 will-change-transform"
         >
           {tools.map((tool, idx) => renderToolItem(tool, `logo-${tool.icon}-${idx}`, false))}

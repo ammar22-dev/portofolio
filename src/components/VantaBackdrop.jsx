@@ -1,23 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { useTheme } from '../context/useTheme';
-
-const THEME_PALETTES = {
-  dark: {
-    emerald: { color: 0x0b2c25, shininess: 44, waveHeight: 16, waveSpeed: 0.65, zoom: 0.92 },
-    amber: { color: 0x2d1f0d, shininess: 46, waveHeight: 16, waveSpeed: 0.65, zoom: 0.92 },
-    cyan: { color: 0x0a2538, shininess: 48, waveHeight: 16, waveSpeed: 0.65, zoom: 0.92 },
-  },
-  light: {
-    emerald: { color: 0x2654ba, shininess: 36, waveHeight: 14, waveSpeed: 0.6, zoom: 0.92 },
-    amber: { color: 0x8f3a18, shininess: 36, waveHeight: 14, waveSpeed: 0.6, zoom: 0.92 },
-    cyan: { color: 0x116a64, shininess: 38, waveHeight: 14, waveSpeed: 0.6, zoom: 0.92 },
-  },
-};
+import { getAccentPalette } from '../data/accentPalettes';
 
 function resolveWavePalette(theme, accent) {
-  const modeGroup = THEME_PALETTES[theme === 'light' ? 'light' : 'dark'];
-  return modeGroup[accent] || modeGroup.emerald;
+  const pal = getAccentPalette(accent);
+  const mode = theme === 'light' ? 'light' : 'dark';
+  return {
+    ...pal.wave[mode],
+    waveHeight: mode === 'light' ? 14 : 16,
+    waveSpeed: mode === 'light' ? 0.6 : 0.65,
+    zoom: 0.92,
+  };
 }
 
 /**
@@ -116,8 +110,8 @@ export function VantaBackdrop({ paused = false }) {
     };
   }, [shouldRun]);
 
-  // Sync Vanta wave color live when user toggles Dark / Light mode or studio accent
-  useEffect(() => {
+  // Sync Vanta wave color before browser paint so View Transition snapshots match cleanly
+  useLayoutEffect(() => {
     if (!effectRef.current || typeof effectRef.current.setOptions !== 'function') return;
     const palette = resolveWavePalette(theme, accent);
     try {
@@ -135,10 +129,10 @@ export function VantaBackdrop({ paused = false }) {
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 z-0 overflow-hidden transition-opacity duration-500 ${
+      className={`pointer-events-none absolute inset-0 z-0 overflow-hidden transition-opacity duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         ready
           ? theme === 'light'
-            ? 'opacity-22'
+            ? 'opacity-30'
             : 'opacity-72'
           : 'opacity-0'
       }`}

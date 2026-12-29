@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
-import { RouteLink } from '../context/RouterContext';
 import { PROCESS_STEPS } from '../data/portfolioData';
-import { HairlineDraw, SpotlightCard } from './MotionPrimitives';
+import { HairlineDraw } from './MotionPrimitives';
 import { Reveal } from './Reveal';
 import { SectionHeader } from './SectionHeader';
 
@@ -204,7 +203,7 @@ export function DevProcess() {
                         layoutId="process-active-row"
                         transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                         aria-hidden="true"
-                        className="absolute inset-0 z-0 rounded-lg bg-[var(--surface-card)] border border-[var(--border-strong)] editorial-card"
+                        className="absolute inset-0 z-0 rounded-lg bg-[var(--surface-ground)]/80"
                       />
                     )}
                     <div className="relative z-10 flex items-center gap-3 min-w-0">
@@ -228,18 +227,18 @@ export function DevProcess() {
             </div>
           </div>
 
-          {/* Right 7 cols: Active Stage Detail Stage */}
-          <div className="lg:col-span-7 min-w-0 space-y-5">
-            <SpotlightCard
+          {/* Right 7 cols: Open Editorial Active Stage Detail (Vertical hairline, zero outer box) */}
+          <div className="lg:col-span-7 lg:border-l lg:border-[var(--border-subtle)] lg:pl-8 min-w-0 space-y-6">
+            <div
               id={`process-panel-${activeStage.step}`}
               role="tabpanel"
               aria-labelledby={`process-tab-${activeStage.step}`}
-              className="relative overflow-hidden rounded-2xl bg-[var(--surface-card)] border border-[var(--border-subtle)] editorial-card p-6 sm:p-8"
+              className="relative overflow-hidden py-1"
             >
               <span
                 aria-hidden="true"
                 style={{ fontFamily: 'var(--font-serif)' }}
-                className="pointer-events-none select-none hidden sm:block absolute -bottom-6 right-5 text-[7rem] italic leading-none text-[var(--border-subtle)] opacity-55"
+                className="pointer-events-none select-none hidden sm:block absolute -bottom-6 right-2 text-[7rem] italic leading-none text-[var(--border-subtle)] opacity-55"
               >
                 {activeStage.step}
               </span>
@@ -253,21 +252,22 @@ export function DevProcess() {
                   className="relative z-10"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--border-subtle)]">
-                    <div className="flex items-center gap-2.5">
-                      <span className="font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-[var(--surface-band)] border border-[var(--border-subtle)] text-[var(--accent-text)]">
+                    <div className="flex items-baseline gap-2.5">
+                      <span className="font-mono text-xs font-semibold text-[var(--accent-text)]">
                         Tahap {activeStage.step}
                       </span>
+                      <span className="text-[var(--border-strong)]" aria-hidden="true">/</span>
                       <h3 className="font-display text-xl sm:text-2xl font-semibold text-[var(--ink-primary)]">
                         {activeStage.title}
                       </h3>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-0.5">
                       <button
                         type="button"
                         onClick={handlePrev}
                         aria-label="Tahap sebelumnya"
-                        className="w-11 h-11 rounded-lg bg-[var(--surface-band)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] active:scale-95 flex items-center justify-center transition-all duration-150"
+                        className="w-11 h-11 rounded-full hover:bg-[var(--surface-ground)]/70 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] active:scale-95 flex items-center justify-center transition-all duration-150"
                       >
                         <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                       </button>
@@ -275,7 +275,7 @@ export function DevProcess() {
                         type="button"
                         onClick={handleNext}
                         aria-label="Tahap berikutnya"
-                        className="w-11 h-11 rounded-lg bg-[var(--surface-band)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] active:scale-95 flex items-center justify-center transition-all duration-150"
+                        className="w-11 h-11 rounded-full hover:bg-[var(--surface-ground)]/70 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] active:scale-95 flex items-center justify-center transition-all duration-150"
                       >
                         <ChevronRight className="w-4 h-4" aria-hidden="true" />
                       </button>
@@ -297,46 +297,21 @@ export function DevProcess() {
                     </div>
                   )}
 
-                    <div className="mt-6 pt-5 border-t border-[var(--border-subtle)] flex flex-wrap items-end justify-between gap-4">
-                      <div>
-                        <p className="text-xs font-medium text-[var(--ink-muted)] mb-2.5">
-                          Tools yang Dipakai
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          {activeStage.tools.map((tool) => (
-                            <span
-                              key={tool}
-                              className="px-3 py-1 rounded-md font-mono text-xs text-[var(--ink-tag)] bg-[var(--surface-band)] border border-[var(--border-subtle)]"
-                            >
-                              {tool}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                      <span className="font-mono text-xs text-[var(--accent-text)] font-semibold tabular-nums">
-                        {Math.round(progressPercent)}% alur
-                      </span>
+                  <div className="mt-6 pt-5 border-t border-[var(--border-subtle)] flex flex-wrap items-baseline justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-medium text-[var(--ink-muted)] mb-1.5">
+                        Tools yang Dipakai
+                      </p>
+                      <p className="font-mono text-xs text-[var(--ink-primary)] leading-relaxed">
+                        {activeStage.tools.join(' · ')}
+                      </p>
                     </div>
+                    <span className="font-mono text-xs text-[var(--accent-text)] font-semibold tabular-nums">
+                      {Math.round(progressPercent)}% alur
+                    </span>
+                  </div>
                 </motion.div>
               </AnimatePresence>
-            </SpotlightCard>
-
-            {/* High-Contrast Inverted Collaboration Strip underneath Stage Panel */}
-            <div className="rounded-2xl bg-[var(--surface-invert)] text-[var(--ink-on-invert)] border border-[var(--border-invert)] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="min-w-0">
-                <p className="font-display text-base sm:text-lg font-bold text-[var(--ink-on-invert)]">
-                  Butuh bantuan membangun aplikasi web?
-                </p>
-                <p className="mt-1 text-sm text-[var(--ink-on-invert-secondary)]">
-                  Terbuka untuk magang Web Developer, proyek bersama, maupun pengembangan sistem internal.
-                </p>
-              </div>
-              <RouteLink
-                to="/kontak"
-                className="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.98] transition-all duration-150 shrink-0"
-              >
-                Diskusikan Proyek
-              </RouteLink>
             </div>
           </div>
         </Reveal>

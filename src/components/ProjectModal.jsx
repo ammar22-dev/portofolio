@@ -684,11 +684,24 @@ export function ProjectModal({
                       {/* Restrained Solid Hint Chip (Zero blur, R-10) */}
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono bg-[var(--surface-elevated)] text-[var(--ink-primary)] border border-[var(--border-strong)] opacity-90 sm:opacity-0 sm:group-hover/stage:opacity-100 transition-opacity duration-150"
+                        className="pointer-events-none hidden sm:inline-flex items-center gap-1.5 absolute bottom-3 right-3 px-2.5 py-1 rounded-md text-[11px] font-mono bg-[var(--surface-elevated)] text-[var(--ink-primary)] border border-[var(--border-strong)] opacity-0 group-hover/stage:opacity-100 transition-opacity duration-150"
                       >
                         <Maximize2 className="w-3 h-3 text-[var(--accent-text)]" aria-hidden="true" />
-                        <span>{hasMultipleShots ? 'Geser · Ketuk perbesar' : 'Ketuk perbesar'}</span>
+                        <span>{hasMultipleShots ? 'Geser · Klik perbesar' : 'Klik perbesar'}</span>
                       </span>
+                    </div>
+
+                    {/* Clean Unobstructed Mobile Action Strip below Wide Screenshot */}
+                    <div className="sm:hidden flex items-center justify-between gap-2 text-[11px] font-mono text-[var(--ink-muted)]">
+                      <span>{hasMultipleShots ? 'Geser gambar untuk ganti layar' : 'Ketuk gambar untuk perbesar'}</span>
+                      <button
+                        type="button"
+                        onClick={() => setZoomOpen(true)}
+                        className="min-h-[44px] inline-flex items-center gap-1.5 px-2 -mr-2 text-[var(--accent-text)] font-semibold active:opacity-80 shrink-0"
+                      >
+                        <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Perbesar</span>
+                      </button>
                     </div>
 
                     {/* Visual Thumbnail Filmstrip */}
@@ -788,17 +801,17 @@ export function ProjectModal({
                     </span>
                   </div>
                   <div
-                    className={`grid grid-cols-1 gap-3 ${
+                    className={`grid grid-cols-1 gap-5 pt-3 border-t border-[var(--border-subtle)] ${
                       project.accessMatrix.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'
                     }`}
                   >
                     {project.accessMatrix.map((entry, idx) => (
                       <div
                         key={entry.role}
-                        className="p-4 rounded-xl bg-[var(--surface-band)] border border-[var(--border-subtle)] flex flex-col gap-2"
+                        className="flex flex-col gap-1.5"
                       >
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-card)] text-[var(--accent-text)] border border-[var(--border-subtle)]">
+                        <div className="flex items-baseline gap-2">
+                          <span className="font-mono text-xs font-semibold text-[var(--accent-text)]">
                             0{idx + 1}
                           </span>
                           <h4 className="font-display text-sm font-bold text-[var(--ink-primary)] leading-snug">
@@ -894,11 +907,11 @@ export function ProjectModal({
                 </div>
               )}
 
-              {/* Problem & Architecture Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-                <div className="p-5 rounded-xl bg-[var(--surface-band)] border border-[var(--border-subtle)]">
+              {/* Problem & Architecture Grid (Open hairline split, zero boxed panels) */}
+              <div className="pt-6 border-t border-[var(--border-subtle)] grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+                <div>
                   <div className="flex items-center gap-2 text-sm font-semibold text-[var(--ink-primary)] mb-2.5">
-                    <Wrench className="w-4 h-4 text-[var(--ink-secondary)]" aria-hidden="true" />
+                    <Wrench className="w-4 h-4 text-[var(--accent-text)]" aria-hidden="true" />
                     <h3>Masalah yang Diselesaikan</h3>
                   </div>
                   <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
@@ -906,9 +919,9 @@ export function ProjectModal({
                   </p>
                 </div>
 
-                <div className="p-5 rounded-xl bg-[var(--surface-band)] border border-[var(--border-subtle)]">
+                <div className="md:border-l md:border-[var(--border-subtle)] md:pl-8">
                   <div className="flex items-center gap-2 text-sm font-semibold text-[var(--ink-primary)] mb-2.5">
-                    <Layers className="w-4 h-4 text-[var(--ink-secondary)]" aria-hidden="true" />
+                    <Layers className="w-4 h-4 text-[var(--accent-text)]" aria-hidden="true" />
                     <h3>Arsitektur Teknis</h3>
                   </div>
                   <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
@@ -917,16 +930,16 @@ export function ProjectModal({
                 </div>
               </div>
 
-              {/* Main Features */}
-              <div>
+              {/* Main Features (Open editorial checklist, zero boxed rows) */}
+              <div className="pt-6 border-t border-[var(--border-subtle)]">
                 <h3 className="text-sm font-semibold text-[var(--ink-primary)] mb-3.5">
                   Fitur Utama
                 </h3>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
                   {project.features.map((feature, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-3 p-3.5 rounded-lg bg-[var(--surface-band)] border border-[var(--border-subtle)] text-sm text-[var(--ink-primary)] leading-relaxed"
+                      className="flex items-start gap-2.5 text-sm text-[var(--ink-primary)] leading-relaxed"
                     >
                       <CheckCircle2
                         className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-0.5"

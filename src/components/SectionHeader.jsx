@@ -1,3 +1,8 @@
+import { motion, useReducedMotion } from 'framer-motion';
+import { MaskLine } from './MotionPrimitives';
+
+const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
+
 export function SectionHeader({
   as = 'h2',
   id,
@@ -6,6 +11,7 @@ export function SectionHeader({
   title,
   description,
 }) {
+  const prefersReducedMotion = useReducedMotion();
   const Heading = as === 'h1' ? 'h1' : 'h2';
   const headingSize =
     as === 'h1'
@@ -17,9 +23,19 @@ export function SectionHeader({
       {(eyebrow || index) && (
         <div className="flex items-center gap-2.5 mb-2.5">
           {index && (
-            <span className="font-mono text-xs text-[var(--ink-muted)]">{index}</span>
+            <span className="font-mono text-xs text-[var(--accent-text)] font-semibold">
+              {index}
+            </span>
           )}
-          <span className="h-px w-6 bg-[var(--accent-primary)]" aria-hidden="true" />
+          <motion.span
+            aria-hidden="true"
+            initial={prefersReducedMotion ? false : { scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 0.42, ease: EASE_EDITORIAL }}
+            style={{ transformOrigin: '0% 50%' }}
+            className="h-px w-6 bg-[var(--accent-primary)] block"
+          />
           {eyebrow && (
             <span className="text-xs font-medium text-[var(--ink-secondary)]">
               {eyebrow}
@@ -32,12 +48,18 @@ export function SectionHeader({
           id={id}
           className={`font-display ${headingSize} text-[var(--ink-primary)] tracking-tight leading-tight`}
         >
-          {title}
+          <MaskLine onMount={as === 'h1'}>{title}</MaskLine>
         </Heading>
         {description && (
-          <p className="text-[var(--ink-secondary)] text-sm sm:text-[0.95rem] max-w-lg leading-relaxed">
+          <motion.p
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 0.44, delay: 0.08, ease: EASE_EDITORIAL }}
+            className="text-[var(--ink-secondary)] text-sm sm:text-[0.95rem] max-w-lg leading-relaxed"
+          >
             {description}
-          </p>
+          </motion.p>
         )}
       </div>
     </div>

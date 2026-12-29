@@ -13,7 +13,7 @@ import {
 import { useRouter } from '../context/useRouter';
 import { PROJECT_CATEGORIES, PROJECTS } from '../data/portfolioData';
 import { AppWindowFrame } from './AppWindowFrame';
-import { HairlineDraw, MaskLine, SpotlightCard, StickyStackCard } from './MotionPrimitives';
+import { MaskLine, SpotlightCard, StickyStackCard } from './MotionPrimitives';
 import { ProgressiveImage } from './ProgressiveImage';
 import { GithubIcon } from './SocialIcons';
 
@@ -120,14 +120,13 @@ export function Projects({ standalone = false }) {
           </div>
         </div>
 
-        {/* Category Tabs + Interactive Stack Filter Strip */}
+        {/* Category Tabs + Interactive Stack Filter Strip (Open editorial bar, zero nested boxes) */}
         <div className="mb-9 space-y-4">
-          <HairlineDraw onMount={standalone} className="mb-5" />
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)]">
             <div
               role="tablist"
               aria-label="Filter proyek berdasarkan kategori"
-              className="flex flex-wrap items-center gap-2"
+              className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-x-5 gap-y-1 max-w-full"
             >
               {PROJECT_CATEGORIES.map((category, idx) => {
                 const count =
@@ -150,81 +149,94 @@ export function Projects({ standalone = false }) {
                     tabIndex={isSelected ? 0 : -1}
                     onClick={() => setSelectedCategory(category)}
                     onKeyDown={(e) => handleCategoryKeyDown(e, idx)}
-                    className={`relative isolate min-h-[44px] px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-150 active:scale-[0.98] ${
+                    className={`relative min-h-[44px] py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 ${
                       isSelected
-                        ? 'text-[var(--accent-on-primary)] font-semibold border border-[var(--accent-primary)]'
-                        : 'bg-[var(--surface-card)] text-[var(--ink-secondary)] border border-[var(--border-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
+                        ? 'text-[var(--ink-primary)] font-semibold'
+                        : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
-                    {isSelected && (
-                      <motion.span
-                        layoutId="project-filter-pill"
-                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                        aria-hidden="true"
-                        className="absolute inset-0 z-0 rounded-lg bg-[var(--accent-primary)]"
-                      />
-                    )}
-                    <span className="relative z-10">
+                    <span>
                       {category}{' '}
-                      <span
-                        className={`font-mono text-xs ${
-                          isSelected
-                            ? 'text-[var(--accent-on-primary)]/85'
-                            : 'text-[var(--ink-muted)]'
-                        }`}
-                      >
+                      <span className="font-mono text-xs text-[var(--ink-muted)]">
                         ({count})
                       </span>
                     </span>
+                    {isSelected && (
+                      <motion.span
+                        layoutId="projects-cat-underline"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent-primary)] rounded-full"
+                      />
+                    )}
                   </button>
                 );
               })}
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+
+            <div className="flex flex-wrap items-center gap-1 pb-1">
               <div
                 role="group"
                 aria-label="Pilih mode tampilan daftar proyek"
-                className="inline-flex items-center p-0.5 rounded-lg bg-[var(--surface-card)] border border-[var(--border-subtle)]"
+                className="inline-flex items-center gap-0.5"
               >
                 <button
                   type="button"
                   onClick={() => setViewMode('deck')}
                   aria-pressed={viewMode === 'deck'}
                   aria-label="Tampilan tumpuk (Deck)"
-                  className={`min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-md text-xs font-medium transition-colors ${
+                  className={`relative isolate min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-full text-xs font-medium transition-colors ${
                     viewMode === 'deck'
-                      ? 'bg-[var(--surface-invert)] text-[var(--ink-on-invert)] font-semibold'
-                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                      ? 'text-[var(--ink-primary)] font-semibold'
+                      : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
-                  <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Deck</span>
+                  {viewMode === 'deck' && (
+                    <motion.span
+                      layoutId="projects-view-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      aria-hidden="true"
+                      className="absolute inset-0 z-0 rounded-full bg-[var(--surface-band)]"
+                    />
+                  )}
+                  <Layers className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
+                  <span className="relative z-10">Deck</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode('grid')}
                   aria-pressed={viewMode === 'grid'}
                   aria-label="Tampilan galeri (Grid)"
-                  className={`min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-md text-xs font-medium transition-colors ${
+                  className={`relative isolate min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-full text-xs font-medium transition-colors ${
                     viewMode === 'grid'
-                      ? 'bg-[var(--surface-invert)] text-[var(--ink-on-invert)] font-semibold'
-                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                      ? 'text-[var(--ink-primary)] font-semibold'
+                      : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
-                  <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Grid</span>
+                  {viewMode === 'grid' && (
+                    <motion.span
+                      layoutId="projects-view-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      aria-hidden="true"
+                      className="absolute inset-0 z-0 rounded-full bg-[var(--surface-band)]"
+                    />
+                  )}
+                  <LayoutGrid className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
+                  <span className="relative z-10">Grid</span>
                 </button>
               </div>
+
+              <span aria-hidden="true" className="h-4 w-px bg-[var(--border-subtle)] mx-1" />
 
               <button
                 type="button"
                 onClick={() => setStackFilterOpen((prev) => !prev)}
                 aria-expanded={stackFilterOpen}
                 aria-controls="projects-stack-filter"
-                className={`min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-colors duration-150 active:scale-[0.98] ${
+                className={`min-h-[44px] inline-flex items-center gap-2 px-3 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors duration-150 active:scale-[0.98] ${
                   stackFilterOpen || selectedTech !== 'Semua'
-                    ? 'bg-[var(--surface-invert)] text-[var(--ink-on-invert)] border-[var(--surface-invert)] font-semibold'
-                    : 'bg-[var(--surface-card)] text-[var(--ink-secondary)] border-[var(--border-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
+                    ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] font-semibold'
+                    : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-band)]'
                 }`}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -237,20 +249,20 @@ export function Projects({ standalone = false }) {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--accent-text)] hover:underline"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-1.5 rounded-full text-xs font-medium text-[var(--accent-text)] hover:underline"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Reset</span>
                 </button>
               )}
 
-              <p className="font-mono text-xs text-[var(--ink-muted)] sm:ml-1">
-                {filteredProjects.length}/{PROJECTS.length} proyek · {TOTAL_SCREENSHOTS} layar
+              <p className="font-mono text-xs text-[var(--ink-muted)] ml-1 hidden sm:block">
+                {filteredProjects.length}/{PROJECTS.length} · {TOTAL_SCREENSHOTS} layar
               </p>
             </div>
           </div>
 
-          {/* Collapsible Technology Filter Chips */}
+          {/* Collapsible Technology Filter Strip (Open borderless pills) */}
           <AnimatePresence initial={false}>
             {stackFilterOpen && (
               <motion.div
@@ -263,21 +275,21 @@ export function Projects({ standalone = false }) {
                 transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 className="overflow-hidden"
               >
-                <div className="pt-1 flex flex-wrap items-center gap-1.5">
-                  <span className="font-mono text-xs text-[var(--ink-muted)] mr-1">
+                <div className="pt-1 flex flex-wrap items-center gap-1">
+                  <span className="font-mono text-xs text-[var(--ink-muted)] mr-1.5">
                     Teknologi:
                   </span>
                   <button
                     type="button"
                     aria-pressed={selectedTech === 'Semua'}
                     onClick={() => setSelectedTech('Semua')}
-                    className={`min-h-[44px] px-3 py-1.5 rounded-lg font-mono text-xs border transition-colors duration-150 active:scale-[0.98] ${
+                    className={`min-h-[44px] px-3 py-1.5 rounded-full font-mono text-xs transition-colors duration-150 ${
                       selectedTech === 'Semua'
-                        ? 'bg-[var(--surface-invert)] text-[var(--ink-on-invert)] border-[var(--surface-invert)] font-semibold'
-                        : 'bg-[var(--surface-card)] text-[var(--ink-secondary)] border-[var(--border-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
+                        ? 'bg-[var(--surface-invert)] text-[var(--ink-on-invert)] font-semibold'
+                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-band)]'
                     }`}
                   >
-                    Semua Stack
+                    Semua
                   </button>
                   {UNIQUE_STACKS.map((tech) => {
                     const isSelected = selectedTech === tech;
@@ -287,10 +299,10 @@ export function Projects({ standalone = false }) {
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => setSelectedTech(isSelected ? 'Semua' : tech)}
-                        className={`min-h-[44px] px-3 py-1.5 rounded-lg font-mono text-xs border transition-colors duration-150 active:scale-[0.98] ${
+                        className={`min-h-[44px] px-3 py-1.5 rounded-full font-mono text-xs transition-colors duration-150 ${
                           isSelected
-                            ? 'bg-[var(--surface-invert)] text-[var(--ink-on-invert)] border-[var(--surface-invert)] font-semibold'
-                            : 'bg-[var(--surface-card)] text-[var(--ink-secondary)] border-[var(--border-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
+                            ? 'bg-[var(--surface-invert)] text-[var(--ink-on-invert)] font-semibold'
+                            : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-band)]'
                         }`}
                       >
                         {tech}
@@ -301,7 +313,6 @@ export function Projects({ standalone = false }) {
               </motion.div>
             )}
           </AnimatePresence>
-          <HairlineDraw onMount={standalone} delay={0.12} className="mt-5" />
         </div>
 
         {/* Alternating Asymmetric Editorial Dossiers */}
@@ -338,7 +349,7 @@ export function Projects({ standalone = false }) {
                   animate={{ opacity: 1, y: 0 }}
                   exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
                   transition={{ duration: 0.2, ease: 'easeOut' }}
-                  className="grid grid-cols-1 md:grid-cols-2 gap-6"
+                  className="grid grid-cols-2 gap-3.5 sm:gap-6"
                 >
                   {filteredProjects.map((project) => {
                     const shots = project.screenshots?.length
@@ -349,11 +360,9 @@ export function Projects({ standalone = false }) {
                     ).padStart(2, '0');
 
                     return (
-                      <SpotlightCard
+                      <article
                         key={`grid-card-${project.id}`}
-                        as="article"
-                        tilt
-                        className="group bg-[var(--surface-card)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] editorial-card rounded-2xl overflow-hidden flex flex-col justify-between transition-colors duration-200"
+                        className="group flex flex-col justify-between pb-4 sm:pb-6 border-b border-[var(--border-subtle)] min-w-0"
                       >
                         <div>
                           <button
@@ -361,7 +370,7 @@ export function Projects({ standalone = false }) {
                             onClick={() => openModal(project, 0)}
                             data-cursor="Buka Studi Kasus ↗"
                             aria-label={`Buka studi kasus ${project.name}`}
-                            className={`relative block w-full text-left overflow-hidden bg-[var(--surface-ground)] border-b border-[var(--border-subtle)] ${project.aspectClass}`}
+                            className="relative block w-full text-left rounded-lg sm:rounded-xl overflow-hidden bg-[var(--surface-band)] ring-1 ring-[var(--border-subtle)]/70 aspect-[16/10] sm:aspect-[1024/486]"
                           >
                             <ProgressiveImage
                               src={project.screenshot}
@@ -371,52 +380,49 @@ export function Projects({ standalone = false }) {
                               loading="lazy"
                               className="w-full h-full object-cover block transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                             />
-                            <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold bg-[var(--surface-elevated)] text-[var(--accent-text)] border border-[var(--border-strong)]">
-                              {indexNumber} · {shots.length} layar
-                            </span>
                           </button>
 
-                          <div className="p-5 sm:p-6">
-                            <div className="flex items-center justify-between gap-2 text-xs font-mono text-[var(--ink-muted)] mb-2">
-                              <span>{project.category}</span>
-                              <span>{project.year}</span>
+                          <div className="pt-2.5 sm:pt-4">
+                            <div className="flex items-center justify-between gap-1.5 text-[11px] sm:text-xs font-mono text-[var(--ink-muted)] mb-1 sm:mb-1.5">
+                              <span className="text-[var(--accent-text)] font-semibold truncate">
+                                {indexNumber}
+                                <span className="hidden sm:inline"> · {project.category}</span>
+                              </span>
+                              <span className="shrink-0">
+                                {shots.length} layar
+                                <span className="hidden sm:inline"> · {project.year}</span>
+                              </span>
                             </div>
-                            <CardHeading className="font-display text-xl font-bold text-[var(--ink-primary)] tracking-tight leading-snug">
+                            <CardHeading className="font-display text-sm sm:text-xl font-bold text-[var(--ink-primary)] tracking-tight leading-snug line-clamp-2">
                               {project.name}
                             </CardHeading>
-                            <p className="mt-2 text-sm text-[var(--ink-secondary)] leading-relaxed line-clamp-2">
+                            <p className="hidden sm:block mt-2 text-sm text-[var(--ink-secondary)] leading-relaxed line-clamp-2">
                               {project.summary}
                             </p>
-                            <div className="mt-4 flex flex-wrap gap-1.5">
-                              {project.stack.slice(0, 4).map((tech) => (
-                                <span
-                                  key={tech}
-                                  className="px-2.5 py-0.5 rounded-md font-mono text-[11px] bg-[var(--surface-band)] text-[var(--ink-tag)] border border-[var(--border-subtle)]"
-                                >
-                                  {tech}
-                                </span>
-                              ))}
-                            </div>
+                            <p className="mt-1.5 sm:mt-3 font-mono text-[11px] sm:text-xs text-[var(--ink-muted)] truncate">
+                              {project.stack.slice(0, 3).join(' · ')}
+                            </p>
                           </div>
                         </div>
 
-                        <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
-                          <span className="font-mono text-xs text-[var(--ink-muted)]">
+                        <div className="pt-2 sm:pt-4 flex items-center justify-between gap-2">
+                          <span className="hidden sm:inline font-mono text-xs text-[var(--ink-muted)]">
                             {project.accessMatrix?.length || 1} peran · {project.schemaEntities?.length || 0} tabel
                           </span>
                           <button
                             type="button"
                             onClick={() => openModal(project, 0)}
-                            className="group/btn min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-lg text-xs font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-95 transition-all"
+                            className="group/btn min-h-[44px] inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[var(--accent-text)] hover:underline underline-offset-4 transition-colors"
                           >
-                            <span>Studi Kasus</span>
+                            <span className="sm:hidden">Detail</span>
+                            <span className="hidden sm:inline">Buka Studi Kasus</span>
                             <ArrowUpRight
-                              className="w-3.5 h-3.5 transition-transform duration-150 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+                              className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-150 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
                               aria-hidden="true"
                             />
                           </button>
                         </div>
-                      </SpotlightCard>
+                      </article>
                     );
                   })}
                 </motion.div>
@@ -469,13 +475,11 @@ export function Projects({ standalone = false }) {
                         >
                           {indexNumber}
                         </span>
-                        {/* Interactive App Window Media Column */}
+                        {/* Interactive App Window Media Column (Single unified plane, zero nested box) */}
                         <div
                           className={`lg:col-span-7 ${
-                            flipOnDesktop
-                              ? 'lg:order-2 lg:border-l border-b lg:border-b-0'
-                              : 'lg:order-1 lg:border-r border-b lg:border-b-0'
-                          } bg-[var(--surface-band)] p-3.5 sm:p-5 border-[var(--border-subtle)] flex flex-col justify-between gap-3`}
+                            flipOnDesktop ? 'lg:order-2' : 'lg:order-1'
+                          } p-4 sm:p-6 flex flex-col justify-between gap-3`}
                         >
                           <div data-cursor="Buka Studi Kasus ↗">
                             <AppWindowFrame
@@ -515,12 +519,12 @@ export function Projects({ standalone = false }) {
                           </AppWindowFrame>
                           </div>
 
-                          {/* Inline Quick Screen Switcher */}
+                          {/* Inline Quick Screen Switcher (Clean underline tabs, zero boxes) */}
                           {shots.length > 1 && (
                             <div
                               role="group"
                               aria-label={`Ganti pratinjau layar ${project.name}`}
-                              className="flex flex-wrap items-center gap-1.5"
+                              className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--border-subtle)]/70 pt-1"
                             >
                               {visibleInlineShots.map((shot, sIdx) => {
                                 const isCurrent = sIdx === activeShotIdx;
@@ -530,13 +534,21 @@ export function Projects({ standalone = false }) {
                                     type="button"
                                     aria-pressed={isCurrent}
                                     onClick={() => setCardShot(project.id, sIdx)}
-                                    className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors duration-150 active:scale-[0.98] ${
+                                    className={`relative min-h-[44px] py-1.5 text-xs font-medium transition-colors duration-150 ${
                                       isCurrent
-                                        ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)] font-semibold'
-                                        : 'bg-[var(--surface-card)] text-[var(--ink-secondary)] border-[var(--border-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
+                                        ? 'text-[var(--ink-primary)] font-semibold'
+                                        : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                                     }`}
                                   >
                                     {shot.label}
+                                    {isCurrent && (
+                                      <motion.span
+                                        layoutId={`proj-shot-${project.id}`}
+                                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                                        aria-hidden="true"
+                                        className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent-primary)] rounded-full"
+                                      />
+                                    )}
                                   </button>
                                 );
                               })}
@@ -545,7 +557,7 @@ export function Projects({ standalone = false }) {
                                   type="button"
                                   onClick={() => openModal(project, MAX_INLINE_SHOTS)}
                                   aria-label={`Lihat ${remainingCount} tampilan lainnya untuk ${project.name}`}
-                                  className="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-mono text-[var(--accent-text)] bg-[var(--surface-card)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] active:scale-[0.98] transition-colors duration-150"
+                                  className="min-h-[44px] py-1.5 text-xs font-mono text-[var(--accent-text)] hover:underline transition-colors duration-150"
                                 >
                                   +{remainingCount} layar
                                 </button>
@@ -599,30 +611,10 @@ export function Projects({ standalone = false }) {
                               </div>
                             )}
 
-                            {/* Interactive Clickable Stack Filter Tags */}
-                            <div className="flex flex-wrap gap-1.5">
-                              {project.stack.map((tech) => {
-                                const isActiveTag = selectedTech === tech;
-                                return (
-                                  <button
-                                    key={tech}
-                                    type="button"
-                                    onClick={() =>
-                                      setSelectedTech(isActiveTag ? 'Semua' : tech)
-                                    }
-                                    aria-label={`Filter proyek dengan teknologi ${tech}`}
-                                    aria-pressed={isActiveTag}
-                                    className={`min-h-[44px] px-3 py-1.5 rounded-md text-xs font-mono border transition-colors duration-150 ${
-                                      isActiveTag
-                                        ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)] font-semibold'
-                                        : 'text-[var(--ink-tag)] bg-[var(--surface-band)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
-                                    }`}
-                                  >
-                                    {tech}
-                                  </button>
-                                );
-                              })}
-                            </div>
+                            {/* Scannable Stack Metadata (Filtering centralized in top Filter Stack bar) */}
+                            <p className="font-mono text-xs text-[var(--ink-muted)] leading-relaxed">
+                              {project.stack.join(' · ')}
+                            </p>
                           </div>
 
                           {/* Footer Actions */}

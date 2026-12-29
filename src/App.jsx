@@ -82,6 +82,7 @@ function PageView() {
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [terminalMounted, setTerminalMounted] = useState(false);
   const [modalMounted, setModalMounted] = useState(false);
+  const [introReplaySeq, setIntroReplaySeq] = useState(0);
 
   const activeProject = useMemo(
     () => PROJECTS.find((project) => project.id === activeProjectId) || null,
@@ -102,6 +103,12 @@ function PageView() {
     setCommandOpen(false);
     setTerminalMounted(true);
     setTerminalOpen(true);
+  }, []);
+
+  const handleReplayIntro = useCallback(() => {
+    setCommandOpen(false);
+    setTerminalOpen(false);
+    setIntroReplaySeq((prev) => prev + 1);
   }, []);
 
   useEffect(() => {
@@ -162,7 +169,7 @@ function PageView() {
         return (
           <>
             <Hero />
-            <HomeHighlights onOpenTerminal={handleOpenTerminal} />
+            <HomeHighlights />
           </>
         );
     }
@@ -199,7 +206,7 @@ function PageView() {
       <ScrollProgressButton hidden={Boolean(activeProject) || commandOpen || terminalOpen} />
       <BlueprintHud />
       <StudioCursor />
-      <IntroCurtain />
+      <IntroCurtain replaySeq={introReplaySeq} />
 
       {commandMounted && (
         <Suspense fallback={null}>
@@ -208,6 +215,7 @@ function PageView() {
             onClose={() => setCommandOpen(false)}
             onSelectProject={(project) => openProject(project, 0)}
             onOpenTerminal={handleOpenTerminal}
+            onReplayIntro={handleReplayIntro}
           />
         </Suspense>
       )}
@@ -217,6 +225,7 @@ function PageView() {
           <DevTerminal
             open={terminalOpen}
             onClose={() => setTerminalOpen(false)}
+            onReplayIntro={handleReplayIntro}
           />
         </Suspense>
       )}

@@ -15,6 +15,7 @@ import { RouteLink } from '../context/RouterContext';
 import { useRouter } from '../context/useRouter';
 import { useTheme } from '../context/useTheme';
 import { NAV_ITEMS, PROFILE } from '../data/portfolioData';
+import { BrandLogo } from './BrandLogo';
 import { ScrambleText } from './MotionPrimitives';
 
 const MOBILE_NAV_ICONS = {
@@ -111,21 +112,19 @@ export function Navbar({ onOpenCommand, onOpenTerminal }) {
                 : 'justify-between max-w-7xl px-4 sm:px-8 h-14 md:h-[68px] gap-3'
             }`}
           >
-            {/* Brand Identity (Clean typographic signature, zero heavy box) */}
+            {/* Brand Identity (Bespoke MA geometric ligature logo) */}
             <RouteLink
               to="/"
               aria-label={`Beranda ${PROFILE.name}`}
-              className={`group min-h-[44px] inline-flex items-center gap-2 rounded-full active:opacity-80 transition-colors shrink-0 ${
+              className={`group min-h-[44px] inline-flex items-center gap-2.5 rounded-full text-[var(--ink-primary)] hover:text-[var(--accent-text)] active:opacity-80 transition-colors shrink-0 ${
                 scrolled ? 'md:px-2.5 md:hover:bg-[var(--surface-hover)]/70' : ''
               }`}
             >
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold tracking-tight text-[var(--ink-primary)] group-hover:text-[var(--accent-text)] transition-colors">
-                <span
-                  aria-hidden="true"
-                  className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] shrink-0"
-                />
-                <ScrambleText text={PROFILE.monogram} />
-              </span>
+              <BrandLogo
+                className={`w-auto shrink-0 transition-transform duration-200 group-hover:scale-105 ${
+                  scrolled ? 'h-5' : 'h-6'
+                }`}
+              />
 
               <span
                 className={`font-display text-sm font-semibold text-[var(--ink-primary)] tracking-tight leading-none ${
@@ -289,11 +288,22 @@ export function Navbar({ onOpenCommand, onOpenTerminal }) {
                 aria-pressed={!isDark}
                 className="inline-flex items-center justify-center w-11 h-11 rounded-full text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-band)] active:scale-95 transition-all duration-150 shrink-0"
               >
-                {isDark ? (
-                  <Sun className="w-4 h-4" aria-hidden="true" />
-                ) : (
-                  <Moon className="w-4 h-4" aria-hidden="true" />
-                )}
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={theme}
+                    initial={prefersReducedMotion ? false : { rotate: -45, opacity: 0, scale: 0.7 }}
+                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                    exit={prefersReducedMotion ? undefined : { rotate: 45, opacity: 0, scale: 0.7 }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    className="inline-flex"
+                  >
+                    {isDark ? (
+                      <Sun className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <Moon className="w-4 h-4" aria-hidden="true" />
+                    )}
+                  </motion.span>
+                </AnimatePresence>
               </button>
 
               <a
@@ -311,9 +321,9 @@ export function Navbar({ onOpenCommand, onOpenTerminal }) {
       {/* Mobile Floating Liquid Glass Bottom Navbar (Focal Glass Surface #1 on < md) */}
       <nav
         aria-label="Navigasi Bawah Mobile"
-        className="md:hidden fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 pointer-events-none"
+        className="md:hidden fixed inset-x-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 pointer-events-none"
       >
-        <ul className="pointer-events-auto max-w-md mx-auto grid grid-cols-4 gap-1 p-1.5 rounded-2xl liquid-glass-nav">
+        <ul className="pointer-events-auto max-w-sm mx-auto grid grid-cols-4 gap-0.5 p-1 rounded-full liquid-glass-nav">
           {NAV_ITEMS.map((item) => {
             const Icon = MOBILE_NAV_ICONS[item.path] || Home;
             const isActive = currentPath === item.path;
@@ -322,9 +332,9 @@ export function Navbar({ onOpenCommand, onOpenTerminal }) {
                 <RouteLink
                   to={item.path}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative isolate flex flex-col items-center justify-center gap-1 min-h-[52px] px-1.5 py-1.5 rounded-xl text-[11px] font-medium transition-colors duration-150 active:scale-[0.97] ${
+                  className={`relative isolate flex flex-col items-center justify-center gap-0.5 min-h-[48px] px-1.5 py-1 rounded-full text-[11px] font-medium transition-colors duration-150 active:scale-[0.96] ${
                     isActive
-                      ? 'text-[var(--ink-primary)] font-semibold'
+                      ? 'text-[var(--accent-text)] font-semibold'
                       : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
@@ -333,7 +343,7 @@ export function Navbar({ onOpenCommand, onOpenTerminal }) {
                       layoutId="mobile-bottom-active-pill"
                       transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                       aria-hidden="true"
-                      className="absolute inset-0 z-0 rounded-xl bg-[var(--surface-card)] border border-[var(--border-subtle)] editorial-card"
+                      className="absolute inset-0 z-0 rounded-full bg-[var(--accent-soft)]"
                     />
                   )}
                   <Icon

@@ -10,7 +10,7 @@ import {
   useTransform,
   useVelocity,
 } from 'framer-motion';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Lock, ShieldCheck, Terminal } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Lock, ShieldCheck } from 'lucide-react';
 import { RouteLink } from '../context/RouterContext';
 import { useRouter } from '../context/useRouter';
 import { useSmoothScroll } from '../context/useSmoothScroll';
@@ -126,14 +126,14 @@ function HorizontalProjectCard({
           ? { scale: cardScale, opacity: cardOpacity }
           : undefined
       }
-      className={`w-[88vw] sm:w-[82vw] md:w-[76vw] lg:w-[min(78vw,980px)] shrink-0 snap-center will-change-transform transition-opacity duration-300 ${
+      className={`w-[86vw] sm:w-[82vw] md:w-[76vw] lg:w-[min(78vw,980px)] shrink-0 snap-center will-change-transform transition-opacity duration-300 ${
         !enableDepth && !isActiveMobile ? 'opacity-80' : 'opacity-100'
       }`}
     >
       <SpotlightCard
         as="article"
         tilt
-        className="group relative h-full bg-[var(--surface-card)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] stack-deck-card rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 transition-colors duration-200"
+        className="group relative h-full bg-[var(--surface-card)]/90 border-t border-[var(--border-subtle)] hover:border-[var(--accent-primary)]/60 rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 transition-colors duration-200"
       >
         {/* Parallax Oversized Editorial Serif Numeral Watermark */}
         <motion.span
@@ -147,8 +147,8 @@ function HorizontalProjectCard({
           {indexLabel}
         </motion.span>
 
-        {/* Left Media Stage (7 cols) */}
-        <div className="lg:col-span-7 bg-[var(--surface-ground)] p-3.5 sm:p-4 lg:p-5 border-b lg:border-b-0 lg:border-r border-[var(--border-subtle)] flex flex-col justify-between gap-3">
+        {/* Left Media Stage (7 cols - open canvas, no nested box border) */}
+        <div className="lg:col-span-7 p-4 sm:p-5 lg:p-6 flex flex-col justify-between gap-3">
           <AppWindowFrame
             indexLabel={indexLabel}
             title={project.name}
@@ -196,12 +196,12 @@ function HorizontalProjectCard({
             </button>
           </AppWindowFrame>
 
-          {/* Inline Screen Switcher Controls */}
+          {/* Inline Screen Switcher Controls (Clean open underline tabs, zero boxes) */}
           {shots.length > 1 && (
             <div
               role="group"
               aria-label={`Ganti layar pratinjau ${project.name}`}
-              className="flex flex-wrap items-center gap-1.5"
+              className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--border-subtle)]/70 pt-1"
             >
               {visibleShots.map((shot, sIdx) => {
                 const isCurrent = sIdx === activeShotIdx;
@@ -211,13 +211,21 @@ function HorizontalProjectCard({
                     type="button"
                     aria-pressed={isCurrent}
                     onClick={() => onSelectShot(project.id, sIdx)}
-                    className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors duration-150 active:scale-[0.98] ${
+                    className={`relative min-h-[44px] py-1.5 text-xs font-medium transition-colors duration-150 ${
                       isCurrent
-                        ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)] font-semibold'
-                        : 'bg-[var(--surface-card)] text-[var(--ink-secondary)] border-[var(--border-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
+                        ? 'text-[var(--ink-primary)] font-semibold'
+                        : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
                     {shot.label}
+                    {isCurrent && (
+                      <motion.span
+                        layoutId={`home-shot-${project.id}`}
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent-primary)] rounded-full"
+                      />
+                    )}
                   </button>
                 );
               })}
@@ -226,7 +234,7 @@ function HorizontalProjectCard({
                   type="button"
                   onClick={() => onOpenModal(project, MAX_INLINE_SHOTS)}
                   aria-label={`Lihat ${remainingShots} tampilan lainnya untuk ${project.name}`}
-                  className="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-mono text-[var(--accent-text)] bg-[var(--surface-card)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] active:scale-[0.98] transition-colors duration-150"
+                  className="min-h-[44px] py-1.5 text-xs font-mono text-[var(--accent-text)] hover:underline transition-colors duration-150"
                 >
                   +{remainingShots} layar
                 </button>
@@ -235,8 +243,8 @@ function HorizontalProjectCard({
           )}
         </div>
 
-        {/* Right Editorial Summary (5 cols) - Clean Scannable Hierarchy */}
-        <div className="relative z-10 lg:col-span-5 p-5 sm:p-6 lg:p-7 flex flex-col justify-between min-w-0">
+        {/* Right Editorial Summary (5 cols) - Clean Open Typography */}
+        <div className="relative z-10 lg:col-span-5 p-4 pt-1 sm:p-6 lg:py-7 lg:pr-7 lg:pl-2 flex flex-col justify-between min-w-0">
           <div className="space-y-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--accent-text)] min-w-0">
@@ -260,7 +268,7 @@ function HorizontalProjectCard({
 
             {/* Scannable Multi-Role Summary */}
             {roleLabels.length > 0 && (
-              <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center gap-2 text-xs">
+              <div className="pt-3 border-t border-[var(--border-subtle)]/70 flex items-center gap-2 text-xs">
                 <ShieldCheck
                   className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0"
                   aria-hidden="true"
@@ -271,21 +279,10 @@ function HorizontalProjectCard({
               </div>
             )}
 
-            <div className="flex flex-wrap gap-1.5">
-              {project.stack.slice(0, 4).map((tech) => (
-                <span
-                  key={tech}
-                  className="px-2.5 py-1 rounded-md text-xs font-mono text-[var(--ink-tag)] bg-[var(--surface-band)] border border-[var(--border-subtle)]"
-                >
-                  {tech}
-                </span>
-              ))}
-              {project.stack.length > 4 && (
-                <span className="px-2 py-1 rounded-md text-xs font-mono text-[var(--ink-muted)]">
-                  +{project.stack.length - 4}
-                </span>
-              )}
-            </div>
+            <p className="font-mono text-xs text-[var(--ink-muted)] leading-relaxed">
+              {project.stack.slice(0, 4).join(' · ')}
+              {project.stack.length > 4 ? ` · +${project.stack.length - 4}` : ''}
+            </p>
           </div>
 
           <div className="mt-6 pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
@@ -369,7 +366,7 @@ function ChapterSegmentButton({
           0{index + 1}
         </span>
         <span
-          className={`text-xs truncate transition-colors ${
+          className={`hidden sm:inline text-xs truncate transition-colors ${
             isActive
               ? 'text-[var(--ink-primary)] font-semibold'
               : 'text-[var(--ink-muted)] group-hover:text-[var(--ink-primary)]'
@@ -382,7 +379,7 @@ function ChapterSegmentButton({
   );
 }
 
-export function HomeHighlights({ onOpenTerminal }) {
+export function HomeHighlights() {
   const { openProject } = useRouter();
   const { scrollToTarget } = useSmoothScroll();
   const { theme } = useTheme();
@@ -551,7 +548,7 @@ export function HomeHighlights({ onOpenTerminal }) {
         ref={runwayRef}
         aria-labelledby="home-projects-heading"
         className={`relative bg-[var(--surface-band)] border-b border-[var(--border-subtle)] transition-colors duration-200 ${
-          useDesktopHorizontalPin ? 'lg:h-[325vh]' : 'py-16 sm:py-20'
+          useDesktopHorizontalPin ? 'lg:h-[325vh]' : 'py-12 sm:py-20'
         }`}
       >
         <div
@@ -588,11 +585,16 @@ export function HomeHighlights({ onOpenTerminal }) {
                     dari Nol.
                   </MaskLine>
                 </h2>
+                <p className="mt-2 text-xs sm:text-sm text-[var(--ink-secondary)]">
+                  {useDesktopHorizontalPin
+                    ? 'Gulir ke bawah atau klik bab di bawah untuk berpindah antar proyek.'
+                    : 'Geser kartu ke samping lalu ketuk proyek untuk melihat studi kasus lengkap.'}
+                </p>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-semibold text-[var(--accent-text)] px-3 py-2 rounded-lg bg-[var(--surface-card)] border border-[var(--border-subtle)] tabular-nums">
+              <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="font-mono text-xs font-semibold text-[var(--accent-text)] tabular-nums">
                     {activeCounterText}
                   </span>
                   {!useDesktopHorizontalPin && (
@@ -602,13 +604,13 @@ export function HomeHighlights({ onOpenTerminal }) {
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="hidden sm:flex items-center gap-0.5">
                   <button
                     type="button"
                     onClick={() => scrollToProjectIndex(activeCardIdx - 1)}
                     disabled={activeCardIdx === 0}
                     aria-label="Proyek sebelumnya"
-                    className="w-11 h-11 rounded-lg bg-[var(--surface-card)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--ink-primary)] disabled:opacity-40 active:scale-95 flex items-center justify-center transition-all duration-150"
+                    className="w-11 h-11 rounded-full hover:bg-[var(--surface-card)] text-[var(--ink-primary)] disabled:opacity-35 active:scale-95 flex items-center justify-center transition-all duration-150"
                   >
                     <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -618,7 +620,7 @@ export function HomeHighlights({ onOpenTerminal }) {
                     onClick={() => scrollToProjectIndex(activeCardIdx + 1)}
                     disabled={activeCardIdx === PROJECTS.length - 1}
                     aria-label="Proyek berikutnya"
-                    className="w-11 h-11 rounded-lg bg-[var(--surface-card)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--ink-primary)] disabled:opacity-40 active:scale-95 flex items-center justify-center transition-all duration-150"
+                    className="w-11 h-11 rounded-full hover:bg-[var(--surface-card)] text-[var(--ink-primary)] disabled:opacity-35 active:scale-95 flex items-center justify-center transition-all duration-150"
                   >
                     <ChevronRight className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -626,9 +628,9 @@ export function HomeHighlights({ onOpenTerminal }) {
 
                 <RouteLink
                   to="/proyek"
-                  className="group inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--surface-card)] text-[var(--ink-primary)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-text)] editorial-card active:scale-[0.98] transition-all duration-150 shrink-0"
+                  className="group inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2 text-xs sm:text-sm font-semibold text-[var(--ink-primary)] hover:text-[var(--accent-text)] transition-colors duration-150 shrink-0"
                 >
-                  <span>Semua Proyek</span>
+                  <span className="underline-offset-4 group-hover:underline">Semua Proyek</span>
                   <ArrowUpRight
                     className="w-4 h-4 text-[var(--accent-text)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"
@@ -675,12 +677,12 @@ export function HomeHighlights({ onOpenTerminal }) {
             </motion.div>
           </div>
 
-          {/* 4-Chapter Interactive Progress Scrubber Bar */}
+          {/* 4-Chapter Interactive Progress Scrubber Bar (Single-row 4-col hairline on mobile & desktop) */}
           <div className="max-w-7xl w-full mx-auto px-4 sm:px-8 mt-4 sm:mt-5">
             <div
               role="group"
               aria-label="Navigasi bab karya pilihan"
-              className="grid grid-cols-2 sm:grid-cols-4 gap-2"
+              className="grid grid-cols-4 gap-2"
             >
               {PROJECTS.map((project, idx) => (
                 <ChapterSegmentButton
@@ -704,7 +706,7 @@ export function HomeHighlights({ onOpenTerminal }) {
       <section
         id="home-explorer-section"
         aria-labelledby="home-explorer-heading"
-        className="py-16 sm:py-20 lg:py-24 bg-[var(--surface-ground)] transition-colors duration-200"
+        className="py-12 sm:py-20 lg:py-24 bg-[var(--surface-ground)] transition-colors duration-200"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-8">
           <div className="mb-9 sm:mb-11 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
@@ -749,16 +751,16 @@ export function HomeHighlights({ onOpenTerminal }) {
       {/* Band 3: Full-Bleed Inverted High-Contrast Studio Directory */}
       <section
         aria-labelledby="home-overview-heading"
-        className="py-16 sm:py-20 lg:py-24 bg-[var(--surface-invert)] text-[var(--ink-on-invert)] border-t border-[var(--border-invert)] transition-colors duration-200"
+        className="py-12 sm:py-20 lg:py-24 bg-[var(--surface-invert)] text-[var(--ink-on-invert)] border-t border-[var(--border-invert)] transition-colors duration-200"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-8">
-          <GsapScrollParallax fromY={20} toY={-12} className="mb-10 sm:mb-12 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+          <GsapScrollParallax fromY={20} toY={-12} className="mb-10 sm:mb-12 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
             <div className="max-w-3xl">
               <div className="flex items-center gap-2.5 mb-3">
                 <span className="font-mono text-xs text-[var(--accent-on-invert)] font-semibold">03</span>
                 <span className="h-px w-6 bg-[var(--accent-on-invert)]" aria-hidden="true" />
                 <span className="text-xs font-medium text-[var(--ink-on-invert-secondary)]">
-                  Jelajahi Lainnya
+                  Lanjut Jelajahi
                 </span>
               </div>
               <h2
@@ -779,31 +781,9 @@ export function HomeHighlights({ onOpenTerminal }) {
               </h2>
             </div>
 
-            {/* Interactive Quick-Jump Studio Index Strip */}
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              {PROJECTS.map((project) => (
-                <button
-                  key={`quick-${project.id}`}
-                  type="button"
-                  onClick={() => openModal(project, 0)}
-                  data-cursor="Buka Cepat ↗"
-                  className="min-h-[44px] px-3.5 py-2 rounded-full font-mono text-xs bg-[var(--surface-invert-card)] text-[var(--ink-on-invert)] border border-[var(--border-invert)] hover:border-[var(--accent-on-invert)] hover:text-[var(--accent-on-invert)] active:scale-95 transition-all duration-150"
-                >
-                  {SHORT_CHAPTER_NAMES[project.id] || project.name}
-                </button>
-              ))}
-              {onOpenTerminal && (
-                <button
-                  type="button"
-                  onClick={onOpenTerminal}
-                  data-cursor="Buka CLI"
-                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full font-mono text-xs font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-95 transition-all duration-150"
-                >
-                  <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>CLI Mode</span>
-                </button>
-              )}
-            </div>
+            <p className="text-sm text-[var(--ink-on-invert-secondary)] max-w-sm leading-relaxed">
+              Pilih bagian yang ingin kamu dalami selanjutnya: arsip studi kasus, latar belakang, atau kontak langsung.
+            </p>
           </GsapScrollParallax>
 
           {/* Full-Width Inverted Hover-Sweep Directory Rows with GSAP Stagger & Floating Cursor Preview */}
@@ -842,11 +822,11 @@ export function HomeHighlights({ onOpenTerminal }) {
                         </span>
                       </div>
 
-                      <p className="md:col-span-5 pl-8 md:pl-0 text-sm text-[var(--ink-on-invert-secondary)] leading-relaxed">
+                      <p className="md:col-span-5 text-sm text-[var(--ink-on-invert-secondary)] leading-relaxed">
                         {item.summary}
                       </p>
 
-                      <div className="md:col-span-2 pl-8 md:pl-0 flex items-center justify-between md:justify-end gap-3">
+                      <div className="md:col-span-2 flex items-center justify-between md:justify-end gap-3">
                         <span className="font-mono text-xs text-[var(--ink-on-invert-muted)]">
                           {item.meta}
                         </span>

@@ -44,7 +44,7 @@ export function ScrollProgressButton({ hidden = false }) {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85, y: 10 }}
           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="group fixed right-4 md:right-6 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] md:bottom-6 z-30 w-12 h-12 rounded-full bg-[var(--surface-elevated)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] editorial-card flex items-center justify-center active:scale-95 transition-colors duration-150"
+          className="group hidden md:flex fixed right-6 bottom-6 z-30 w-12 h-12 rounded-full bg-[var(--surface-elevated)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] editorial-card items-center justify-center active:scale-95 transition-colors duration-150"
         >
           <svg
             aria-hidden="true"

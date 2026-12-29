@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { normalizeAccent } from '../data/accentPalettes';
 import { ThemeContext } from './useTheme';
 
 const THEME_STORAGE_KEY = 'portfolio-theme';
 const ACCENT_STORAGE_KEY = 'portfolio-accent';
-const VALID_ACCENTS = ['emerald', 'amber', 'cyan'];
 
 function getInitialAccent() {
   if (typeof window === 'undefined') return 'emerald';
   try {
-    const saved = window.localStorage.getItem(ACCENT_STORAGE_KEY);
-    if (VALID_ACCENTS.includes(saved)) return saved;
+    return normalizeAccent(window.localStorage.getItem(ACCENT_STORAGE_KEY));
   } catch {
     // Ignore storage access errors
   }
@@ -109,9 +108,7 @@ export function ThemeProvider({ children }) {
   }, []);
 
   const setAccent = useCallback((next) => {
-    if (VALID_ACCENTS.includes(next)) {
-      setAccentState(next);
-    }
+    setAccentState(normalizeAccent(next));
   }, []);
 
   const toggleBlueprint = useCallback(() => {
@@ -125,12 +122,21 @@ export function ThemeProvider({ children }) {
         typeof window !== 'undefined' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      if (
-        typeof document === 'undefined' ||
-        typeof document.startViewTransition !== 'function' ||
-        prefersReduced
-      ) {
+      if (prefersReduced || typeof document === 'undefined') {
         setThemeState(nextTheme);
+        return;
+      }
+
+      const root = document.documentElement;
+
+      // Silky fallback cross-fade for browsers without View Transitions API
+      if (typeof document.startViewTransition !== 'function') {
+        root.classList.add('theme-smooth-fade');
+        setThemeState(nextTheme);
+        applyThemeToDom(nextTheme);
+        window.setTimeout(() => {
+          root.classList.remove('theme-smooth-fade');
+        }, 520);
         return;
       }
 
@@ -139,6 +145,10 @@ export function ThemeProvider({ children }) {
         Math.max(x, window.innerWidth - x),
         Math.max(y, window.innerHeight - y)
       );
+
+      // Freeze CSS transitions during snapshot capture so the View Transition
+      // reveals the crisp final target theme with zero muddy mid-transition flash
+      root.classList.add('theme-transitioning');
 
       const transition = document.startViewTransition(() => {
         flushSync(() => {
@@ -157,14 +167,20 @@ export function ThemeProvider({ children }) {
               ],
             },
             {
-              duration: 460,
-              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              duration: 620,
+              easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
               pseudoElement: '::view-transition-new(root)',
             }
           );
         })
         .catch(() => {
           // Graceful fallback if transition is interrupted
+        });
+
+      transition.finished
+        .catch(() => {})
+        .finally(() => {
+          root.classList.remove('theme-transitioning');
         });
     },
     [theme]

@@ -1,71 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { useTheme } from '../context/useTheme';
-
-const ORB_PALETTES = {
-  dark: {
-    emerald: {
-      wireframe: 0x2ed39a,
-      core: 0x123a32,
-      ringPrimary: 0x67d4ce,
-      ringSecondary: 0x3b4559,
-      nodes: 0x67d4ce,
-      coreOpacity: 0.28,
-      wireOpacity: 0.52,
-    },
-    amber: {
-      wireframe: 0xf5b041,
-      core: 0x3f2a10,
-      ringPrimary: 0xf8c471,
-      ringSecondary: 0x4b4338,
-      nodes: 0xf8c471,
-      coreOpacity: 0.28,
-      wireOpacity: 0.54,
-    },
-    cyan: {
-      wireframe: 0x38bdf8,
-      core: 0x0f2d42,
-      ringPrimary: 0x67e8f9,
-      ringSecondary: 0x35485b,
-      nodes: 0x67e8f9,
-      coreOpacity: 0.28,
-      wireOpacity: 0.54,
-    },
-  },
-  light: {
-    emerald: {
-      wireframe: 0x1d52cc,
-      core: 0xc5d8fb,
-      ringPrimary: 0x1d52cc,
-      ringSecondary: 0xb8b0a0,
-      nodes: 0x1a4ab8,
-      coreOpacity: 0.24,
-      wireOpacity: 0.42,
-    },
-    amber: {
-      wireframe: 0x9a3412,
-      core: 0xf5d6bc,
-      ringPrimary: 0xb45309,
-      ringSecondary: 0xb8b0a0,
-      nodes: 0x9a3412,
-      coreOpacity: 0.24,
-      wireOpacity: 0.44,
-    },
-    cyan: {
-      wireframe: 0x0f766e,
-      core: 0xbde7e2,
-      ringPrimary: 0x0e7490,
-      ringSecondary: 0xb8b0a0,
-      nodes: 0x0f766e,
-      coreOpacity: 0.24,
-      wireOpacity: 0.44,
-    },
-  },
-};
+import { getAccentPalette } from '../data/accentPalettes';
 
 function resolveOrbPalette(theme, accent) {
-  const modeGroup = ORB_PALETTES[theme === 'light' ? 'light' : 'dark'];
-  return modeGroup[accent] || modeGroup.emerald;
+  const pal = getAccentPalette(accent);
+  return pal.orb[theme === 'light' ? 'light' : 'dark'];
 }
 
 /**
@@ -83,6 +23,7 @@ export function HeroOrb3D({ paused = false }) {
   const themeRef = useRef(theme);
   const accentRef = useRef(accent);
   const materialsRef = useRef(null);
+  const targetPaletteRef = useRef(resolveOrbPalette(theme, accent));
   const [ready, setReady] = useState(false);
 
   const shouldMount = !prefersReducedMotion;
@@ -94,16 +35,7 @@ export function HeroOrb3D({ paused = false }) {
   useEffect(() => {
     themeRef.current = theme;
     accentRef.current = accent;
-    const mats = materialsRef.current;
-    if (!mats) return;
-    const pal = resolveOrbPalette(theme, accent);
-    mats.wire.color.setHex(pal.wireframe);
-    mats.wire.opacity = pal.wireOpacity;
-    mats.core.color.setHex(pal.core);
-    mats.core.opacity = pal.coreOpacity;
-    mats.ring1.color.setHex(pal.ringPrimary);
-    mats.ring2.color.setHex(pal.ringSecondary);
-    mats.nodes.color.setHex(pal.nodes);
+    targetPaletteRef.current = resolveOrbPalette(theme, accent);
   }, [theme, accent]);
 
   useEffect(() => {
@@ -250,21 +182,59 @@ export function HeroOrb3D({ paused = false }) {
 
         setReady(true);
 
+        const scratchColor = new THREE.Color();
+
         const tick = () => {
           if (cancelled) return;
-          if (!pausedRef.current && visibleRef.current) {
-            wireMesh.rotation.y += 0.0028;
-            wireMesh.rotation.x += 0.0011;
-            nodesMesh.rotation.copy(wireMesh.rotation);
+          const targetPal = targetPaletteRef.current;
+          const mats = materialsRef.current;
+          let colorAnimating = false;
 
-            coreMesh.rotation.y -= 0.0036;
-            coreMesh.rotation.z += 0.0016;
+          if (mats && targetPal) {
+            const lerpFactor = 0.085;
+            const targets = [
+              [mats.wire.color, targetPal.wireframe],
+              [mats.core.color, targetPal.core],
+              [mats.ring1.color, targetPal.ringPrimary],
+              [mats.ring2.color, targetPal.ringSecondary],
+              [mats.nodes.color, targetPal.nodes],
+            ];
+            for (const [col, hex] of targets) {
+              scratchColor.setHex(hex);
+              if (
+                Math.abs(col.r - scratchColor.r) > 0.002 ||
+                Math.abs(col.g - scratchColor.g) > 0.002 ||
+                Math.abs(col.b - scratchColor.b) > 0.002
+              ) {
+                col.lerp(scratchColor, lerpFactor);
+                colorAnimating = true;
+              }
+            }
+            if (Math.abs(mats.wire.opacity - targetPal.wireOpacity) > 0.002) {
+              mats.wire.opacity += (targetPal.wireOpacity - mats.wire.opacity) * lerpFactor;
+              colorAnimating = true;
+            }
+            if (Math.abs(mats.core.opacity - targetPal.coreOpacity) > 0.002) {
+              mats.core.opacity += (targetPal.coreOpacity - mats.core.opacity) * lerpFactor;
+              colorAnimating = true;
+            }
+          }
 
-            ring1Mesh.rotation.z += 0.0032;
-            ring2Mesh.rotation.z -= 0.0022;
+          if ((!pausedRef.current && visibleRef.current) || colorAnimating) {
+            if (!pausedRef.current && visibleRef.current) {
+              wireMesh.rotation.y += 0.0028;
+              wireMesh.rotation.x += 0.0011;
+              nodesMesh.rotation.copy(wireMesh.rotation);
 
-            rootGroup.rotation.y += (targetRotY - rootGroup.rotation.y) * 0.04;
-            rootGroup.rotation.x += (targetRotX - rootGroup.rotation.x) * 0.04;
+              coreMesh.rotation.y -= 0.0036;
+              coreMesh.rotation.z += 0.0016;
+
+              ring1Mesh.rotation.z += 0.0032;
+              ring2Mesh.rotation.z -= 0.0022;
+
+              rootGroup.rotation.y += (targetRotY - rootGroup.rotation.y) * 0.04;
+              rootGroup.rotation.x += (targetRotX - rootGroup.rotation.x) * 0.04;
+            }
 
             renderer.render(scene, camera);
           }
@@ -300,7 +270,7 @@ export function HeroOrb3D({ paused = false }) {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[54%] z-0 w-[300px] h-[300px] sm:w-[390px] sm:h-[390px] lg:w-[470px] lg:h-[470px] transition-opacity duration-500 ${
+      className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[54%] z-0 w-[230px] h-[230px] sm:w-[360px] sm:h-[360px] lg:w-[470px] lg:h-[470px] transition-opacity duration-500 ${
         ready ? (paused ? 'opacity-35' : 'opacity-100') : 'opacity-0'
       }`}
     />

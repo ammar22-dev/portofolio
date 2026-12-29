@@ -1,8 +1,16 @@
+import { useSmoothScroll } from '../context/useSmoothScroll';
 import { ABOUT_CONTENT, PROFILE } from '../data/portfolioData';
 import { FullStackLayers3D } from './FullStackLayers3D';
 import { GsapStaggerGroup } from './GsapEffects';
 import { HairlineDraw, MaskLine, ScrollIlluminatedText } from './MotionPrimitives';
 import { Reveal } from './Reveal';
+
+const ABOUT_JUMP_LINKS = [
+  { code: '01', label: 'Profil & Prinsip', target: '#about' },
+  { code: '02', label: 'Teknologi', target: '#stack' },
+  { code: '03', label: 'Pendidikan', target: '#education' },
+  { code: '04', label: 'Alur Kerja', target: '#process' },
+];
 
 const IDENTITY_DOSSIER = [
   { label: 'Nama', value: PROFILE.name, fullWidth: true },
@@ -14,6 +22,7 @@ const IDENTITY_DOSSIER = [
 ];
 
 export function About({ standalone = false }) {
+  const { scrollToTarget } = useSmoothScroll();
   const LeadHeading = standalone ? 'h2' : 'h3';
   const PrincipleHeading = standalone ? 'h3' : 'h4';
 
@@ -64,16 +73,38 @@ export function About({ standalone = false }) {
               Dari merancang struktur database sampai merapikan tampilan di layar HP dan desktop.
             </p>
           </div>
+
+          {/* Scannable 4-Section Jump Strip for /tentang so visitors immediately grasp page structure */}
+          {standalone && (
+            <nav
+              aria-label="Daftar isi halaman Tentang"
+              className="mt-6 flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-x-6 gap-y-1"
+            >
+              {ABOUT_JUMP_LINKS.map((item) => (
+                <button
+                  key={item.target}
+                  type="button"
+                  onClick={() => scrollToTarget(item.target, { offset: -72, duration: 0.9 })}
+                  className="min-h-[44px] inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--accent-text)] whitespace-nowrap shrink-0 transition-colors"
+                >
+                  <span className="font-mono text-[11px] text-[var(--accent-text)]">
+                    {item.code}
+                  </span>
+                  <span>{item.label}</span>
+                </button>
+              ))}
+            </nav>
+          )}
         </div>
 
-        {/* Editorial Split: Compact Identity Dossier (left 4) + Narrative Bio & Principles (right 8) */}
+        {/* Editorial Split: Open Identity Column (left 4) + Narrative Bio & Principles (right 8) */}
         <HairlineDraw onMount={standalone} />
-        <div className="pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Sticky High-Contrast Inverted Identity Spec Card */}
-          <Reveal className="lg:col-span-4 min-w-0 lg:sticky lg:top-24">
-            <div className="rounded-2xl bg-[var(--surface-invert)] text-[var(--ink-on-invert)] p-5 sm:p-7">
-              {/* Transparent Cutout Portrait Header (no box background behind photo) */}
-              <div className="flex items-end gap-3.5 pb-4 border-b border-[var(--border-invert)]">
+        <div className="pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Left Sticky Open Editorial Identity Column (Zero heavy inverted box) */}
+          <Reveal className="lg:col-span-4 min-w-0 lg:sticky lg:top-24 lg:border-r lg:border-[var(--border-subtle)] lg:pr-8">
+            <div>
+              {/* Transparent Cutout Portrait Header */}
+              <div className="flex items-end gap-3.5 pb-5 border-b border-[var(--border-subtle)]">
                 <div className="w-16 h-20 shrink-0 overflow-hidden flex items-end justify-center">
                   <img
                     src={PROFILE.photo}
@@ -86,33 +117,33 @@ export function About({ standalone = false }) {
                   />
                 </div>
                 <div className="min-w-0">
-                  <p className="font-display text-base font-bold text-[var(--ink-on-invert)] leading-snug truncate">
+                  <p className="font-display text-base font-bold text-[var(--ink-primary)] leading-snug truncate">
                     {PROFILE.shortName}
                   </p>
-                  <p className="text-xs text-[var(--ink-on-invert-secondary)] truncate">
+                  <p className="text-xs text-[var(--ink-secondary)] truncate">
                     {PROFILE.major} · {PROFILE.semester}
                   </p>
-                  <span className="mt-1 inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--accent-on-invert)] font-semibold">
+                  <span className="mt-1 inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--accent-text)] font-semibold">
                     <span
-                      className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--accent-on-invert)]"
+                      className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--status-success)]"
                       aria-hidden="true"
                     />
                     <span>Terbuka Magang</span>
                   </span>
                 </div>
               </div>
-              <dl className="grid grid-cols-2 lg:grid-cols-1 gap-x-4 gap-y-3 pt-3.5 lg:pt-0 lg:gap-0 lg:divide-y lg:divide-[var(--border-invert)]">
+              <dl className="grid grid-cols-2 lg:grid-cols-1 gap-x-4 gap-y-3 pt-4 lg:pt-0 lg:gap-0 lg:divide-y lg:divide-[var(--border-subtle)]">
                 {IDENTITY_DOSSIER.map((row) => (
                   <div
                     key={row.label}
                     className={`${
                       row.fullWidth ? 'col-span-2 lg:col-span-1' : 'min-w-0'
-                    } lg:py-3 lg:first:pt-3.5 lg:last:pb-0`}
+                    } lg:py-3 lg:first:pt-4 lg:last:pb-0`}
                   >
-                    <dt className="text-[11px] sm:text-xs text-[var(--ink-on-invert-muted)]">
+                    <dt className="text-[11px] sm:text-xs font-mono text-[var(--ink-muted)]">
                       {row.label}
                     </dt>
-                    <dd className="mt-0.5 text-xs sm:text-sm font-medium text-[var(--ink-on-invert)] leading-snug">
+                    <dd className="mt-0.5 text-xs sm:text-sm font-medium text-[var(--ink-primary)] leading-snug">
                       {row.value}
                     </dd>
                   </div>

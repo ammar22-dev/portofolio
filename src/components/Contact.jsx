@@ -4,6 +4,7 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Loader2,
   Mail,
   MessageCircle,
   RotateCcw,
@@ -13,10 +14,11 @@ import {
 import { toast } from 'sonner';
 import { useRouter } from '../context/useRouter';
 import { PROFILE, PROJECTS } from '../data/portfolioData';
+import { GsapStaggerGroup } from './GsapEffects';
 const LocationGlobe3D = lazy(() =>
   import('./LocationGlobe3D').then((m) => ({ default: m.LocationGlobe3D }))
 );
-import { HairlineDraw, MaskLine, SpotlightCard } from './MotionPrimitives';
+import { HairlineDraw, MagneticAction, MaskLine } from './MotionPrimitives';
 import { Reveal } from './Reveal';
 import { GithubIcon, InstagramIcon, LinkedinIcon } from './SocialIcons';
 
@@ -36,9 +38,9 @@ const FIELD_LIMITS = {
 };
 
 const TOPIC_PRESETS = [
-  'Kesempatan Magang Web Developer',
-  'Diskusi Proyek Aplikasi Web',
-  'Kolaborasi Pengembangan Sistem',
+  { label: 'Magang', value: 'Kesempatan Magang Web Developer' },
+  { label: 'Proyek Web', value: 'Diskusi Proyek Aplikasi Web' },
+  { label: 'Kolaborasi', value: 'Kolaborasi Pengembangan Sistem' },
 ];
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -96,7 +98,9 @@ export function Contact({ standalone = false }) {
     return { ...INITIAL_FORM, ...buildProjectDemoPrefill(requestedProject) };
   });
   const [errors, setErrors] = useState({});
+  const [sending, setSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [deliveryStatus, setDeliveryStatus] = useState('idle'); // 'idle' | 'sent' | 'fallback'
   const [lastPayload, setLastPayload] = useState(null);
   const [copyStatus, setCopyStatus] = useState('idle');
   const [messageCopyStatus, setMessageCopyStatus] = useState('idle');
@@ -213,8 +217,64 @@ export function Contact({ standalone = false }) {
     navigate('/kontak');
   };
 
-  const handleSubmit = (e) => {
+  const dispatchDirectDelivery = async (safePayload) => {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+
+    try {
+      const web3FormsKey = import.meta.env.VITE_WEB3FORMS_KEY;
+
+      if (web3FormsKey) {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            access_key: web3FormsKey,
+            name: safePayload.name,
+            email: safePayload.email,
+            subject: safePayload.subject,
+            message: safePayload.message,
+            from_name: 'Portofolio Mohammad Ammar',
+          }),
+          signal: controller.signal,
+        });
+        const data = await res.json().catch(() => ({}));
+        return Boolean(res.ok && data?.success);
+      }
+
+      const res = await fetch(`https://formsubmit.co/ajax/${PROFILE.links.email}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: safePayload.name,
+          email: safePayload.email,
+          _subject: `[Portofolio] ${safePayload.subject}`,
+          message: safePayload.message,
+          _template: 'table',
+          _captcha: 'false',
+          _honey: '',
+        }),
+        signal: controller.signal,
+      });
+
+      const data = await res.json().catch(() => ({}));
+      return Boolean(res.ok && (data?.success === 'true' || data?.success === true));
+    } catch {
+      return false;
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (sending) return;
 
     if (form.website.trim() !== '') {
       setForm(INITIAL_FORM);
@@ -235,14 +295,43 @@ export function Contact({ standalone = false }) {
       projectName: requestedProject?.name || null,
     };
 
+    setSending(true);
+    setErrors({});
+
+    const delivered = await dispatchDirectDelivery(safePayload);
+
+    setSending(false);
     setLastPayload(safePayload);
     setSubmitted(true);
     setMessageCopyStatus('idle');
-    setErrors({});
     setForm(INITIAL_FORM);
-    toast.success('Draft pesan siap dikirim', {
-      description: 'Pilih kirim via Email, WhatsApp, atau salin teks pesan.',
-    });
+
+    if (delivered) {
+      setDeliveryStatus('sent');
+      toast.success('Pesan terkirim langsung ke inbox Ammar', {
+        description: `Balasan akan dikirim ke ${safePayload.email}.`,
+      });
+    } else {
+      setDeliveryStatus('fallback');
+      toast.info('Kirim otomatis belum merespons', {
+        description: 'Pesan sudah disiapkan. Pilih kirim lewat Email, WhatsApp, atau salin teks.',
+      });
+    }
+  };
+
+  const handleRetryDirectSend = async () => {
+    if (!lastPayload || sending) return;
+    setSending(true);
+    const delivered = await dispatchDirectDelivery(lastPayload);
+    setSending(false);
+    if (delivered) {
+      setDeliveryStatus('sent');
+      toast.success('Pesan berhasil terkirim ke inbox Ammar');
+    } else {
+      toast.error('Masih belum dapat mengirim otomatis', {
+        description: 'Gunakan tombol WhatsApp, Email, atau Salin Teks di bawah.',
+      });
+    }
   };
 
   const handleCopyEmail = async () => {
@@ -427,7 +516,13 @@ export function Contact({ standalone = false }) {
                 </span>
               </div>
 
-              <ul className="divide-y divide-[var(--border-subtle)] border-b border-[var(--border-subtle)]">
+              <GsapStaggerGroup
+                as="ul"
+                x={-14}
+                y={0}
+                stagger={0.06}
+                className="divide-y divide-[var(--border-subtle)] border-b border-[var(--border-subtle)]"
+              >
                 {channels.map((channel) => {
                   const Icon = channel.icon;
                   return (
@@ -439,14 +534,12 @@ export function Contact({ standalone = false }) {
                         href={channel.href}
                         target={channel.external ? '_blank' : undefined}
                         rel={channel.external ? 'noopener noreferrer' : undefined}
-                        className="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1 group min-h-[44px] py-1 rounded-lg active:opacity-80"
+                        className="flex items-center gap-3.5 min-w-0 flex-1 group min-h-[44px] py-1 rounded-lg active:opacity-80"
                       >
-                        <div className="w-11 h-11 rounded-xl bg-[var(--surface-band)] border border-transparent group-hover:border-[var(--accent-primary)] flex items-center justify-center shrink-0 transition-colors duration-150">
-                          <Icon
-                            className="w-4 h-4 text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)] transition-colors"
-                            aria-hidden="true"
-                          />
-                        </div>
+                        <Icon
+                          className="w-4 h-4 text-[var(--ink-secondary)] group-hover:text-[var(--accent-text)] transition-colors shrink-0"
+                          aria-hidden="true"
+                        />
                         <div className="min-w-0">
                           <p className="text-xs text-[var(--ink-muted)]">
                             {channel.label}
@@ -463,7 +556,7 @@ export function Contact({ standalone = false }) {
                           onClick={handleCopyEmail}
                           data-cursor="Salin Email"
                           aria-label="Salin alamat email"
-                          className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] bg-[var(--surface-card)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] active:scale-95 transition-all duration-150 shrink-0"
+                          className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-band)] active:scale-95 transition-all duration-150 shrink-0"
                         >
                           {copyStatus === 'copied' ? (
                             <>
@@ -481,7 +574,7 @@ export function Contact({ standalone = false }) {
                     </li>
                   );
                 })}
-              </ul>
+              </GsapStaggerGroup>
 
               {copyStatus === 'error' && (
                 <p
@@ -499,15 +592,15 @@ export function Contact({ standalone = false }) {
             </div>
           </Reveal>
 
-          {/* Right Column (7 cols): Open Studio Contact Form Surface */}
-          <Reveal delay={0.05} className="lg:col-span-7 min-w-0">
-            <SpotlightCard className="bg-[var(--surface-card)] border border-[var(--border-subtle)] editorial-card rounded-2xl p-6 sm:p-8">
+          {/* Right Column (7 cols): Open Studio Contact Form (Hairline split, zero outer box) */}
+          <Reveal delay={0.05} className="lg:col-span-7 lg:border-l lg:border-[var(--border-subtle)] lg:pl-10 min-w-0">
+            <div className="py-1">
               <div className="pb-5 mb-6 border-b border-[var(--border-subtle)] flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--ink-primary)]">
                   Kirim Pesan
                 </h2>
                 <span className="font-mono text-xs text-[var(--ink-muted)]">
-                  Email · WhatsApp · Salin
+                  Kirim Langsung · WhatsApp · Email
                 </span>
               </div>
 
@@ -524,11 +617,22 @@ export function Contact({ standalone = false }) {
                     />
                     <div className="min-w-0">
                       <h3 className="font-display text-lg font-semibold text-[var(--ink-primary)]">
-                        Pesan Siap Dikirim
+                        {deliveryStatus === 'sent'
+                          ? 'Pesan Terkirim Langsung'
+                          : 'Pesan Siap Dikirim Manual'}
                       </h3>
                       <p className="mt-1.5 text-sm text-[var(--ink-secondary)] leading-relaxed">
-                        Terima kasih, <span className="text-[var(--ink-primary)] font-medium">{lastPayload.name}</span>.
-                        Pesan sudah siap. Pilih mau langsung kirim lewat Email, WhatsApp, atau salin teksnya.
+                        {deliveryStatus === 'sent' ? (
+                          <>
+                            Terima kasih, <span className="text-[var(--ink-primary)] font-medium">{lastPayload.name}</span>.
+                            Pesan kamu sudah masuk ke inbox <span className="font-mono text-[var(--ink-primary)]">{PROFILE.links.email}</span>. Jika butuh respons lebih cepat, kamu juga bisa lanjut lewat WhatsApp.
+                          </>
+                        ) : (
+                          <>
+                            Terima kasih, <span className="text-[var(--ink-primary)] font-medium">{lastPayload.name}</span>.
+                            Pengiriman otomatis sedang tidak tersedia, tapi pesanmu aman. Pilih kirim lewat Email, WhatsApp, atau salin teks di bawah.
+                          </>
+                        )}
                       </p>
                     </div>
                   </div>
@@ -546,12 +650,31 @@ export function Contact({ standalone = false }) {
                   </div>
 
                   <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
+                    {deliveryStatus === 'fallback' && (
+                      <button
+                        type="button"
+                        disabled={sending}
+                        onClick={handleRetryDirectSend}
+                        className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] disabled:opacity-60 active:scale-[0.98] transition-all duration-150"
+                      >
+                        {sending ? (
+                          <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
+                        ) : (
+                          <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        )}
+                        <span>{sending ? 'Mengirim...' : 'Coba Kirim Lagi'}</span>
+                      </button>
+                    )}
                     <a
                       href={mailtoDispatchHref}
-                      className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.98] transition-all duration-150"
+                      className={`w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold active:scale-[0.98] transition-all duration-150 ${
+                        deliveryStatus === 'sent'
+                          ? 'bg-[var(--surface-band)] text-[var(--ink-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+                          : 'bg-[var(--surface-invert)] text-[var(--ink-on-invert)] hover:opacity-90'
+                      }`}
                     >
                       <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>Buka di Aplikasi Email</span>
+                      <span>Buka Aplikasi Email</span>
                     </a>
                     <a
                       href={whatsappDispatchHref}
@@ -737,7 +860,7 @@ export function Contact({ standalone = false }) {
                     </div>
                   </div>
 
-                  {/* Subject with Quick Topic Presets */}
+                  {/* Subject with Clean Inline Quick-Pick Strip Underneath */}
                   <div>
                     <label
                       htmlFor="contact-subject"
@@ -745,39 +868,6 @@ export function Contact({ standalone = false }) {
                     >
                       Subjek
                     </label>
-                    <div
-                      role="group"
-                      aria-label="Pilihan topik cepat"
-                      className="flex flex-wrap items-center gap-2 mb-2.5"
-                    >
-                      {TOPIC_PRESETS.map((topic) => {
-                        const isSelected = form.subject.trim() === topic;
-                        return (
-                          <button
-                            key={topic}
-                            type="button"
-                            aria-pressed={isSelected}
-                            onClick={() => {
-                              setForm((prev) => ({ ...prev, subject: topic }));
-                              if (errors.subject) {
-                                setErrors((prev) => {
-                                  const copy = { ...prev };
-                                  delete copy.subject;
-                                  return copy;
-                                });
-                              }
-                            }}
-                            className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors duration-150 active:scale-[0.98] ${
-                              isSelected
-                                ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)] font-semibold'
-                                : 'bg-[var(--surface-band)] text-[var(--ink-secondary)] border-[var(--border-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
-                            }`}
-                          >
-                            {topic}
-                          </button>
-                        );
-                      })}
-                    </div>
                     <input
                       id="contact-subject"
                       name="subject"
@@ -787,11 +877,47 @@ export function Contact({ standalone = false }) {
                       onChange={handleChange('subject')}
                       aria-invalid={Boolean(errors.subject)}
                       aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
-                      placeholder="Atau tulis subjek pesan Anda sendiri"
+                      placeholder="Contoh: Kesempatan Magang Web Developer"
                       className={`${inputBaseClass} ${
                         errors.subject ? 'border-[var(--status-error)]' : 'border-[var(--border-subtle)]'
                       }`}
                     />
+                    <div
+                      role="group"
+                      aria-label="Isi subjek cepat"
+                      className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs"
+                    >
+                      <span className="font-mono text-[11px] text-[var(--ink-muted)]">
+                        Isi cepat:
+                      </span>
+                      {TOPIC_PRESETS.map((topic) => {
+                        const isSelected = form.subject.trim() === topic.value;
+                        return (
+                          <button
+                            key={topic.label}
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() => {
+                              setForm((prev) => ({ ...prev, subject: topic.value }));
+                              if (errors.subject) {
+                                setErrors((prev) => {
+                                  const copy = { ...prev };
+                                  delete copy.subject;
+                                  return copy;
+                                });
+                              }
+                            }}
+                            className={`min-h-[44px] py-1 font-medium underline-offset-4 transition-colors duration-150 ${
+                              isSelected
+                                ? 'text-[var(--accent-text)] underline'
+                                : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline'
+                            }`}
+                          >
+                            {topic.label}
+                          </button>
+                        );
+                      })}
+                    </div>
                     {errors.subject && (
                       <p
                         id="contact-subject-error"
@@ -850,20 +976,28 @@ export function Contact({ standalone = false }) {
                   {/* Submit Button */}
                   <div className="pt-2 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3.5 sm:gap-4">
                     <p className="text-xs text-[var(--ink-muted)] max-w-sm leading-relaxed">
-                      Setelah diisi, kamu bisa langsung kirim lewat Email, WhatsApp, atau salin teksnya.
+                      Pesan dikirim langsung ke email saya, dengan opsi cadangan WhatsApp dan salin teks.
                     </p>
-                    <button
-                      type="submit"
-                      data-cursor="Siapkan Pesan ↗"
-                      className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.98] transition-all duration-150 shrink-0"
-                    >
-                      <Send className="w-4 h-4" aria-hidden="true" />
-                      <span>Siapkan Pesan</span>
-                    </button>
+                    <MagneticAction className="w-full sm:w-auto shrink-0">
+                      <button
+                        type="submit"
+                        disabled={sending}
+                        aria-busy={sending}
+                        data-cursor={sending ? 'Mengirim...' : 'Kirim Pesan ↗'}
+                        className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] disabled:opacity-65 active:scale-[0.98] transition-all duration-150"
+                      >
+                        {sending ? (
+                          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Send className="w-4 h-4" aria-hidden="true" />
+                        )}
+                        <span>{sending ? 'Mengirim Pesan...' : 'Kirim Pesan'}</span>
+                      </button>
+                    </MagneticAction>
                   </div>
                 </form>
               )}
-            </SpotlightCard>
+            </div>
           </Reveal>
         </div>
       </div>

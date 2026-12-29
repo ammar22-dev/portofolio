@@ -8,10 +8,13 @@
           ? 'light'
           : 'dark';
     var savedAccent = window.localStorage.getItem('portfolio-accent');
+    var validAccents = ['emerald', 'cobalt', 'amber', 'rose', 'indigo'];
     var accent =
-      savedAccent === 'emerald' || savedAccent === 'amber' || savedAccent === 'cyan'
-        ? savedAccent
-        : 'emerald';
+      savedAccent === 'cyan'
+        ? 'cobalt'
+        : validAccents.indexOf(savedAccent) !== -1
+          ? savedAccent
+          : 'emerald';
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.accent = accent;
     document.documentElement.style.colorScheme = theme;

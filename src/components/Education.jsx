@@ -135,12 +135,12 @@ export function Education() {
             </div>
           </div>
 
-          {/* Right 7 cols: Open Segmented Tab Bar + Clean Surface Panel */}
-          <div className="md:col-span-7 min-w-0 space-y-4">
+          {/* Right 7 cols: Open Editorial Segmented Tabs + Direct-on-Canvas Timeline */}
+          <div className="md:col-span-7 md:border-l md:border-[var(--border-subtle)] md:pl-8 min-w-0 space-y-6">
             <div
               role="tablist"
               aria-label="Kategori pengalaman dan kredensial"
-              className="inline-flex max-w-full flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap gap-1 p-1 rounded-xl bg-[var(--surface-band)]"
+              className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap gap-x-5 gap-y-1 border-b border-[var(--border-subtle)]"
             >
               {visibleRecords.map((record, idx) => {
                 const Icon = RECORD_ICONS[record.id] || FolderGit2;
@@ -159,39 +159,39 @@ export function Education() {
                     tabIndex={isSelected ? 0 : -1}
                     onClick={() => setActiveTabId(record.id)}
                     onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                    className={`relative isolate flex items-center gap-2 px-4 min-h-[44px] py-2 rounded-lg text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 active:scale-[0.98] ${
+                    className={`relative flex items-center gap-2 min-h-[44px] py-2 text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 ${
                       isSelected
                         ? 'text-[var(--ink-primary)] font-semibold'
-                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                        : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
-                    {isSelected && (
-                      <motion.span
-                        layoutId="education-tab-pill"
-                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                        aria-hidden="true"
-                        className="absolute inset-0 z-0 rounded-lg bg-[var(--surface-card)] editorial-card"
-                      />
-                    )}
                     <Icon
-                      className={`relative z-10 w-3.5 h-3.5 shrink-0 ${
+                      className={`w-3.5 h-3.5 shrink-0 ${
                         isSelected ? 'text-[var(--accent-text)]' : 'text-[var(--ink-muted)]'
                       }`}
                       aria-hidden="true"
                     />
-                    <span className="relative z-10">{record.label}</span>
+                    <span>{record.label}</span>
+                    {isSelected && (
+                      <motion.span
+                        layoutId="edu-tab-underline"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent-primary)] rounded-full"
+                      />
+                    )}
                   </button>
                 );
               })}
             </div>
 
-            {/* Active Panel Content (Open Surface, Less Boxy Chrome) */}
+            {/* Active Panel Content (Open directly on page canvas, zero outer box) */}
             <div
               ref={timelineRef}
               role="tabpanel"
               id={`panel-${activeRecord.id}`}
               aria-labelledby={`tab-${activeRecord.id}`}
-              className="rounded-2xl bg-[var(--surface-card)] editorial-card p-6 sm:p-8"
+              className="pt-1"
             >
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -254,16 +254,9 @@ export function Education() {
                               {entry.description}
                             </p>
                             {entry.tags && entry.tags.length > 0 && (
-                              <div className="mt-3.5 flex flex-wrap gap-1.5">
-                                {entry.tags.map((tag) => (
-                                  <span
-                                    key={tag}
-                                    className="px-2.5 py-0.5 rounded-md text-xs font-mono text-[var(--ink-tag)] bg-[var(--surface-band)] border border-[var(--border-subtle)]"
-                                  >
-                                    {tag}
-                                  </span>
-                                ))}
-                              </div>
+                              <p className="mt-3 font-mono text-xs text-[var(--ink-muted)]">
+                                {entry.tags.join(' · ')}
+                              </p>
                             )}
                           </div>
                         ))}

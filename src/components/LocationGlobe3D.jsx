@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { Pause, Play } from 'lucide-react';
 import { useTheme } from '../context/useTheme';
+import { getAccentPalette } from '../data/accentPalettes';
 
 // Lamongan, East Java, Indonesia coordinates
 const LAMONGAN_LAT = -7.12;
@@ -22,22 +23,9 @@ function latLonToVector3(latDeg, lonDeg, radius) {
  * Designed for the inverted Availability Card on /kontak (shares async Three.js chunk).
  * Supports pointer drag rotation, manual pause control (R-39), and WebGL fallback.
  */
-const GLOBE_PIN_COLORS = {
-  dark: {
-    emerald: 0x0a6e4a,
-    amber: 0x9a5504,
-    cyan: 0x0369a1,
-  },
-  light: {
-    emerald: 0x6fa8ff,
-    amber: 0xfbbf24,
-    cyan: 0x38bdf8,
-  },
-};
-
 function resolvePinColor(theme, accent) {
-  const group = GLOBE_PIN_COLORS[theme === 'light' ? 'light' : 'dark'];
-  return group[accent] || group.emerald;
+  const pal = getAccentPalette(accent);
+  return pal.globePin[theme === 'light' ? 'light' : 'dark'];
 }
 
 export function LocationGlobe3D() {

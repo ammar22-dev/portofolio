@@ -12,7 +12,6 @@ import { useSmoothScroll } from '../context/useSmoothScroll';
 import { useTheme } from '../context/useTheme';
 import { PROCESS_STEPS, PROJECTS, TECH_STACK } from '../data/portfolioData';
 import { GsapStaggerGroup } from './GsapEffects';
-import { SpotlightCard } from './MotionPrimitives';
 import { ProgressiveImage } from './ProgressiveImage';
 import { TechIcon } from './TechIcons';
 
@@ -45,13 +44,14 @@ function InspectorBody({
   matchedProjects,
   matchedStages,
   onSelectProject,
+  theme,
 }) {
   return (
     <div className="space-y-5">
-      {/* Selected Tool Identity */}
+      {/* Selected Tool Identity (Always preserves authentic original brand logo colors) */}
       <div className="flex items-center gap-3.5">
-        <div className="w-12 h-12 rounded-xl bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center shrink-0">
-          <TechIcon name={activeTool.icon} className="w-6 h-6" />
+        <div className="w-12 h-12 rounded-xl bg-[var(--surface-band)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0">
+          <TechIcon name={activeTool.icon} colored theme={theme} className="w-6 h-6" />
         </div>
         <div className="min-w-0">
           <h3 className="font-display text-xl font-bold text-[var(--ink-primary)] leading-tight">
@@ -76,23 +76,23 @@ function InspectorBody({
         </div>
 
         {matchedProjects.length > 0 ? (
-          <div className="space-y-2.5">
+          <div className="divide-y divide-[var(--border-subtle)]">
             {matchedProjects.map((project) => (
               <button
                 key={project.id}
                 type="button"
                 data-cursor="Buka Studi Kasus ↗"
                 onClick={() => onSelectProject?.(project)}
-                className="group w-full text-left p-2.5 rounded-xl bg-[var(--surface-band)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] active:scale-[0.99] transition-all duration-150 flex items-center gap-3"
+                className="group w-full text-left py-3 first:pt-1 last:pb-0 transition-colors duration-150 flex items-center gap-3.5"
               >
-                <div className="w-16 shrink-0 overflow-hidden rounded-md border border-[var(--border-subtle)] bg-[var(--surface-ground)] aspect-[1024/486]">
+                <div className="w-16 shrink-0 overflow-hidden rounded-md bg-[var(--surface-band)] aspect-[1024/486]">
                   <ProgressiveImage
                     src={project.screenshot}
                     alt={`Pratinjau ${project.name}`}
                     width={project.imageWidth}
                     height={project.imageHeight}
                     loading="lazy"
-                    className="w-full h-full object-cover block"
+                    className="w-full h-full object-cover block transition-transform duration-200 group-hover:scale-105"
                   />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -111,7 +111,7 @@ function InspectorBody({
             ))}
           </div>
         ) : (
-          <p className="p-3.5 rounded-xl bg-[var(--surface-band)] border border-[var(--border-subtle)] text-xs text-[var(--ink-secondary)] leading-relaxed">
+          <p className="text-xs text-[var(--ink-secondary)] leading-relaxed">
             Perangkat ini dipakai pada portofolio web ini atau sebagai perangkat harian dalam alur pengembangan dan perancangan proyek.
           </p>
         )}
@@ -124,11 +124,11 @@ function InspectorBody({
             <Workflow className="w-3.5 h-3.5 text-[var(--accent-text)]" aria-hidden="true" />
             <span>Peran di Alur Kerja</span>
           </div>
-          <div className="space-y-2">
+          <div className="divide-y divide-[var(--border-subtle)]">
             {matchedStages.map((stage) => (
               <div
                 key={stage.step}
-                className="p-3 rounded-xl bg-[var(--surface-ground)] border border-[var(--border-subtle)]"
+                className="py-2.5 first:pt-0 last:pb-0"
               >
                 <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-primary)]">
                   <span className="font-mono text-[var(--accent-text)]">
@@ -319,23 +319,34 @@ export function TechExplorer({ onOpenProject, defaultTool = 'PHP', selectedToolR
 
   return (
     <div className="space-y-6">
-      {/* Category Filter Strip */}
+      {/* Category Filter Strip (Single horizontal scroll row on mobile, open underline tabs) */}
       <div
         role="group"
         aria-label="Filter kategori teknologi"
-        className="flex flex-wrap items-center gap-2"
+        className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-x-5 gap-y-1 border-b border-[var(--border-subtle)]"
       >
         <button
           type="button"
           aria-pressed={categoryFilter === 'all'}
           onClick={() => handleSelectCategory('all')}
-          className={`min-h-[44px] px-4 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-colors duration-150 active:scale-[0.98] ${
+          className={`relative min-h-[44px] py-2 text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 ${
             categoryFilter === 'all'
-              ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)] font-semibold'
-              : 'bg-[var(--surface-card)] text-[var(--ink-secondary)] border-[var(--border-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
+              ? 'text-[var(--ink-primary)] font-semibold'
+              : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
           }`}
         >
-          Semua ({ALL_TOOLS.length})
+          Semua{' '}
+          <span className="font-mono text-xs text-[var(--ink-muted)]">
+            ({ALL_TOOLS.length})
+          </span>
+          {categoryFilter === 'all' && (
+            <motion.span
+              layoutId="tech-cat-underline"
+              transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent-primary)] rounded-full"
+            />
+          )}
         </button>
         {TECH_STACK.map((group) => {
           const isSelected = categoryFilter === group.id;
@@ -345,57 +356,58 @@ export function TechExplorer({ onOpenProject, defaultTool = 'PHP', selectedToolR
               type="button"
               aria-pressed={isSelected}
               onClick={() => handleSelectCategory(group.id)}
-              className={`min-h-[44px] px-4 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-colors duration-150 active:scale-[0.98] ${
+              className={`relative min-h-[44px] py-2 text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 ${
                 isSelected
-                  ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)] font-semibold'
-                  : 'bg-[var(--surface-card)] text-[var(--ink-secondary)] border-[var(--border-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
+                  ? 'text-[var(--ink-primary)] font-semibold'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
               }`}
             >
               {group.category}{' '}
-              <span
-                className={`font-mono text-xs ${
-                  isSelected ? 'text-[var(--accent-on-primary)]/85' : 'text-[var(--ink-muted)]'
-                }`}
-              >
+              <span className="font-mono text-xs text-[var(--ink-muted)]">
                 ({group.items.length})
               </span>
+              {isSelected && (
+                <motion.span
+                  layoutId="tech-cat-underline"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent-primary)] rounded-full"
+                />
+              )}
             </button>
           );
         })}
       </div>
 
-      {/* Mobile & Tablet (< lg) Compact Live Selection Bar: Immediate feedback + 1-tap sheet trigger */}
+      {/* Mobile & Tablet (< lg) Slim Open Editorial Inspector Bar (Zero heavy box) */}
       <div className="lg:hidden">
         <button
           type="button"
           onClick={() => setMobileSheetOpen(true)}
           aria-label={`Buka detail penerapan ${activeTool.name} (${proofSummaryLabel})`}
-          className="w-full min-h-[60px] p-3.5 rounded-2xl bg-[var(--surface-invert)] text-[var(--ink-on-invert)] border border-[var(--border-invert)] active:scale-[0.99] transition-transform duration-150 flex items-center justify-between gap-3 text-left"
+          className="w-full min-h-[52px] py-2.5 border-b border-[var(--border-subtle)] active:opacity-80 transition-opacity flex items-center justify-between gap-3 text-left"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <span className="w-10 h-10 rounded-xl bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center shrink-0">
-              <TechIcon name={activeTool.icon} className="w-5 h-5" />
-            </span>
+            <TechIcon
+              name={activeTool.icon}
+              colored
+              theme={theme}
+              className="w-5 h-5 shrink-0"
+            />
             <div className="min-w-0">
-              <p className="font-mono text-[11px] text-[var(--accent-on-invert)] font-semibold leading-none">
-                Terpilih · {activeTool.category}
-              </p>
-              <p className="mt-1 font-display text-sm sm:text-base font-bold text-[var(--ink-on-invert)] leading-tight truncate">
-                {activeTool.name}
-              </p>
-              <p className="mt-0.5 text-xs text-[var(--ink-on-invert-secondary)] truncate">
-                {proofSummaryLabel}
+              <p className="font-display text-sm font-bold text-[var(--ink-primary)] leading-tight truncate">
+                {activeTool.name}{' '}
+                <span className="font-mono text-xs font-normal text-[var(--ink-muted)]">
+                  · {proofSummaryLabel}
+                </span>
               </p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] shrink-0">
-            <span>Lihat Bukti</span>
+          <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[var(--accent-text)] shrink-0">
+            <span>Detail</span>
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
           </span>
         </button>
-        <p className="mt-2 text-xs text-[var(--ink-muted)]">
-          Ketuk teknologi di bawah untuk langsung melihat proyek dan penggunaannya.
-        </p>
       </div>
 
       {/* 2-Column Scannable 1-Screen Workbench */}
@@ -434,31 +446,35 @@ export function TechExplorer({ onOpenProject, defaultTool = 'PHP', selectedToolR
                       type="button"
                       aria-pressed={isActive}
                       onClick={() => handleSelectTool(tech.name)}
-                      className={`group inline-flex items-center gap-2.5 min-h-[46px] px-3.5 py-2 rounded-xl border transition-all duration-150 active:scale-[0.98] ${
+                      className={`group relative isolate inline-flex items-center gap-2.5 min-h-[44px] px-3 py-1.5 rounded-full transition-colors duration-150 active:scale-[0.98] ${
                         isActive
-                          ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)] font-semibold'
-                          : 'bg-[var(--surface-card)] text-[var(--ink-primary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)]'
+                          ? 'text-[var(--ink-primary)] font-semibold'
+                          : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-band)]/70'
                       }`}
                     >
+                      {isActive && (
+                        <motion.span
+                          layoutId="tech-active-pill"
+                          transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                          aria-hidden="true"
+                          className="absolute inset-0 z-0 rounded-full bg-[var(--surface-band)] ring-1 ring-[var(--accent-primary)]"
+                        />
+                      )}
                       <TechIcon
                         name={tech.icon}
-                        colored={!isActive}
+                        colored
                         theme={theme}
-                        className={`w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-110 ${
-                          isActive
-                            ? 'text-[var(--accent-on-primary)]'
-                            : ''
-                        }`}
+                        className="relative z-10 w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-110"
                       />
-                      <span className="text-sm leading-none whitespace-nowrap">
+                      <span className="relative z-10 text-sm leading-none whitespace-nowrap">
                         {tech.name}
                       </span>
                       {projectCount > 0 && (
                         <span
-                          className={`font-mono text-[11px] leading-none px-1.5 py-0.5 rounded ${
+                          className={`relative z-10 font-mono text-[11px] leading-none ${
                             isActive
-                              ? 'bg-[var(--accent-on-primary)]/15 text-[var(--accent-on-primary)]'
-                              : 'bg-[var(--surface-band)] text-[var(--ink-muted)]'
+                              ? 'text-[var(--accent-text)] font-semibold'
+                              : 'text-[var(--ink-muted)]'
                           }`}
                         >
                           {projectCount}
@@ -472,38 +488,34 @@ export function TechExplorer({ onOpenProject, defaultTool = 'PHP', selectedToolR
           ))}
         </div>
 
-        {/* Right (5 cols, Desktop lg+): Sticky Live Proof Inspector */}
-        <div className="hidden lg:block lg:col-span-5 lg:sticky lg:top-28 min-w-0">
-          <SpotlightCard className="rounded-2xl bg-[var(--surface-card)] border border-[var(--border-subtle)] editorial-card overflow-hidden">
-            {/* Inspector Header */}
-            <div className="px-5 py-4 bg-[var(--surface-band)] border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
-              <span className="font-mono text-xs text-[var(--accent-text)] font-semibold">
-                Detail Teknologi
-              </span>
-              <span className="font-mono text-xs text-[var(--ink-muted)]">
-                {activeTool.categoryCode} · {activeTool.category}
-              </span>
-            </div>
+        {/* Right (5 cols, Desktop lg+): Open Editorial Vertical Sticky Inspector (Hairline divider, zero outer box) */}
+        <div className="hidden lg:block lg:col-span-5 lg:sticky lg:top-28 lg:border-l lg:border-[var(--border-subtle)] lg:pl-8 min-w-0">
+          <div className="pb-4 mb-5 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
+            <span className="font-mono text-xs text-[var(--accent-text)] font-semibold">
+              Detail Teknologi
+            </span>
+            <span className="font-mono text-xs text-[var(--ink-muted)]">
+              {activeTool.categoryCode} · {activeTool.category}
+            </span>
+          </div>
 
-            <div className="p-5 sm:p-6">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeTool.name}
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16, ease: 'easeOut' }}
-                >
-                  <InspectorBody
-                    activeTool={activeTool}
-                    matchedProjects={matchedProjects}
-                    matchedStages={matchedStages}
-                    onSelectProject={onOpenProject}
-                  />
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </SpotlightCard>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTool.name}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
+            >
+              <InspectorBody
+                activeTool={activeTool}
+                matchedProjects={matchedProjects}
+                matchedStages={matchedStages}
+                onSelectProject={onOpenProject}
+                theme={theme}
+              />
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
 
@@ -597,6 +609,7 @@ export function TechExplorer({ onOpenProject, defaultTool = 'PHP', selectedToolR
                       matchedProjects={matchedProjects}
                       matchedStages={matchedStages}
                       onSelectProject={handleProjectFromSheet}
+                      theme={theme}
                     />
                   </motion.div>
                 </AnimatePresence>
