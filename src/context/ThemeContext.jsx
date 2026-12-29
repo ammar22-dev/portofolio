@@ -3,6 +3,19 @@ import { flushSync } from 'react-dom';
 import { ThemeContext } from './useTheme';
 
 const THEME_STORAGE_KEY = 'portfolio-theme';
+const ACCENT_STORAGE_KEY = 'portfolio-accent';
+const VALID_ACCENTS = ['emerald', 'amber', 'cyan'];
+
+function getInitialAccent() {
+  if (typeof window === 'undefined') return 'emerald';
+  try {
+    const saved = window.localStorage.getItem(ACCENT_STORAGE_KEY);
+    if (VALID_ACCENTS.includes(saved)) return saved;
+  } catch {
+    // Ignore storage access errors
+  }
+  return 'emerald';
+}
 
 function getInitialTheme() {
   if (typeof window === 'undefined') return 'dark';
@@ -63,15 +76,46 @@ function resolveOrigin(eventOrOrigin) {
 
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(getInitialTheme);
+  const [accent, setAccentState] = useState(getInitialAccent);
+  const [blueprint, setBlueprint] = useState(false);
 
   useEffect(() => {
     applyThemeToDom(theme);
   }, [theme]);
 
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.accent = accent;
+    try {
+      window.localStorage.setItem(ACCENT_STORAGE_KEY, accent);
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [accent]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (blueprint) {
+      root.dataset.blueprint = 'true';
+    } else {
+      delete root.dataset.blueprint;
+    }
+  }, [blueprint]);
+
   const setTheme = useCallback((next) => {
     if (next === 'light' || next === 'dark') {
       setThemeState(next);
     }
+  }, []);
+
+  const setAccent = useCallback((next) => {
+    if (VALID_ACCENTS.includes(next)) {
+      setAccentState(next);
+    }
+  }, []);
+
+  const toggleBlueprint = useCallback(() => {
+    setBlueprint((prev) => !prev);
   }, []);
 
   const toggleTheme = useCallback(
@@ -127,7 +171,18 @@ export function ThemeProvider({ children }) {
   );
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider
+      value={{
+        theme,
+        setTheme,
+        toggleTheme,
+        accent,
+        setAccent,
+        blueprint,
+        setBlueprint,
+        toggleBlueprint,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );

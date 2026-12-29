@@ -1,6 +1,15 @@
 import { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, ExternalLink, Lock, RotateCcw } from 'lucide-react';
+import {
+  ArrowUpRight,
+  ExternalLink,
+  Layers,
+  LayoutGrid,
+  Lock,
+  RotateCcw,
+  ShieldCheck,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { useRouter } from '../context/useRouter';
 import { PROJECT_CATEGORIES, PROJECTS } from '../data/portfolioData';
 import { AppWindowFrame } from './AppWindowFrame';
@@ -17,12 +26,14 @@ const UNIQUE_STACKS = Array.from(
   new Set(PROJECTS.flatMap((project) => project.stack))
 );
 
-const MAX_INLINE_SHOTS = 4;
+const MAX_INLINE_SHOTS = 3;
 
 export function Projects({ standalone = false }) {
   const { openProject } = useRouter();
   const [selectedCategory, setSelectedCategory] = useState('Semua');
   const [selectedTech, setSelectedTech] = useState('Semua');
+  const [stackFilterOpen, setStackFilterOpen] = useState(false);
+  const [viewMode, setViewMode] = useState('deck');
   const [cardShotMap, setCardShotMap] = useState({});
   const prefersReducedMotion = useReducedMotion();
   const categoryTabRefs = useRef([]);
@@ -169,61 +180,127 @@ export function Projects({ standalone = false }) {
                 );
               })}
             </div>
-            <p className="font-mono text-xs text-[var(--ink-muted)]">
-              Menampilkan {filteredProjects.length} dari {PROJECTS.length} proyek · {TOTAL_SCREENSHOTS} layar
-            </p>
-          </div>
-
-          {/* Interactive Technology Filter Chips */}
-          <div
-            role="group"
-            aria-label="Filter proyek berdasarkan teknologi"
-            className="flex flex-wrap items-center gap-1.5"
-          >
-            <span className="font-mono text-xs text-[var(--ink-muted)] mr-1">
-              Stack:
-            </span>
-            <button
-              type="button"
-              aria-pressed={selectedTech === 'Semua'}
-              onClick={() => setSelectedTech('Semua')}
-              className={`min-h-[44px] px-3 py-1.5 rounded-lg font-mono text-xs border transition-colors duration-150 active:scale-[0.98] ${
-                selectedTech === 'Semua'
-                  ? 'bg-[var(--surface-invert)] text-[var(--ink-on-invert)] border-[var(--surface-invert)] font-semibold'
-                  : 'bg-[var(--surface-card)] text-[var(--ink-secondary)] border-[var(--border-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
-              }`}
-            >
-              Semua Stack
-            </button>
-            {UNIQUE_STACKS.map((tech) => {
-              const isSelected = selectedTech === tech;
-              return (
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                role="group"
+                aria-label="Pilih mode tampilan daftar proyek"
+                className="inline-flex items-center p-0.5 rounded-lg bg-[var(--surface-card)] border border-[var(--border-subtle)]"
+              >
                 <button
-                  key={tech}
                   type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => setSelectedTech(isSelected ? 'Semua' : tech)}
-                  className={`min-h-[44px] px-3 py-1.5 rounded-lg font-mono text-xs border transition-colors duration-150 active:scale-[0.98] ${
-                    isSelected
-                      ? 'bg-[var(--surface-invert)] text-[var(--ink-on-invert)] border-[var(--surface-invert)] font-semibold'
-                      : 'bg-[var(--surface-card)] text-[var(--ink-secondary)] border-[var(--border-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
+                  onClick={() => setViewMode('deck')}
+                  aria-pressed={viewMode === 'deck'}
+                  aria-label="Tampilan tumpuk (Deck)"
+                  className={`min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-md text-xs font-medium transition-colors ${
+                    viewMode === 'deck'
+                      ? 'bg-[var(--surface-invert)] text-[var(--ink-on-invert)] font-semibold'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
-                  {tech}
+                  <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Deck</span>
                 </button>
-              );
-            })}
-            {(selectedCategory !== 'Semua' || selectedTech !== 'Semua') && (
+                <button
+                  type="button"
+                  onClick={() => setViewMode('grid')}
+                  aria-pressed={viewMode === 'grid'}
+                  aria-label="Tampilan galeri (Grid)"
+                  className={`min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-md text-xs font-medium transition-colors ${
+                    viewMode === 'grid'
+                      ? 'bg-[var(--surface-invert)] text-[var(--ink-on-invert)] font-semibold'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Grid</span>
+                </button>
+              </div>
+
               <button
                 type="button"
-                onClick={resetFilters}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--accent-text)] hover:underline"
+                onClick={() => setStackFilterOpen((prev) => !prev)}
+                aria-expanded={stackFilterOpen}
+                aria-controls="projects-stack-filter"
+                className={`min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-colors duration-150 active:scale-[0.98] ${
+                  stackFilterOpen || selectedTech !== 'Semua'
+                    ? 'bg-[var(--surface-invert)] text-[var(--ink-on-invert)] border-[var(--surface-invert)] font-semibold'
+                    : 'bg-[var(--surface-card)] text-[var(--ink-secondary)] border-[var(--border-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
+                }`}
               >
-                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Reset</span>
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {selectedTech === 'Semua' ? 'Filter Stack' : `Stack: ${selectedTech}`}
+                </span>
               </button>
-            )}
+
+              {(selectedCategory !== 'Semua' || selectedTech !== 'Semua') && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--accent-text)] hover:underline"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Reset</span>
+                </button>
+              )}
+
+              <p className="font-mono text-xs text-[var(--ink-muted)] sm:ml-1">
+                {filteredProjects.length}/{PROJECTS.length} proyek · {TOTAL_SCREENSHOTS} layar
+              </p>
+            </div>
           </div>
+
+          {/* Collapsible Technology Filter Chips */}
+          <AnimatePresence initial={false}>
+            {stackFilterOpen && (
+              <motion.div
+                id="projects-stack-filter"
+                role="group"
+                aria-label="Filter proyek berdasarkan teknologi"
+                initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, height: 0 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="overflow-hidden"
+              >
+                <div className="pt-1 flex flex-wrap items-center gap-1.5">
+                  <span className="font-mono text-xs text-[var(--ink-muted)] mr-1">
+                    Teknologi:
+                  </span>
+                  <button
+                    type="button"
+                    aria-pressed={selectedTech === 'Semua'}
+                    onClick={() => setSelectedTech('Semua')}
+                    className={`min-h-[44px] px-3 py-1.5 rounded-lg font-mono text-xs border transition-colors duration-150 active:scale-[0.98] ${
+                      selectedTech === 'Semua'
+                        ? 'bg-[var(--surface-invert)] text-[var(--ink-on-invert)] border-[var(--surface-invert)] font-semibold'
+                        : 'bg-[var(--surface-card)] text-[var(--ink-secondary)] border-[var(--border-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
+                    }`}
+                  >
+                    Semua Stack
+                  </button>
+                  {UNIQUE_STACKS.map((tech) => {
+                    const isSelected = selectedTech === tech;
+                    return (
+                      <button
+                        key={tech}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => setSelectedTech(isSelected ? 'Semua' : tech)}
+                        className={`min-h-[44px] px-3 py-1.5 rounded-lg font-mono text-xs border transition-colors duration-150 active:scale-[0.98] ${
+                          isSelected
+                            ? 'bg-[var(--surface-invert)] text-[var(--ink-on-invert)] border-[var(--surface-invert)] font-semibold'
+                            : 'bg-[var(--surface-card)] text-[var(--ink-secondary)] border-[var(--border-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
+                        }`}
+                      >
+                        {tech}
+                      </button>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
           <HairlineDraw onMount={standalone} delay={0.12} className="mt-5" />
         </div>
 
@@ -254,8 +331,98 @@ export function Projects({ standalone = false }) {
             </div>
           ) : (
             <AnimatePresence mode="wait">
+              {viewMode === 'grid' ? (
+                <motion.div
+                  key={`grid-${selectedCategory}-${selectedTech}`}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+                  transition={{ duration: 0.2, ease: 'easeOut' }}
+                  className="grid grid-cols-1 md:grid-cols-2 gap-6"
+                >
+                  {filteredProjects.map((project) => {
+                    const shots = project.screenshots?.length
+                      ? project.screenshots
+                      : [{ label: 'Preview', src: project.screenshot }];
+                    const indexNumber = String(
+                      PROJECTS.findIndex((p) => p.id === project.id) + 1
+                    ).padStart(2, '0');
+
+                    return (
+                      <SpotlightCard
+                        key={`grid-card-${project.id}`}
+                        as="article"
+                        tilt
+                        className="group bg-[var(--surface-card)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] editorial-card rounded-2xl overflow-hidden flex flex-col justify-between transition-colors duration-200"
+                      >
+                        <div>
+                          <button
+                            type="button"
+                            onClick={() => openModal(project, 0)}
+                            data-cursor="Buka Studi Kasus ↗"
+                            aria-label={`Buka studi kasus ${project.name}`}
+                            className={`relative block w-full text-left overflow-hidden bg-[var(--surface-ground)] border-b border-[var(--border-subtle)] ${project.aspectClass}`}
+                          >
+                            <ProgressiveImage
+                              src={project.screenshot}
+                              alt={`Pratinjau ${project.name}`}
+                              width={project.imageWidth}
+                              height={project.imageHeight}
+                              loading="lazy"
+                              className="w-full h-full object-cover block transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                            />
+                            <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold bg-[var(--surface-elevated)] text-[var(--accent-text)] border border-[var(--border-strong)]">
+                              {indexNumber} · {shots.length} layar
+                            </span>
+                          </button>
+
+                          <div className="p-5 sm:p-6">
+                            <div className="flex items-center justify-between gap-2 text-xs font-mono text-[var(--ink-muted)] mb-2">
+                              <span>{project.category}</span>
+                              <span>{project.year}</span>
+                            </div>
+                            <CardHeading className="font-display text-xl font-bold text-[var(--ink-primary)] tracking-tight leading-snug">
+                              {project.name}
+                            </CardHeading>
+                            <p className="mt-2 text-sm text-[var(--ink-secondary)] leading-relaxed line-clamp-2">
+                              {project.summary}
+                            </p>
+                            <div className="mt-4 flex flex-wrap gap-1.5">
+                              {project.stack.slice(0, 4).map((tech) => (
+                                <span
+                                  key={tech}
+                                  className="px-2.5 py-0.5 rounded-md font-mono text-[11px] bg-[var(--surface-band)] text-[var(--ink-tag)] border border-[var(--border-subtle)]"
+                                >
+                                  {tech}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
+                          <span className="font-mono text-xs text-[var(--ink-muted)]">
+                            {project.accessMatrix?.length || 1} peran · {project.schemaEntities?.length || 0} tabel
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => openModal(project, 0)}
+                            className="group/btn min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-lg text-xs font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-95 transition-all"
+                          >
+                            <span>Studi Kasus</span>
+                            <ArrowUpRight
+                              className="w-3.5 h-3.5 transition-transform duration-150 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+                              aria-hidden="true"
+                            />
+                          </button>
+                        </div>
+                      </SpotlightCard>
+                    );
+                  })}
+                </motion.div>
+              ) : (
               <motion.div
-                key={`${selectedCategory}-${selectedTech}`}
+                key={`deck-${selectedCategory}-${selectedTech}`}
                 initial={prefersReducedMotion ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={prefersReducedMotion ? undefined : { opacity: 0 }}
@@ -287,6 +454,7 @@ export function Projects({ standalone = false }) {
                     >
                       <SpotlightCard
                         as="article"
+                        tilt
                         className={`group relative bg-[var(--surface-card)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] ${
                           canStack ? 'stack-deck-card' : 'editorial-card'
                         } rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 transition-colors duration-200`}
@@ -309,13 +477,14 @@ export function Projects({ standalone = false }) {
                               : 'lg:order-1 lg:border-r border-b lg:border-b-0'
                           } bg-[var(--surface-band)] p-3.5 sm:p-5 border-[var(--border-subtle)] flex flex-col justify-between gap-3`}
                         >
-                          <AppWindowFrame
-                            indexLabel={indexNumber}
-                            title={project.name}
-                            viewLabel={activeShot.label}
-                            shotPosition={`0${activeShotIdx + 1} / 0${shots.length}`}
-                            onInspect={() => openModal(project, activeShotIdx)}
-                            inspectLabel={`Inspeksi ${activeShot.label}`}
+                          <div data-cursor="Buka Studi Kasus ↗">
+                            <AppWindowFrame
+                              indexLabel={indexNumber}
+                              title={project.name}
+                              viewLabel={activeShot.label}
+                              shotPosition={`0${activeShotIdx + 1} / 0${shots.length}`}
+                              onInspect={() => openModal(project, activeShotIdx)}
+                              inspectLabel={`Inspeksi ${activeShot.label}`}
                           >
                             <button
                               type="button"
@@ -344,6 +513,7 @@ export function Projects({ standalone = false }) {
                               </AnimatePresence>
                             </button>
                           </AppWindowFrame>
+                          </div>
 
                           {/* Inline Quick Screen Switcher */}
                           {shots.length > 1 && (
@@ -384,48 +554,53 @@ export function Projects({ standalone = false }) {
                           )}
                         </div>
 
-                        {/* Dossier Content Column */}
+                        {/* Dossier Content Column - Clear Scannable Hierarchy */}
                         <div
                           className={`relative z-10 lg:col-span-5 ${
                             flipOnDesktop ? 'lg:order-1' : 'lg:order-2'
                           } p-5 sm:p-6 lg:p-7 flex flex-col justify-between min-w-0`}
                         >
-                          <div>
-                            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                              <div className="flex items-center gap-2 text-xs font-medium">
-                                <span className="font-mono text-[var(--accent-text)] font-semibold">
+                          <div className="space-y-3.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-2 text-xs font-medium min-w-0">
+                                <span className="font-mono text-[var(--accent-text)] font-semibold shrink-0">
                                   {indexNumber}
                                 </span>
-                                <span className="text-[var(--border-strong)]" aria-hidden="true">/</span>
-                                <span className="text-[var(--ink-secondary)]">
+                                <span className="text-[var(--border-strong)] shrink-0" aria-hidden="true">/</span>
+                                <span className="text-[var(--ink-secondary)] truncate">
                                   {isFlagship ? 'Proyek Utama · ' : ''}
-                                  {project.type}
+                                  {project.category}
                                 </span>
                               </div>
-                              <span className="font-mono text-xs text-[var(--ink-muted)]">
+                              <span className="font-mono text-xs text-[var(--ink-muted)] shrink-0">
                                 {shots.length} layar · {project.year}
                               </span>
                             </div>
 
-                            <CardHeading className="font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)] leading-snug">
-                              {project.name}
-                            </CardHeading>
+                            <div>
+                              <CardHeading className="font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)] leading-snug">
+                                {project.name}
+                              </CardHeading>
 
-                            <p className="mt-2.5 text-sm text-[var(--ink-secondary)] leading-relaxed">
-                              {project.shortDescription}
-                            </p>
-
-                            {activeShot.caption && (
-                              <p className="mt-3 pt-3 border-t border-[var(--border-subtle)] text-xs text-[var(--ink-muted)] leading-relaxed">
-                                <span className="font-mono text-[var(--accent-text)] mr-1.5">
-                                  [{activeShot.label}]
-                                </span>
-                                {activeShot.caption}
+                              <p className="mt-2 text-sm text-[var(--ink-secondary)] leading-relaxed line-clamp-3">
+                                {project.shortDescription}
                               </p>
+                            </div>
+
+                            {project.accessMatrix && project.accessMatrix.length > 0 && (
+                              <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center gap-2 text-xs">
+                                <ShieldCheck
+                                  className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0"
+                                  aria-hidden="true"
+                                />
+                                <p className="text-[var(--ink-primary)] font-medium truncate">
+                                  {project.accessMatrix.map((entry) => entry.role).join(' · ')}
+                                </p>
+                              </div>
                             )}
 
                             {/* Interactive Clickable Stack Filter Tags */}
-                            <div className="mt-4 flex flex-wrap gap-1.5">
+                            <div className="flex flex-wrap gap-1.5">
                               {project.stack.map((tech) => {
                                 const isActiveTag = selectedTech === tech;
                                 return (
@@ -504,6 +679,7 @@ export function Projects({ standalone = false }) {
                   );
                 })}
               </motion.div>
+              )}
             </AnimatePresence>
           )}
         </div>

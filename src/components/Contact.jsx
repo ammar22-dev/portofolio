@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import {
   AlertCircle,
   Check,
@@ -13,7 +13,10 @@ import {
 import { toast } from 'sonner';
 import { useRouter } from '../context/useRouter';
 import { PROFILE, PROJECTS } from '../data/portfolioData';
-import { HairlineDraw, MaskLine } from './MotionPrimitives';
+const LocationGlobe3D = lazy(() =>
+  import('./LocationGlobe3D').then((m) => ({ default: m.LocationGlobe3D }))
+);
+import { HairlineDraw, MaskLine, SpotlightCard } from './MotionPrimitives';
 import { Reveal } from './Reveal';
 import { GithubIcon, InstagramIcon, LinkedinIcon } from './SocialIcons';
 
@@ -397,6 +400,20 @@ export function Contact({ standalone = false }) {
                   </dd>
                 </div>
               </dl>
+
+              {/* Interactive 3D Dotted Globe Pinned to Lamongan, East Java */}
+              <div data-cursor="Putar 3D">
+                <Suspense
+                  fallback={
+                    <div
+                      className="mt-4 pt-4 border-t border-[var(--border-invert)] h-[240px] rounded-xl bg-[var(--surface-invert-card)]/40"
+                      aria-hidden="true"
+                    />
+                  }
+                >
+                  <LocationGlobe3D />
+                </Suspense>
+              </div>
             </div>
 
             {/* Direct Channels List */}
@@ -444,6 +461,7 @@ export function Contact({ standalone = false }) {
                         <button
                           type="button"
                           onClick={handleCopyEmail}
+                          data-cursor="Salin Email"
                           aria-label="Salin alamat email"
                           className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] bg-[var(--surface-card)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] active:scale-95 transition-all duration-150 shrink-0"
                         >
@@ -483,7 +501,7 @@ export function Contact({ standalone = false }) {
 
           {/* Right Column (7 cols): Open Studio Contact Form Surface */}
           <Reveal delay={0.05} className="lg:col-span-7 min-w-0">
-            <div className="bg-[var(--surface-card)] editorial-card rounded-2xl p-6 sm:p-8">
+            <SpotlightCard className="bg-[var(--surface-card)] border border-[var(--border-subtle)] editorial-card rounded-2xl p-6 sm:p-8">
               <div className="pb-5 mb-6 border-b border-[var(--border-subtle)] flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--ink-primary)]">
                   Kirim Pesan
@@ -836,6 +854,7 @@ export function Contact({ standalone = false }) {
                     </p>
                     <button
                       type="submit"
+                      data-cursor="Siapkan Pesan ↗"
                       className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.98] transition-all duration-150 shrink-0"
                     >
                       <Send className="w-4 h-4" aria-hidden="true" />
@@ -844,7 +863,7 @@ export function Contact({ standalone = false }) {
                   </div>
                 </form>
               )}
-            </div>
+            </SpotlightCard>
           </Reveal>
         </div>
       </div>

@@ -1,14 +1,16 @@
 import { ABOUT_CONTENT, PROFILE } from '../data/portfolioData';
-import { HairlineDraw, MaskLine } from './MotionPrimitives';
+import { FullStackLayers3D } from './FullStackLayers3D';
+import { GsapStaggerGroup } from './GsapEffects';
+import { HairlineDraw, MaskLine, ScrollIlluminatedText } from './MotionPrimitives';
 import { Reveal } from './Reveal';
 
 const IDENTITY_DOSSIER = [
-  { label: 'Nama', value: PROFILE.name },
+  { label: 'Nama', value: PROFILE.name, fullWidth: true },
   { label: 'Peran', value: PROFILE.role },
-  { label: 'Perguruan Tinggi', value: PROFILE.university },
-  { label: 'Program Studi', value: `${PROFILE.major} · ${PROFILE.semester}` },
   { label: 'Domisili', value: PROFILE.location },
+  { label: 'Program Studi', value: `${PROFILE.major} · ${PROFILE.semester}` },
   { label: 'Status', value: PROFILE.availability },
+  { label: 'Perguruan Tinggi', value: PROFILE.university, fullWidth: true },
 ];
 
 export function About({ standalone = false }) {
@@ -69,7 +71,7 @@ export function About({ standalone = false }) {
         <div className="pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left Sticky High-Contrast Inverted Identity Spec Card */}
           <Reveal className="lg:col-span-4 min-w-0 lg:sticky lg:top-24">
-            <div className="rounded-2xl bg-[var(--surface-invert)] text-[var(--ink-on-invert)] p-6 sm:p-7">
+            <div className="rounded-2xl bg-[var(--surface-invert)] text-[var(--ink-on-invert)] p-5 sm:p-7">
               {/* Transparent Cutout Portrait Header (no box background behind photo) */}
               <div className="flex items-end gap-3.5 pb-4 border-b border-[var(--border-invert)]">
                 <div className="w-16 h-20 shrink-0 overflow-hidden flex items-end justify-center">
@@ -99,13 +101,18 @@ export function About({ standalone = false }) {
                   </span>
                 </div>
               </div>
-              <dl className="divide-y divide-[var(--border-invert)]">
+              <dl className="grid grid-cols-2 lg:grid-cols-1 gap-x-4 gap-y-3 pt-3.5 lg:pt-0 lg:gap-0 lg:divide-y lg:divide-[var(--border-invert)]">
                 {IDENTITY_DOSSIER.map((row) => (
-                  <div key={row.label} className="py-3 first:pt-3.5 last:pb-0">
-                    <dt className="text-xs text-[var(--ink-on-invert-muted)]">
+                  <div
+                    key={row.label}
+                    className={`${
+                      row.fullWidth ? 'col-span-2 lg:col-span-1' : 'min-w-0'
+                    } lg:py-3 lg:first:pt-3.5 lg:last:pb-0`}
+                  >
+                    <dt className="text-[11px] sm:text-xs text-[var(--ink-on-invert-muted)]">
                       {row.label}
                     </dt>
-                    <dd className="mt-0.5 text-sm font-medium text-[var(--ink-on-invert)] leading-snug">
+                    <dd className="mt-0.5 text-xs sm:text-sm font-medium text-[var(--ink-on-invert)] leading-snug">
                       {row.value}
                     </dd>
                   </div>
@@ -116,26 +123,35 @@ export function About({ standalone = false }) {
 
           {/* Right Narrative Column + Horizontal 3-Column Principles */}
           <div className="lg:col-span-8 min-w-0">
-            <Reveal className="space-y-4">
-              <LeadHeading className="font-display text-xl sm:text-2xl font-semibold text-[var(--ink-primary)] leading-snug max-w-3xl">
-                {ABOUT_CONTENT.lead}
+            <div className="space-y-4">
+              <LeadHeading className="font-display text-xl sm:text-2xl lg:text-[1.65rem] font-semibold text-[var(--ink-primary)] leading-snug max-w-3xl">
+                <ScrollIlluminatedText text={ABOUT_CONTENT.lead} />
               </LeadHeading>
 
-              <div className="space-y-4 text-[var(--ink-secondary)] text-sm sm:text-base leading-relaxed max-w-3xl">
+              <Reveal className="space-y-4 text-[var(--ink-secondary)] text-sm sm:text-base leading-relaxed max-w-3xl">
                 {ABOUT_CONTENT.paragraphs.map((paragraph, idx) => (
                   <p key={idx}>{paragraph}</p>
                 ))}
-              </div>
-            </Reveal>
+              </Reveal>
+            </div>
+
+            {/* Interactive 3D Isometric Full-Stack Layers */}
+            <div data-cursor="Pilih Layer">
+              <FullStackLayers3D />
+            </div>
 
             {/* Principles Band underneath Biography */}
             <div className="mt-12 pt-9 border-t border-[var(--border-subtle)]">
               <p className="font-mono text-xs text-[var(--ink-muted)] mb-6">
                 Prinsip Kerja
               </p>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-8">
-                {ABOUT_CONTENT.principles.map((item, idx) => (
-                  <Reveal key={item.code} delay={idx * 0.08} className="min-w-0">
+              <GsapStaggerGroup
+                y={24}
+                stagger={0.09}
+                className="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-8"
+              >
+                {ABOUT_CONTENT.principles.map((item) => (
+                  <div key={item.code} className="min-w-0">
                     <div className="flex items-center gap-2.5 mb-2">
                       <span className="font-mono text-xs text-[var(--accent-text)]">
                         {item.code}
@@ -148,9 +164,9 @@ export function About({ standalone = false }) {
                     <p className="mt-1.5 text-sm text-[var(--ink-secondary)] leading-relaxed">
                       {item.detail}
                     </p>
-                  </Reveal>
+                  </div>
                 ))}
-              </div>
+              </GsapStaggerGroup>
             </div>
           </div>
         </div>

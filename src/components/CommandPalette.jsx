@@ -3,6 +3,7 @@ import { Command } from 'cmdk';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
+  Compass,
   Copy,
   ExternalLink,
   FileText,
@@ -11,8 +12,10 @@ import {
   Mail,
   MessageCircle,
   Moon,
+  Palette,
   Search,
   Sun,
+  Terminal,
   User,
   X,
 } from 'lucide-react';
@@ -33,10 +36,10 @@ const NAV_ICONS = {
 const FOCUSABLE_SELECTOR =
   'a[href], button:not(:disabled), textarea:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
-export function CommandPalette({ open, onClose, onSelectProject }) {
+export function CommandPalette({ open, onClose, onSelectProject, onOpenTerminal }) {
   const { currentPath, navigate } = useRouter();
   const { stop, start } = useSmoothScroll();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, accent, setAccent, blueprint, toggleBlueprint } = useTheme();
   const prefersReducedMotion = useReducedMotion();
   const dialogRef = useRef(null);
   const inputRef = useRef(null);
@@ -117,6 +120,26 @@ export function CommandPalette({ open, onClose, onSelectProject }) {
     toggleTheme();
     onClose();
     toast.success(`Tema diganti ke ${nextLabel}`);
+  };
+
+  const handleCycleAccent = () => {
+    const order = ['emerald', 'amber', 'cyan'];
+    const labels = {
+      emerald: 'Emerald / Cobalt',
+      amber: 'Amber / Terracotta',
+      cyan: 'Cyan / Teal',
+    };
+    const next = order[(order.indexOf(accent) + 1) % order.length];
+    setAccent(next);
+    onClose();
+    toast.success(`Aksen studio diganti ke ${labels[next]}`);
+  };
+
+  const handleToggleBlueprint = () => {
+    const nextState = !blueprint;
+    toggleBlueprint();
+    onClose();
+    toast.info(nextState ? 'Mode X-Ray Blueprint aktif' : 'Mode X-Ray Blueprint dimatikan');
   };
 
   const handleCopyEmail = async () => {
@@ -281,6 +304,55 @@ export function CommandPalette({ open, onClose, onSelectProject }) {
                       {isDark ? 'Gelap · Hijau' : 'Terang · Biru'}
                     </span>
                   </Command.Item>
+
+                  <Command.Item
+                    value="aksen accent warna palet emerald amber cyan studio"
+                    onSelect={handleCycleAccent}
+                    className="cmdk-item"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Palette className="w-4 h-4 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
+                      <span className="truncate">Ganti Warna Aksen Studio (3D + UI)</span>
+                    </div>
+                    <span className="font-mono text-xs text-[var(--ink-muted)] shrink-0 capitalize">
+                      {accent}
+                    </span>
+                  </Command.Item>
+
+                  <Command.Item
+                    value="blueprint xray grid arsitektur inspektor wireframe"
+                    onSelect={handleToggleBlueprint}
+                    className="cmdk-item"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Compass className="w-4 h-4 text-[var(--ink-secondary)] shrink-0" aria-hidden="true" />
+                      <span className="truncate">
+                        {blueprint ? 'Matikan Mode X-Ray Blueprint' : 'Aktifkan Mode X-Ray Blueprint'}
+                      </span>
+                    </div>
+                    <kbd className="hidden sm:inline-flex px-1.5 py-0.5 rounded-md bg-[var(--surface-band)] border border-[var(--border-subtle)] font-mono text-[11px] text-[var(--ink-muted)] shrink-0">
+                      Shift B
+                    </kbd>
+                  </Command.Item>
+
+                  {onOpenTerminal && (
+                    <Command.Item
+                      value="terminal cli console dev command easter egg"
+                      onSelect={() => {
+                        onClose();
+                        onOpenTerminal();
+                      }}
+                      className="cmdk-item"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <Terminal className="w-4 h-4 text-[var(--ink-secondary)] shrink-0" aria-hidden="true" />
+                        <span className="truncate">Buka Mode Terminal (CLI)</span>
+                      </div>
+                      <kbd className="hidden sm:inline-flex px-1.5 py-0.5 rounded-md bg-[var(--surface-band)] border border-[var(--border-subtle)] font-mono text-[11px] text-[var(--ink-muted)] shrink-0">
+                        Ctrl `
+                      </kbd>
+                    </Command.Item>
+                  )}
 
                   <Command.Item
                     value={`salin copy email ${PROFILE.links.email}`}

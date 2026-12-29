@@ -7,12 +7,15 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Columns2,
+  Database,
   ExternalLink,
   Layers,
   Link2,
   Lock,
   Mail,
   Maximize2,
+  MoveHorizontal,
   ShieldCheck,
   Wrench,
   X,
@@ -36,6 +39,11 @@ export function ProjectModal({
   const [shotIndex, setShotIndex] = useState(initialShot);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [compareMode, setCompareMode] = useState(false);
+  const [compareLeftIdx, setCompareLeftIdx] = useState(0);
+  const [compareRightIdx, setCompareRightIdx] = useState(1);
+  const [splitPercent, setSplitPercent] = useState(50);
+  const [activeSchemaIdx, setActiveSchemaIdx] = useState(0);
   const { stop, start } = useSmoothScroll();
   const prefersReducedMotion = useReducedMotion();
   const dialogRef = useRef(null);
@@ -43,6 +51,8 @@ export function ProjectModal({
   const zoomCloseRef = useRef(null);
   const tabRefs = useRef([]);
   const wasDraggedRef = useRef(false);
+  const compareStageRef = useRef(null);
+  const isSlidingCompareRef = useRef(false);
 
   const isOpen = Boolean(project);
   const projectId = project?.id || null;
@@ -54,6 +64,11 @@ export function ProjectModal({
     setShotIndex(initialShot);
     setZoomOpen(false);
     setLinkCopied(false);
+    setCompareMode(false);
+    setCompareLeftIdx(0);
+    setCompareRightIdx(Math.max(0, (project?.screenshots?.length || 1) - 1));
+    setSplitPercent(50);
+    setActiveSchemaIdx(0);
   }
 
   const shots =
@@ -225,6 +240,49 @@ export function ProjectModal({
     if (wasDraggedRef.current) return;
     setZoomOpen(true);
   };
+
+  const updateSplitFromClientX = (clientX) => {
+    const el = compareStageRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const rawPct = ((clientX - rect.left) / rect.width) * 100;
+    setSplitPercent(Math.round(Math.min(92, Math.max(8, rawPct))));
+  };
+
+  const handleComparePointerDown = (e) => {
+    isSlidingCompareRef.current = true;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    updateSplitFromClientX(e.clientX);
+  };
+
+  const handleComparePointerMove = (e) => {
+    if (!isSlidingCompareRef.current) return;
+    updateSplitFromClientX(e.clientX);
+  };
+
+  const handleComparePointerUp = (e) => {
+    isSlidingCompareRef.current = false;
+    e.currentTarget.releasePointerCapture?.(e.pointerId);
+  };
+
+  const handleToggleCompare = () => {
+    if (!hasMultipleShots) return;
+    setCompareMode((prev) => {
+      const next = !prev;
+      if (next) {
+        setCompareLeftIdx(0);
+        setCompareRightIdx(shots.length - 1);
+        setSplitPercent(50);
+      }
+      return next;
+    });
+  };
+
+  const leftCompareShot = shots[compareLeftIdx] || shots[0];
+  const rightCompareShot = shots[compareRightIdx] || shots[shots.length - 1] || shots[0];
+  const schemaEntities = project?.schemaEntities || [];
+  const activeSchemaEntity = schemaEntities[activeSchemaIdx] || schemaEntities[0] || null;
 
   const handleCopyProjectLink = async () => {
     if (!project) return;
@@ -399,6 +457,27 @@ export function ProjectModal({
 
                   <div className="flex items-center gap-2">
                     {hasMultipleShots && (
+                      <button
+                        type="button"
+                        onClick={handleToggleCompare}
+                        aria-pressed={compareMode}
+                        aria-label={
+                          compareMode
+                            ? 'Kembali ke tampilan galeri tunggal'
+                            : 'Bandingkan dua tampilan peran secara berdampingan'
+                        }
+                        className={`min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors duration-150 active:scale-[0.98] ${
+                          compareMode
+                            ? 'bg-[var(--surface-invert)] text-[var(--ink-on-invert)] border-[var(--surface-invert)] font-semibold'
+                            : 'bg-[var(--surface-band)] text-[var(--ink-secondary)] border-[var(--border-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
+                        }`}
+                      >
+                        <Columns2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>{compareMode ? 'Tutup Bandingkan' : 'Bandingkan'}</span>
+                      </button>
+                    )}
+
+                    {hasMultipleShots && !compareMode && (
                       <>
                         <span className="font-mono text-xs text-[var(--ink-muted)] mr-1">
                           {counterText}
@@ -421,119 +500,244 @@ export function ProjectModal({
                         </button>
                       </>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => setZoomOpen(true)}
-                      aria-label={`Perbesar gambar ${currentShot.label}`}
-                      title="Perbesar tampilan layar"
-                      className="w-11 h-11 rounded-lg bg-[var(--surface-band)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] active:scale-95 flex items-center justify-center transition-all duration-150"
-                    >
-                      <Maximize2 className="w-4 h-4" aria-hidden="true" />
-                    </button>
+                    {!compareMode && (
+                      <button
+                        type="button"
+                        onClick={() => setZoomOpen(true)}
+                        aria-label={`Perbesar gambar ${currentShot.label}`}
+                        title="Perbesar tampilan layar"
+                        className="w-11 h-11 rounded-lg bg-[var(--surface-band)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] active:scale-95 flex items-center justify-center transition-all duration-150"
+                      >
+                        <Maximize2 className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    )}
                   </div>
                 </div>
 
-                {/* Main Image Stage: Supports Horizontal Swipe + Tap-to-Zoom */}
-                <div
-                  id="modal-shot-panel"
-                  role={hasMultipleShots ? 'tabpanel' : undefined}
-                  aria-labelledby={hasMultipleShots ? `modal-shot-tab-${safeIndex}` : undefined}
-                  className={`group/stage relative rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-ground)] ${
-                    project.aspectClass || 'aspect-[1024/486]'
-                  }`}
-                >
-                  <motion.div
-                    drag={hasMultipleShots && !prefersReducedMotion ? 'x' : false}
-                    dragConstraints={{ left: 0, right: 0 }}
-                    dragElastic={0.2}
-                    onDragStart={handleDragStart}
-                    onDragEnd={handleDragEnd}
-                    className="w-full h-full touch-pan-y"
-                  >
-                    <button
-                      type="button"
-                      onClick={handleStageClick}
-                      aria-label={`Perbesar tampilan penuh ${project.name} - ${currentShot.label}`}
-                      className="block w-full h-full text-left cursor-zoom-in"
-                    >
-                      <AnimatePresence mode="wait">
-                        <motion.div
-                          key={currentShot.src}
-                          initial={prefersReducedMotion ? false : { opacity: 0.25, x: 8 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={prefersReducedMotion ? undefined : { opacity: 0.25, x: -8 }}
-                          transition={{ duration: 0.18, ease: 'easeOut' }}
-                          className="w-full h-full"
+                {/* Split-Screen Role Comparison Mode OR Main Single Image Stage */}
+                {compareMode && hasMultipleShots ? (
+                  <div className="space-y-3">
+                    {/* Left & Right Screen Selectors */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 rounded-xl bg-[var(--surface-band)] border border-[var(--border-subtle)]">
+                      <label className="flex items-center justify-between gap-2 text-xs text-[var(--ink-secondary)]">
+                        <span className="font-mono text-[var(--accent-text)] font-semibold shrink-0">
+                          Sisi Kiri
+                        </span>
+                        <select
+                          value={compareLeftIdx}
+                          onChange={(e) => setCompareLeftIdx(Number(e.target.value))}
+                          className="min-h-[44px] flex-1 max-w-[200px] px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--surface-card)] text-[var(--ink-primary)] border border-[var(--border-subtle)] focus:border-[var(--accent-secondary)]"
                         >
-                          <ProgressiveImage
-                            src={currentShot.src}
-                            alt={`Tangkapan layar antarmuka ${project.name} - ${currentShot.label}`}
-                            width={project.imageWidth || 1024}
-                            height={project.imageHeight || 486}
-                            loading="eager"
-                            draggable={false}
-                            className="w-full h-full object-cover block select-none"
-                          />
-                        </motion.div>
-                      </AnimatePresence>
-                    </button>
-                  </motion.div>
+                          {shots.map((shot, idx) => (
+                            <option key={`left-${shot.label}`} value={idx}>
+                              {shot.label}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
 
-                  {/* Restrained Solid Hint Chip (Zero blur, R-10) */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono bg-[var(--surface-elevated)] text-[var(--ink-primary)] border border-[var(--border-strong)] opacity-90 sm:opacity-0 sm:group-hover/stage:opacity-100 transition-opacity duration-150"
-                  >
-                    <Maximize2 className="w-3 h-3 text-[var(--accent-text)]" aria-hidden="true" />
-                    <span>{hasMultipleShots ? 'Geser · Ketuk perbesar' : 'Ketuk perbesar'}</span>
-                  </span>
-                </div>
+                      <label className="flex items-center justify-between gap-2 text-xs text-[var(--ink-secondary)]">
+                        <span className="font-mono text-[var(--ink-primary)] font-semibold shrink-0">
+                          Sisi Kanan
+                        </span>
+                        <select
+                          value={compareRightIdx}
+                          onChange={(e) => setCompareRightIdx(Number(e.target.value))}
+                          className="min-h-[44px] flex-1 max-w-[200px] px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--surface-card)] text-[var(--ink-primary)] border border-[var(--border-subtle)] focus:border-[var(--accent-secondary)]"
+                        >
+                          {shots.map((shot, idx) => (
+                            <option key={`right-${shot.label}`} value={idx}>
+                              {shot.label}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
 
-                {/* Visual Thumbnail Filmstrip */}
-                {hasMultipleShots && (
-                  <div
-                    aria-label="Filmstrip tampilan layar"
-                    className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
-                  >
-                    {shots.map((shot, idx) => {
-                      const isSelected = idx === safeIndex;
-                      return (
+                    {/* Draggable Split Comparison Canvas */}
+                    <div
+                      ref={compareStageRef}
+                      onPointerDown={handleComparePointerDown}
+                      onPointerMove={handleComparePointerMove}
+                      onPointerUp={handleComparePointerUp}
+                      onPointerCancel={handleComparePointerUp}
+                      className={`relative rounded-xl overflow-hidden border border-[var(--border-strong)] bg-[var(--surface-ground)] select-none touch-none cursor-ew-resize ${
+                        project.aspectClass || 'aspect-[1024/486]'
+                      }`}
+                    >
+                      {/* Base Right Image */}
+                      <div className="absolute inset-0">
+                        <ProgressiveImage
+                          src={rightCompareShot.src}
+                          alt={`Perbandingan sisi kanan ${project.name} - ${rightCompareShot.label}`}
+                          width={project.imageWidth || 1024}
+                          height={project.imageHeight || 486}
+                          loading="eager"
+                          draggable={false}
+                          className="w-full h-full object-cover block pointer-events-none"
+                        />
+                      </div>
+
+                      {/* Clipped Left Image */}
+                      <div
+                        style={{ clipPath: `inset(0 ${100 - splitPercent}% 0 0)` }}
+                        className="absolute inset-0"
+                      >
+                        <ProgressiveImage
+                          src={leftCompareShot.src}
+                          alt={`Perbandingan sisi kiri ${project.name} - ${leftCompareShot.label}`}
+                          width={project.imageWidth || 1024}
+                          height={project.imageHeight || 486}
+                          loading="eager"
+                          draggable={false}
+                          className="w-full h-full object-cover block pointer-events-none"
+                        />
+                      </div>
+
+                      {/* Corner Labels */}
+                      <span className="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold bg-[var(--surface-elevated)] text-[var(--accent-text)] border border-[var(--border-strong)]">
+                        {leftCompareShot.label}
+                      </span>
+                      <span className="pointer-events-none absolute top-3 right-3 px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold bg-[var(--surface-elevated)] text-[var(--ink-primary)] border border-[var(--border-strong)]">
+                        {rightCompareShot.label}
+                      </span>
+
+                      {/* Vertical Split Line & Tactile Grab Handle */}
+                      <div
+                        style={{ left: `${splitPercent}%` }}
+                        className="pointer-events-none absolute inset-y-0 -translate-x-1/2 w-0.5 bg-[var(--accent-primary)] flex items-center justify-center"
+                      >
+                        <span className="w-10 h-10 rounded-full bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-2 border-[var(--surface-elevated)] shadow-lg flex items-center justify-center">
+                          <MoveHorizontal className="w-4 h-4" aria-hidden="true" />
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Accessible Keyboard Range Control for Split Position (R-32) */}
+                    <div className="flex items-center justify-between gap-3 text-xs text-[var(--ink-secondary)]">
+                      <label htmlFor="compare-split-range" className="shrink-0">
+                        Geser pemisah:
+                      </label>
+                      <input
+                        id="compare-split-range"
+                        type="range"
+                        min={8}
+                        max={92}
+                        value={splitPercent}
+                        onChange={(e) => setSplitPercent(Number(e.target.value))}
+                        aria-label={`Posisi garis pemisah antara ${leftCompareShot.label} dan ${rightCompareShot.label}`}
+                        className="flex-1 accent-[var(--accent-primary)] h-2 cursor-pointer"
+                      />
+                      <span className="font-mono text-[11px] text-[var(--ink-muted)] tabular-nums shrink-0">
+                        {splitPercent}%
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {/* Main Image Stage: Supports Horizontal Swipe + Tap-to-Zoom */}
+                    <div
+                      id="modal-shot-panel"
+                      role={hasMultipleShots ? 'tabpanel' : undefined}
+                      aria-labelledby={hasMultipleShots ? `modal-shot-tab-${safeIndex}` : undefined}
+                      className={`group/stage relative rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-ground)] ${
+                        project.aspectClass || 'aspect-[1024/486]'
+                      }`}
+                    >
+                      <motion.div
+                        drag={hasMultipleShots && !prefersReducedMotion ? 'x' : false}
+                        dragConstraints={{ left: 0, right: 0 }}
+                        dragElastic={0.2}
+                        onDragStart={handleDragStart}
+                        onDragEnd={handleDragEnd}
+                        className="w-full h-full touch-pan-y"
+                      >
                         <button
-                          key={`thumb-${shot.label}`}
                           type="button"
-                          onClick={() => setShotIndex(idx)}
-                          aria-label={`Tampilkan layar ${shot.label}`}
-                          aria-pressed={isSelected}
-                          className={`group/thumb relative shrink-0 w-24 sm:w-28 rounded-lg overflow-hidden border transition-all duration-150 ${
-                            isSelected
-                              ? 'border-[var(--accent-primary)] ring-1 ring-[var(--accent-primary)]'
-                              : 'border-[var(--border-subtle)] opacity-75 hover:opacity-100 hover:border-[var(--border-strong)]'
-                          }`}
+                          onClick={handleStageClick}
+                          aria-label={`Perbesar tampilan penuh ${project.name} - ${currentShot.label}`}
+                          className="block w-full h-full text-left cursor-zoom-in"
                         >
-                          <div className="aspect-[1024/486] bg-[var(--surface-ground)]">
-                            <ProgressiveImage
-                              src={shot.src}
-                              alt=""
-                              aria-hidden="true"
-                              width={project.imageWidth || 1024}
-                              height={project.imageHeight || 486}
-                              loading="lazy"
-                              className="w-full h-full object-cover block"
-                            />
-                          </div>
-                          <span className="block px-1.5 py-1 text-[11px] font-mono text-center truncate bg-[var(--surface-band)] text-[var(--ink-primary)] border-t border-[var(--border-subtle)]">
-                            {shot.label}
-                          </span>
+                          <AnimatePresence mode="wait">
+                            <motion.div
+                              key={currentShot.src}
+                              initial={prefersReducedMotion ? false : { opacity: 0.25, x: 8 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              exit={prefersReducedMotion ? undefined : { opacity: 0.25, x: -8 }}
+                              transition={{ duration: 0.18, ease: 'easeOut' }}
+                              className="w-full h-full"
+                            >
+                              <ProgressiveImage
+                                src={currentShot.src}
+                                alt={`Tangkapan layar antarmuka ${project.name} - ${currentShot.label}`}
+                                width={project.imageWidth || 1024}
+                                height={project.imageHeight || 486}
+                                loading="eager"
+                                draggable={false}
+                                className="w-full h-full object-cover block select-none"
+                              />
+                            </motion.div>
+                          </AnimatePresence>
                         </button>
-                      );
-                    })}
-                  </div>
-                )}
+                      </motion.div>
 
-                {currentShot.caption && (
-                  <p className="text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed">
-                    {currentShot.caption}
-                  </p>
+                      {/* Restrained Solid Hint Chip (Zero blur, R-10) */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono bg-[var(--surface-elevated)] text-[var(--ink-primary)] border border-[var(--border-strong)] opacity-90 sm:opacity-0 sm:group-hover/stage:opacity-100 transition-opacity duration-150"
+                      >
+                        <Maximize2 className="w-3 h-3 text-[var(--accent-text)]" aria-hidden="true" />
+                        <span>{hasMultipleShots ? 'Geser · Ketuk perbesar' : 'Ketuk perbesar'}</span>
+                      </span>
+                    </div>
+
+                    {/* Visual Thumbnail Filmstrip */}
+                    {hasMultipleShots && (
+                      <div
+                        aria-label="Filmstrip tampilan layar"
+                        className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
+                      >
+                        {shots.map((shot, idx) => {
+                          const isSelected = idx === safeIndex;
+                          return (
+                            <button
+                              key={`thumb-${shot.label}`}
+                              type="button"
+                              onClick={() => setShotIndex(idx)}
+                              aria-label={`Tampilkan layar ${shot.label}`}
+                              aria-pressed={isSelected}
+                              className={`group/thumb relative shrink-0 w-24 sm:w-28 rounded-lg overflow-hidden border transition-all duration-150 ${
+                                isSelected
+                                  ? 'border-[var(--accent-primary)] ring-1 ring-[var(--accent-primary)]'
+                                  : 'border-[var(--border-subtle)] opacity-75 hover:opacity-100 hover:border-[var(--border-strong)]'
+                              }`}
+                            >
+                              <div className="aspect-[1024/486] bg-[var(--surface-ground)]">
+                                <ProgressiveImage
+                                  src={shot.src}
+                                  alt=""
+                                  aria-hidden="true"
+                                  width={project.imageWidth || 1024}
+                                  height={project.imageHeight || 486}
+                                  loading="lazy"
+                                  className="w-full h-full object-cover block"
+                                />
+                              </div>
+                              <span className="block px-1.5 py-1 text-[11px] font-mono text-center truncate bg-[var(--surface-band)] text-[var(--ink-primary)] border-t border-[var(--border-subtle)]">
+                                {shot.label}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {currentShot.caption && (
+                      <p className="text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed">
+                        {currentShot.caption}
+                      </p>
+                    )}
+                  </>
                 )}
               </div>
 
@@ -606,6 +810,86 @@ export function ProjectModal({
                         </p>
                       </div>
                     ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Interactive MySQL Database Schema & Relation Map */}
+              {schemaEntities.length > 0 && activeSchemaEntity && (
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-[var(--ink-primary)]">
+                      <Database
+                        className="w-4 h-4 text-[var(--accent-text)]"
+                        aria-hidden="true"
+                      />
+                      <h3>Skema Relasi Database (MySQL)</h3>
+                    </div>
+                    <span className="font-mono text-xs text-[var(--ink-muted)]">
+                      Klik tabel untuk melihat kolom & relasi
+                    </span>
+                  </div>
+
+                  {/* Interactive Table Flow Nodes */}
+                  <div
+                    role="group"
+                    aria-label="Pilih tabel database untuk inspeksi"
+                    className="flex flex-wrap items-center gap-1.5 mb-3"
+                  >
+                    {schemaEntities.map((entity, idx) => {
+                      const isSelected = idx === activeSchemaIdx;
+                      return (
+                        <div key={entity.table} className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() => setActiveSchemaIdx(idx)}
+                            className={`min-h-[44px] px-3 py-1.5 rounded-lg font-mono text-xs border transition-colors duration-150 active:scale-[0.98] ${
+                              isSelected
+                                ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)] font-semibold'
+                                : 'bg-[var(--surface-band)] text-[var(--ink-primary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+                            }`}
+                          >
+                            {entity.table}
+                          </button>
+                          {idx < schemaEntities.length - 1 && (
+                            <span
+                              aria-hidden="true"
+                              className="font-mono text-xs text-[var(--ink-muted)]"
+                            >
+                              →
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Active Table Schema Spec Box */}
+                  <div className="p-4 sm:p-5 rounded-xl bg-[var(--surface-band)] border border-[var(--border-subtle)] space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-subtle)]">
+                      <span className="font-mono text-sm font-bold text-[var(--accent-text)]">
+                        {activeSchemaEntity.table}
+                      </span>
+                      <span className="font-mono text-[11px] text-[var(--ink-secondary)]">
+                        Relasi: {activeSchemaEntity.relations}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {activeSchemaEntity.columns.map((col) => (
+                        <span
+                          key={col}
+                          className="px-2.5 py-1 rounded-md font-mono text-[11px] bg-[var(--surface-card)] text-[var(--ink-primary)] border border-[var(--border-subtle)]"
+                        >
+                          {col}
+                        </span>
+                      ))}
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed">
+                      {activeSchemaEntity.purpose}
+                    </p>
                   </div>
                 </div>
               )}

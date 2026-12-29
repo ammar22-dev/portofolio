@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { RouteLink } from '../context/RouterContext';
 import { PROCESS_STEPS } from '../data/portfolioData';
-import { HairlineDraw } from './MotionPrimitives';
+import { HairlineDraw, SpotlightCard } from './MotionPrimitives';
 import { Reveal } from './Reveal';
 import { SectionHeader } from './SectionHeader';
 
@@ -14,6 +14,8 @@ export function DevProcess() {
 
   const activeStage = PROCESS_STEPS[activeIdx] || PROCESS_STEPS[0];
   const progressPercent = ((activeIdx + 1) / PROCESS_STEPS.length) * 100;
+  const pipelineRatio =
+    PROCESS_STEPS.length > 1 ? activeIdx / (PROCESS_STEPS.length - 1) : 1;
 
   const handleKeyDown = (e, currentIdx) => {
     let nextIdx = null;
@@ -58,11 +60,95 @@ export function DevProcess() {
           description="Klik setiap tahap di bawah untuk melihat bagaimana saya menyusun fitur, database, pengujian, sampai aplikasi siap dipakai."
         />
 
-        {/* Interactive Architectural Stepper (Left 5 cols rail + Right 7 cols live detail stage) */}
+        {/* Animated Engineering Pipeline Node Map (01 -> 07) */}
         <HairlineDraw />
-        <Reveal className="pt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-          {/* Left 5 cols: Interactive Stepper Rail */}
-          <div className="lg:col-span-5 min-w-0">
+        <div
+          aria-label="Diagram alur tahapan pengembangan"
+          className="pt-8 pb-2 overflow-x-auto no-scrollbar"
+        >
+          <div className="relative min-w-[540px] px-2">
+            {/* Animated SVG Connector Track */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 1000 4"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute top-[22px] left-7 right-7 w-[calc(100%-3.5rem)] h-1 overflow-visible"
+            >
+              <line
+                x1="0"
+                y1="2"
+                x2="1000"
+                y2="2"
+                stroke="var(--border-subtle)"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+              <motion.line
+                x1="0"
+                y1="2"
+                x2="1000"
+                y2="2"
+                stroke="var(--accent-primary)"
+                strokeWidth="3"
+                strokeLinecap="round"
+                initial={false}
+                animate={{ pathLength: pipelineRatio }}
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0 }
+                    : { duration: 0.36, ease: [0.22, 1, 0.36, 1] }
+                }
+              />
+            </svg>
+
+            <div className="relative z-10 grid grid-cols-7 gap-2">
+              {PROCESS_STEPS.map((stage, idx) => {
+                const isCompleted = idx < activeIdx;
+                const isCurrent = idx === activeIdx;
+                return (
+                  <button
+                    key={`node-${stage.step}`}
+                    type="button"
+                    onClick={() => setActiveIdx(idx)}
+                    aria-label={`Pilih tahap ${stage.step}: ${stage.title}`}
+                    aria-current={isCurrent ? 'step' : undefined}
+                    className="group flex flex-col items-center gap-2 text-center focus-visible:rounded-lg"
+                  >
+                    <span
+                      className={`w-11 h-11 rounded-xl font-mono text-xs font-semibold border flex items-center justify-center transition-all duration-200 ${
+                        isCurrent
+                          ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)] ring-4 ring-[var(--accent-soft)] scale-105'
+                          : isCompleted
+                            ? 'bg-[var(--surface-card)] text-[var(--accent-text)] border-[var(--accent-primary)]'
+                            : 'bg-[var(--surface-card)] text-[var(--ink-muted)] border-[var(--border-subtle)] group-hover:border-[var(--border-strong)] group-hover:text-[var(--ink-primary)]'
+                      }`}
+                    >
+                      {isCompleted ? (
+                        <Check className="w-4 h-4" aria-hidden="true" />
+                      ) : (
+                        stage.step
+                      )}
+                    </span>
+                    <span
+                      className={`text-[11px] font-medium leading-tight max-w-[92px] truncate transition-colors ${
+                        isCurrent
+                          ? 'text-[var(--ink-primary)] font-semibold'
+                          : 'text-[var(--ink-muted)] group-hover:text-[var(--ink-secondary)]'
+                      }`}
+                    >
+                      {stage.title.split('&')[0].trim()}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Interactive Architectural Stepper (Desktop Left 5 cols rail + Right 7 cols live detail stage; Mobile uses Pipeline Nodes above) */}
+        <Reveal className="pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          {/* Left 5 cols (Desktop lg+): Vertical Interactive Stepper Rail */}
+          <div className="hidden lg:block lg:col-span-5 min-w-0">
             <div className="mb-3 flex items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
               <span>Tahapan Pengembangan</span>
               <span className="font-mono text-[var(--accent-text)]">
@@ -144,11 +230,11 @@ export function DevProcess() {
 
           {/* Right 7 cols: Active Stage Detail Stage */}
           <div className="lg:col-span-7 min-w-0 space-y-5">
-            <div
+            <SpotlightCard
               id={`process-panel-${activeStage.step}`}
               role="tabpanel"
               aria-labelledby={`process-tab-${activeStage.step}`}
-              className="relative overflow-hidden rounded-2xl bg-[var(--surface-card)] editorial-card p-6 sm:p-8"
+              className="relative overflow-hidden rounded-2xl bg-[var(--surface-card)] border border-[var(--border-subtle)] editorial-card p-6 sm:p-8"
             >
               <span
                 aria-hidden="true"
@@ -211,24 +297,29 @@ export function DevProcess() {
                     </div>
                   )}
 
-                  <div className="mt-6 pt-5 border-t border-[var(--border-subtle)]">
-                    <p className="text-xs font-medium text-[var(--ink-muted)] mb-2.5">
-                      Tools yang Dipakai
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {activeStage.tools.map((tool) => (
-                        <span
-                          key={tool}
-                          className="px-3 py-1 rounded-md font-mono text-xs text-[var(--ink-tag)] bg-[var(--surface-band)] border border-[var(--border-subtle)]"
-                        >
-                          {tool}
-                        </span>
-                      ))}
+                    <div className="mt-6 pt-5 border-t border-[var(--border-subtle)] flex flex-wrap items-end justify-between gap-4">
+                      <div>
+                        <p className="text-xs font-medium text-[var(--ink-muted)] mb-2.5">
+                          Tools yang Dipakai
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {activeStage.tools.map((tool) => (
+                            <span
+                              key={tool}
+                              className="px-3 py-1 rounded-md font-mono text-xs text-[var(--ink-tag)] bg-[var(--surface-band)] border border-[var(--border-subtle)]"
+                            >
+                              {tool}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <span className="font-mono text-xs text-[var(--accent-text)] font-semibold tabular-nums">
+                        {Math.round(progressPercent)}% alur
+                      </span>
                     </div>
-                  </div>
                 </motion.div>
               </AnimatePresence>
-            </div>
+            </SpotlightCard>
 
             {/* High-Contrast Inverted Collaboration Strip underneath Stage Panel */}
             <div className="rounded-2xl bg-[var(--surface-invert)] text-[var(--ink-on-invert)] border border-[var(--border-invert)] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

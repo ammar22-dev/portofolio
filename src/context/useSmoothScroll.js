@@ -4,6 +4,7 @@ export const SmoothScrollContext = createContext({
   scrollToTop: () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   },
+  scrollToTarget: () => {},
   stop: () => {},
   start: () => {},
 });

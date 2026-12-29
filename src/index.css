@@ -171,6 +171,78 @@
   --scrollbar-thumb-hover: #B2A998;
 }
 
+/* Live Curated Editorial Accent Palettes (all verified >= WCAG AA across Dark & Light) */
+[data-theme="dark"][data-accent="amber"] {
+  --accent-primary: #F5B041;
+  --accent-primary-hover: #F8C471;
+  --accent-on-primary: #090B10;
+  --accent-text: #F7C259;
+  --accent-on-invert: #9A5504;
+  --accent-soft: rgba(245, 176, 65, 0.16);
+  --accent-secondary: #F8C471;
+  --accent-selection: rgba(245, 176, 65, 0.28);
+  --hero-refract-a: rgba(245, 176, 65, 0.24);
+  --hero-refract-b: rgba(248, 196, 113, 0.16);
+  --spotlight-tint: rgba(245, 176, 65, 0.12);
+}
+
+[data-theme="light"][data-accent="amber"] {
+  --accent-primary: #9A3412;
+  --accent-primary-hover: #7C2D12;
+  --accent-on-primary: #FFFFFF;
+  --accent-text: #9A3412;
+  --accent-on-invert: #FBBF24;
+  --accent-soft: rgba(154, 52, 18, 0.10);
+  --accent-secondary: #B45309;
+  --accent-selection: rgba(154, 52, 18, 0.20);
+  --hero-refract-a: rgba(154, 52, 18, 0.18);
+  --hero-refract-b: rgba(180, 83, 9, 0.14);
+  --spotlight-tint: rgba(154, 52, 18, 0.08);
+}
+
+[data-theme="dark"][data-accent="cyan"] {
+  --accent-primary: #38BDF8;
+  --accent-primary-hover: #7DD3FC;
+  --accent-on-primary: #090B10;
+  --accent-text: #5CCBFF;
+  --accent-on-invert: #0369A1;
+  --accent-soft: rgba(56, 189, 248, 0.16);
+  --accent-secondary: #67E8F9;
+  --accent-selection: rgba(56, 189, 248, 0.28);
+  --hero-refract-a: rgba(56, 189, 248, 0.24);
+  --hero-refract-b: rgba(103, 232, 249, 0.16);
+  --spotlight-tint: rgba(56, 189, 248, 0.12);
+}
+
+[data-theme="light"][data-accent="cyan"] {
+  --accent-primary: #0F766E;
+  --accent-primary-hover: #115E59;
+  --accent-on-primary: #FFFFFF;
+  --accent-text: #0F766E;
+  --accent-on-invert: #38BDF8;
+  --accent-soft: rgba(15, 118, 110, 0.10);
+  --accent-secondary: #0E7490;
+  --accent-selection: rgba(15, 118, 110, 0.20);
+  --hero-refract-a: rgba(15, 118, 110, 0.18);
+  --hero-refract-b: rgba(14, 116, 144, 0.14);
+  --spotlight-tint: rgba(15, 118, 110, 0.08);
+}
+
+/* Interactive Architectural Blueprint X-Ray Mode (toggle via Footer, CLI, or Shift+B) */
+[data-blueprint="true"] main section,
+[data-blueprint="true"] main article,
+[data-blueprint="true"] footer {
+  outline: 1px dashed var(--accent-primary);
+  outline-offset: -2px;
+}
+
+[data-blueprint="true"] main h1,
+[data-blueprint="true"] main h2,
+[data-blueprint="true"] main h3 {
+  outline: 1px dotted var(--border-strong);
+  outline-offset: 2px;
+}
+
 @layer base {
   html {
     background-color: var(--surface-ground);
@@ -263,7 +335,7 @@
   background-color: var(--glass-nav-bg-scrolled);
 }
 
-/* Mobile top bar stays crisp solid so backdrop-filter stays strictly on Bottom Dock + Portrait (R-10) */
+/* Mobile top bar stays crisp solid (zero blur so R-10 stays on Bottom Dock + Portrait) */
 .nav-top-shell {
   background-color: var(--surface-ground);
   border-bottom: 1px solid var(--border-subtle);
@@ -271,19 +343,25 @@
 
 @media (min-width: 768px) {
   .nav-top-shell {
-    background-color: var(--glass-nav-bg);
-    background-image: var(--glass-nav-sheen);
-    backdrop-filter: blur(20px) saturate(185%);
-    -webkit-backdrop-filter: blur(20px) saturate(185%);
-    border: 1px solid var(--glass-nav-border);
-    box-shadow:
-      inset 0 1px 0 var(--glass-nav-specular-top),
-      inset 0 -1px 0 var(--glass-nav-specular-bottom),
-      var(--glass-nav-shadow);
+    background-color: transparent;
+    background-image: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 1px solid transparent;
+    border-bottom-color: var(--border-subtle);
+    box-shadow: none;
   }
 
   .nav-top-shell[data-scrolled="true"] {
     background-color: var(--glass-nav-bg-scrolled);
+    background-image: var(--glass-nav-sheen);
+    backdrop-filter: blur(20px) saturate(185%);
+    -webkit-backdrop-filter: blur(20px) saturate(185%);
+    border-color: var(--glass-nav-border);
+    box-shadow:
+      inset 0 1px 0 var(--glass-nav-specular-top),
+      inset 0 -1px 0 var(--glass-nav-specular-bottom),
+      var(--glass-nav-shadow);
   }
 }
 
@@ -331,6 +409,24 @@
 /* Transparent portrait cutout natural silhouette shadow (zero background box) */
 .portrait-cutout {
   filter: var(--portrait-cutout-shadow);
+}
+
+/* Soft horizontal edge fade mask for scroll-driven logo ribbon */
+.ribbon-edge-mask {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
 }
 
 /* Hide scrollbars cleanly on touch-scrollable tab strips */

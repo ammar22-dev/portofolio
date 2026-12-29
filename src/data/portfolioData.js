@@ -157,6 +157,38 @@ export const PROJECTS = [
           'Jadwal harian dengan status sesi & Cetak PDF, ringkasan rata-rata nilai dan kehadiran, materi terbaru, pengumuman sekolah, serta Kartu Pelajar digital.',
       },
     ],
+    schemaEntities: [
+      {
+        table: 'tahun_ajaran',
+        columns: ['id (PK)', 'nama_periode', 'semester', 'is_active'],
+        relations: '1:N kelas · 1:N jadwal_pelajaran',
+        purpose: 'Mengunci konteks tahun ajaran aktif di seluruh portal Admin, Guru, dan Siswa.',
+      },
+      {
+        table: 'users',
+        columns: ['id (PK)', 'email', 'password_hash', 'role (admin|guru|siswa)'],
+        relations: '1:1 guru · 1:1 siswa',
+        purpose: 'Autentikasi pusat dan pemisahan hak akses berbasis peran (RBAC).',
+      },
+      {
+        table: 'kelas & mapel',
+        columns: ['id (PK)', 'jenjang (X|XI|XII)', 'wali_kelas_id (FK)', 'tahun_ajaran_id (FK)'],
+        relations: '1:N siswa · 1:N penugasan_guru',
+        purpose: 'Menyusun struktur 36 rombel, mata pelajaran, dan distribusi siswa per jenjang.',
+      },
+      {
+        table: 'jadwal_pelajaran',
+        columns: ['id (PK)', 'kelas_id (FK)', 'guru_id (FK)', 'mapel_id (FK)', 'hari', 'jam_mulai'],
+        relations: '1:N presensi · 1:N materi_ajar',
+        purpose: 'Menghubungkan sesi mengajar guru dengan jadwal harian serta ekspor PDF siswa.',
+      },
+      {
+        table: 'presensi & nilai',
+        columns: ['id (PK)', 'siswa_id (FK)', 'jadwal_id (FK)', 'status_hadir', 'skor_nilai'],
+        relations: 'N:1 siswa · N:1 jadwal_pelajaran',
+        purpose: 'Menyimpan input cepat presensi dan penilaian guru untuk rekap otomatis siswa.',
+      },
+    ],
     problem:
       'Operasional akademik sekolah melibatkan tiga aktor utama: Admin sekolah, Guru atau Wali Kelas, dan Siswa yang datanya sering terpisah di berbagai berkas. SIAKAD SMAN 3 Lamongan menyatukan seluruh alur akademik berdasarkan tahun ajaran dengan hak akses terpisah untuk setiap peran.',
     architecture:
@@ -221,6 +253,38 @@ export const PROJECTS = [
           'Telusuri ketersediaan peralatan sekolah, kirim permintaan pinjam sesuai kuota aktif, dan pantau status persetujuan hingga pengembalian.',
       },
     ],
+    schemaEntities: [
+      {
+        table: 'users',
+        columns: ['id (PK)', 'nama', 'role (admin|guru|siswa)', 'max_kuota (3)'],
+        relations: '1:N peminjaman · 1:N log_aktivitas',
+        purpose: 'Memisahkan hak akses Admin Sarpras, Guru, dan Siswa serta batas 3 slot pinjam aktif.',
+      },
+      {
+        table: 'kategori_barang',
+        columns: ['id (PK)', 'kode_kategori', 'nama_kategori'],
+        relations: '1:N inventaris_barang',
+        purpose: 'Mengelompokkan peralatan sekolah seperti kamera DSLR, proyektor, laptop, dan printer.',
+      },
+      {
+        table: 'inventaris_barang',
+        columns: ['id (PK)', 'kategori_id (FK)', 'nama_barang', 'stok_tersedia', 'kondisi'],
+        relations: 'N:1 kategori_barang · 1:N peminjaman',
+        purpose: 'Menjaga ketersediaan stok barang secara real-time saat pengajuan diverifikasi.',
+      },
+      {
+        table: 'peminjaman',
+        columns: ['id (PK)', 'user_id (FK)', 'barang_id (FK)', 'status_transaksi', 'tgl_kembali'],
+        relations: 'N:1 users · 1:N log_aktivitas',
+        purpose: 'Mengatur siklus status Menunggu, Disetujui, Dipinjam, Dikembalikan, hingga Terlambat.',
+      },
+      {
+        table: 'log_aktivitas',
+        columns: ['id (PK)', 'peminjaman_id (FK)', 'aktor_id (FK)', 'aksi', 'created_at'],
+        relations: 'N:1 peminjaman',
+        purpose: 'Mencatat jejak audit persetujuan dan pengembalian barang secara transparan.',
+      },
+    ],
     problem:
       'Peminjaman peralatan sekolah seperti kamera DSLR, proyektor, laptop, dan printer yang dicatat secara manual menyulitkan pemantauan ketersediaan barang, verifikasi persetujuan, serta pelacakan keterlambatan pengembalian. Sistem ini mendigitalisasi seluruh alur peminjaman dan audit inventaris.',
     architecture:
@@ -278,6 +342,38 @@ export const PROJECTS = [
         role: 'Pengurus (Admin CMS)',
         summary:
           'Kelola publikasi kegiatan per divisi, unggah foto galeri, perbarui struktur anggota, kelola pesan masuk, pengaturan logo/web, dan pencarian cepat Ctrl+K.',
+      },
+    ],
+    schemaEntities: [
+      {
+        table: 'pengaturan_web',
+        columns: ['id (PK)', 'nama_org', 'logo_path', 'koordinat_base', 'sejarah'],
+        relations: 'Beranda & Profil Publik',
+        purpose: 'Memungkinkan pengurus mengubah profil, logo, dan info sekretariat tanpa menyentuh kode.',
+      },
+      {
+        table: 'kegiatan',
+        columns: ['id (PK)', 'divisi', 'judul', 'tanggal', 'status_publikasi'],
+        relations: '1:N galeri_foto',
+        purpose: 'Menyimpan program Pendakian, Panjat, DIKSAR, Konservasi, dan Sosial dengan filter kategori.',
+      },
+      {
+        table: 'galeri_foto',
+        columns: ['id (PK)', 'kegiatan_id (FK)', 'kategori', 'image_path', 'caption'],
+        relations: 'N:1 kegiatan',
+        purpose: 'Mengelola arsip foto ekspedisi alam bebas yang dapat dicari dan disaring pengunjung.',
+      },
+      {
+        table: 'anggota',
+        columns: ['id (PK)', 'nama', 'jabatan', 'divisi', 'kelas', 'status_aktif'],
+        relations: 'Direktori Struktur Organisasi',
+        purpose: 'Menampilkan pembina, pengurus inti, dan anggota aktif dengan pencarian cepat.',
+      },
+      {
+        table: 'pesan_pendaftaran',
+        columns: ['id (PK)', 'nama', 'kontak', 'tipe (daftar|pesan)', 'dibaca'],
+        relations: 'Inbox Admin CMS',
+        purpose: 'Menampung formulir pendaftaran calon anggota baru dan pesan langsung ke pengurus.',
       },
     ],
     problem:
@@ -357,6 +453,38 @@ export const PROJECTS = [
         role: 'Pengurus Kelas (Admin)',
         summary:
           'Dasbor ringkasan operasional, pintasan pengelolaan (Mahasiswa, Jadwal, Piket, Galeri, Profil Kelas), serta tabel pengumuman dan dokumentasi terbaru.',
+      },
+    ],
+    schemaEntities: [
+      {
+        table: 'mahasiswa',
+        columns: ['id (PK)', 'nim', 'nama', 'peran_kelas', 'foto_path'],
+        relations: '1:N jadwal_piket',
+        purpose: 'Sumber data direktori anggota kelas TI dengan pencarian nama/NIM dan mode Kartu/Tabel.',
+      },
+      {
+        table: 'jadwal_kuliah',
+        columns: ['id (PK)', 'hari', 'mata_kuliah', 'dosen', 'ruang', 'jam'],
+        relations: 'Agenda Beranda & Cetak Jadwal',
+        purpose: 'Menyajikan jadwal mata kuliah mingguan sekaligus kartu agenda harian otomatis.',
+      },
+      {
+        table: 'jadwal_piket',
+        columns: ['id (PK)', 'hari', 'lokasi (kelas|lab)', 'mahasiswa_id (FK)', 'sop_checklist'],
+        relations: 'N:1 mahasiswa',
+        purpose: 'Mengatur pembagian regu piket harian kelas & lab lengkap dengan 4 poin SOP.',
+      },
+      {
+        table: 'pengumuman',
+        columns: ['id (PK)', 'kategori', 'judul', 'isi', 'tanggal_post'],
+        relations: 'Mading Digital Publik',
+        purpose: 'Publikasi resmi kelas berkategori (Akademik, Tugas, Kas, Kegiatan, Informasi).',
+      },
+      {
+        table: 'galeri_kelas',
+        columns: ['id (PK)', 'kategori', 'judul', 'image_path', 'created_at'],
+        relations: 'Arsip Momen Kelas',
+        purpose: 'Menyimpan dokumentasi perkuliahan, karya proyek, dan prestasi angkatan.',
       },
     ],
     problem:

@@ -9,6 +9,8 @@ import {
   useSpring,
   useTransform,
 } from 'framer-motion';
+import { useTheme } from '../context/useTheme';
+import { TechIcon } from './TechIcons';
 
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
 
@@ -110,12 +112,13 @@ export function CountUpStat({ value, padZero = false, duration = 0.65 }) {
 }
 
 /**
- * High-contrast inverted dual-track horizontal typographic ribbon driven strictly by scroll (MOTION 3).
- * Primary row glides left and optional secondary row glides right on scroll.
- * Zero endless loops or timers: stops the instant scrolling stops and freezes under reduced motion.
+ * Clean, borderless horizontal tool-logo showcase driven strictly by scroll (MOTION 3).
+ * Renders authentic official brand logos with crisp tool labels on a quiet editorial band
+ * with soft left/right edge fade masks. Stops immediately when scrolling stops.
  */
-export function ScrollKineticRibbon({ items = [], secondaryItems = [] }) {
+export function ScrollKineticRibbon({ tools = [], onSelectTool }) {
   const prefersReducedMotion = useReducedMotion();
+  const { theme } = useTheme();
   const trackRef = useRef(null);
 
   const { scrollYProgress } = useScroll({
@@ -129,59 +132,68 @@ export function ScrollKineticRibbon({ items = [], secondaryItems = [] }) {
     restDelta: 0.001,
   });
 
-  const xPrimary = useTransform(smoothProgress, [0, 1], ['2%', '-24%']);
-  const xSecondary = useTransform(smoothProgress, [0, 1], ['-18%', '4%']);
+  const x = useTransform(smoothProgress, [0, 1], ['0%', '-34%']);
+
+  const renderToolItem = (tool, key, isDuplicate = false) => {
+    const itemClass =
+      'group inline-flex items-center gap-3 min-h-[44px] px-1 py-1.5 rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-150 shrink-0';
+
+    const content = (
+      <>
+        <TechIcon
+          name={tool.icon}
+          colored
+          theme={theme}
+          className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 opacity-90 group-hover:opacity-100 group-hover:scale-110 transition-all duration-150"
+        />
+        <span className="font-display text-sm sm:text-base font-semibold tracking-tight whitespace-nowrap">
+          {tool.name}
+        </span>
+      </>
+    );
+
+    if (onSelectTool) {
+      return (
+        <button
+          key={key}
+          type="button"
+          tabIndex={isDuplicate ? -1 : undefined}
+          aria-hidden={isDuplicate ? 'true' : undefined}
+          aria-label={isDuplicate ? undefined : `Lihat proyek yang menggunakan ${tool.name}`}
+          onClick={() => onSelectTool(tool.name)}
+          className={itemClass}
+        >
+          {content}
+        </button>
+      );
+    }
+
+    return (
+      <div
+        key={key}
+        aria-hidden={isDuplicate ? 'true' : undefined}
+        className={itemClass}
+      >
+        {content}
+      </div>
+    );
+  };
 
   return (
     <div
       ref={trackRef}
-      aria-label="Daftar teknologi dan bidang sistem utama"
-      className="relative overflow-x-clip border-y border-[var(--border-invert)] bg-[var(--surface-invert)] text-[var(--ink-on-invert)] py-4 sm:py-5 select-none transition-colors duration-200 space-y-2.5 sm:space-y-3"
+      aria-label="Logo teknologi dan perangkat yang dikuasai"
+      className="relative overflow-x-clip border-y border-[var(--border-subtle)] bg-[var(--surface-ground)] py-6 sm:py-8 select-none transition-colors duration-200"
     >
-      <motion.div
-        style={prefersReducedMotion ? undefined : { x: xPrimary }}
-        className="flex items-center gap-6 sm:gap-9 whitespace-nowrap px-4 sm:px-8 will-change-transform"
-      >
-        {items.map((item, idx) => (
-          <div key={`${item}-${idx}`} className="inline-flex items-center gap-6 sm:gap-9 shrink-0">
-            <span
-              style={idx % 3 === 1 ? { fontFamily: 'var(--font-serif)' } : undefined}
-              className={
-                idx % 3 === 1
-                  ? 'italic text-2xl sm:text-3xl font-normal tracking-normal text-[var(--ink-on-invert)]'
-                  : 'font-display text-lg sm:text-2xl font-bold tracking-tight text-[var(--ink-on-invert)]'
-              }
-            >
-              {item}
-            </span>
-            <span
-              aria-hidden="true"
-              className="font-mono text-xs font-semibold text-[var(--accent-on-invert)]"
-            >
-              /
-            </span>
-          </div>
-        ))}
-      </motion.div>
-
-      {secondaryItems.length > 0 && (
+      <div className="ribbon-edge-mask">
         <motion.div
-          style={prefersReducedMotion ? undefined : { x: xSecondary }}
-          className="flex items-center gap-5 sm:gap-8 whitespace-nowrap px-4 sm:px-8 will-change-transform"
+          style={prefersReducedMotion ? undefined : { x }}
+          className="flex items-center gap-8 sm:gap-12 whitespace-nowrap px-4 sm:px-8 will-change-transform"
         >
-          {secondaryItems.map((item, idx) => (
-            <div key={`sec-${item}-${idx}`} className="inline-flex items-center gap-5 sm:gap-8 shrink-0">
-              <span className="font-mono text-xs sm:text-sm font-medium text-[var(--ink-on-invert-secondary)] tracking-tight">
-                {item}
-              </span>
-              <span
-                aria-hidden="true"
-                className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--accent-on-invert)] opacity-80"
-              />
-            </div>
-          ))}
+          {tools.map((tool, idx) => renderToolItem(tool, `logo-${tool.icon}-${idx}`, false))}
+          {tools.map((tool, idx) => renderToolItem(tool, `logo-dup-${tool.icon}-${idx}`, true))}
         </motion.div>
-      )}
+      </div>
     </div>
   );
 }
@@ -318,33 +330,56 @@ export function SpotlightCard({
   children,
   className = '',
   spotlightColor = 'var(--spotlight-tint)',
+  tilt = false,
   ...rest
 }) {
   const prefersReducedMotion = useReducedMotion();
   const [isHovered, setIsHovered] = useState(false);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
+  const rawRotateX = useMotionValue(0);
+  const rawRotateY = useMotionValue(0);
+
+  const rotateX = useSpring(rawRotateX, { stiffness: 220, damping: 24, mass: 0.55 });
+  const rotateY = useSpring(rawRotateY, { stiffness: 220, damping: 24, mass: 0.55 });
 
   const background = useMotionTemplate`radial-gradient(400px circle at ${mouseX}px ${mouseY}px, ${spotlightColor}, transparent 72%)`;
 
   const handlePointerMove = (e) => {
     if (prefersReducedMotion || e.pointerType !== 'mouse') return;
     const rect = e.currentTarget.getBoundingClientRect();
-    mouseX.set(e.clientX - rect.left);
-    mouseY.set(e.clientY - rect.top);
+    const localX = e.clientX - rect.left;
+    const localY = e.clientY - rect.top;
+    mouseX.set(localX);
+    mouseY.set(localY);
+    if (tilt) {
+      const xPct = localX / rect.width - 0.5;
+      const yPct = localY / rect.height - 0.5;
+      rawRotateX.set(-yPct * 5);
+      rawRotateY.set(xPct * 5);
+    }
     if (!isHovered) setIsHovered(true);
   };
 
   const handlePointerLeave = () => {
     setIsHovered(false);
+    if (tilt) {
+      rawRotateX.set(0);
+      rawRotateY.set(0);
+    }
   };
 
-  const Component = as;
+  const MotionTag = motion[as] || motion.div;
 
   return (
-    <Component
+    <MotionTag
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
+      style={
+        tilt && !prefersReducedMotion
+          ? { rotateX, rotateY, transformPerspective: 1100 }
+          : undefined
+      }
       className={`relative ${className}`}
       {...rest}
     >
@@ -358,7 +393,7 @@ export function SpotlightCard({
         />
       )}
       {children}
-    </Component>
+    </MotionTag>
   );
 }
 
@@ -409,6 +444,119 @@ export function TiltFrame({ children, className = '', maxTilt = 4 }) {
         {children}
       </motion.div>
     </div>
+  );
+}
+
+/**
+ * Word-by-word scroll illumination for editorial lead statements (Mobile & Desktop).
+ * Each word transitions smoothly from muted opacity to full ink as the paragraph scrolls through view.
+ */
+function IlluminatedWord({ word, range, progress }) {
+  const opacity = useTransform(progress, range, [0.24, 1]);
+  return (
+    <motion.span style={{ opacity }} className="inline-block mr-[0.26em]">
+      {word}
+    </motion.span>
+  );
+}
+
+export function ScrollIlluminatedText({ text, className = '' }) {
+  const prefersReducedMotion = useReducedMotion();
+  const containerRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start 88%', 'end 48%'],
+  });
+
+  if (prefersReducedMotion) {
+    return <span className={className}>{text}</span>;
+  }
+
+  const words = String(text || '').split(/\s+/).filter(Boolean);
+
+  return (
+    <span ref={containerRef} className={`inline ${className}`}>
+      {words.map((word, idx) => {
+        const start = idx / words.length;
+        const end = Math.min(1, start + 1 / words.length);
+        return (
+          <IlluminatedWord
+            key={`${word}-${idx}`}
+            word={word}
+            range={[start, end]}
+            progress={scrollYProgress}
+          />
+        );
+      })}
+    </span>
+  );
+}
+
+const SCRAMBLE_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+
+/**
+ * Crisp one-shot mechanical character decode on hover/focus (~260ms, zero loops).
+ * Preserves the exact readable text for screen readers and disables under prefers-reduced-motion.
+ */
+export function ScrambleText({ text, className = '' }) {
+  const prefersReducedMotion = useReducedMotion();
+  const [rendered, setRendered] = useState(text);
+  const rafRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const triggerDecode = () => {
+    if (prefersReducedMotion) return;
+    if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+
+    const target = String(text || '');
+    const durationMs = 260;
+    const startTime = performance.now();
+
+    const step = (now) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / durationMs);
+      const lockedCount = Math.floor(progress * target.length);
+
+      let nextStr = '';
+      for (let i = 0; i < target.length; i += 1) {
+        const ch = target[i];
+        if (ch === ' ' || ch === '.' || i < lockedCount) {
+          nextStr += ch;
+        } else {
+          const glyphIdx = Math.floor(
+            ((now / 28) + i * 7) % SCRAMBLE_GLYPHS.length
+          );
+          nextStr += SCRAMBLE_GLYPHS[glyphIdx];
+        }
+      }
+
+      setRendered(nextStr);
+
+      if (progress < 1) {
+        rafRef.current = window.requestAnimationFrame(step);
+      } else {
+        setRendered(target);
+        rafRef.current = 0;
+      }
+    };
+
+    rafRef.current = window.requestAnimationFrame(step);
+  };
+
+  return (
+    <span
+      onMouseEnter={triggerDecode}
+      onFocus={triggerDecode}
+      className={className}
+    >
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">{prefersReducedMotion ? text : rendered}</span>
+    </span>
   );
 }
 

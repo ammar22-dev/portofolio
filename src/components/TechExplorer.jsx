@@ -9,7 +9,10 @@ import {
   X,
 } from 'lucide-react';
 import { useSmoothScroll } from '../context/useSmoothScroll';
+import { useTheme } from '../context/useTheme';
 import { PROCESS_STEPS, PROJECTS, TECH_STACK } from '../data/portfolioData';
+import { GsapStaggerGroup } from './GsapEffects';
+import { SpotlightCard } from './MotionPrimitives';
 import { ProgressiveImage } from './ProgressiveImage';
 import { TechIcon } from './TechIcons';
 
@@ -78,6 +81,7 @@ function InspectorBody({
               <button
                 key={project.id}
                 type="button"
+                data-cursor="Buka Studi Kasus ↗"
                 onClick={() => onSelectProject?.(project)}
                 className="group w-full text-left p-2.5 rounded-xl bg-[var(--surface-band)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] active:scale-[0.99] transition-all duration-150 flex items-center gap-3"
               >
@@ -149,14 +153,24 @@ function InspectorBody({
  * Desktop (lg+): 2-column matrix + sticky live inspector.
  * Mobile & Tablet (< lg): quick summary bar + slide-up bottom sheet on tool tap so proof is immediately visible.
  */
-export function TechExplorer({ onOpenProject, defaultTool = 'PHP' }) {
+export function TechExplorer({ onOpenProject, defaultTool = 'PHP', selectedToolRequest }) {
   const prefersReducedMotion = useReducedMotion();
   const { stop, start } = useSmoothScroll();
-  const [selectedName, setSelectedName] = useState(defaultTool);
+  const { theme } = useTheme();
+  const [selectedName, setSelectedName] = useState(
+    selectedToolRequest?.name || defaultTool
+  );
+  const [syncedSeq, setSyncedSeq] = useState(selectedToolRequest?.seq || 0);
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const sheetRef = useRef(null);
   const sheetCloseRef = useRef(null);
+
+  if (selectedToolRequest && selectedToolRequest.seq !== syncedSeq) {
+    setSyncedSeq(selectedToolRequest.seq);
+    setSelectedName(selectedToolRequest.name);
+    setCategoryFilter('all');
+  }
 
   const visibleGroups = useMemo(() => {
     if (categoryFilter === 'all') return TECH_STACK;
@@ -384,27 +398,32 @@ export function TechExplorer({ onOpenProject, defaultTool = 'PHP' }) {
         </p>
       </div>
 
-      {/* 2-Column Interactive Workbench */}
+      {/* 2-Column Scannable 1-Screen Workbench */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-        {/* Left (7 cols): Tactile Tool Selector Matrix */}
-        <div className="lg:col-span-7 space-y-6 min-w-0">
+        {/* Left (7 cols): Clean Compact Tool Chip Groups */}
+        <div className="lg:col-span-7 space-y-5 min-w-0">
           {visibleGroups.map((group) => (
-            <div key={group.id} className="space-y-3">
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border-subtle)]">
+            <div key={group.id} className="space-y-2.5">
+              <div className="flex items-baseline justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs text-[var(--accent-text)] font-medium">
+                  <span className="font-mono text-[11px] text-[var(--accent-text)] font-semibold">
                     {group.code}
                   </span>
-                  <h3 className="font-display text-base font-semibold text-[var(--ink-primary)]">
+                  <h3 className="font-display text-sm font-bold text-[var(--ink-primary)]">
                     {group.category}
                   </h3>
                 </div>
-                <span className="font-mono text-xs text-[var(--ink-muted)]">
-                  {group.items.length} perangkat
+                <span className="font-mono text-[11px] text-[var(--ink-muted)]">
+                  {group.items.length} tools
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <GsapStaggerGroup
+                y={14}
+                stagger={0.04}
+                ease="back.out(1.2)"
+                className="flex flex-wrap gap-2"
+              >
                 {group.items.map((tech) => {
                   const isActive = activeTool.name === tech.name;
                   const projectCount = getProjectsForTool(tech.name).length;
@@ -415,56 +434,47 @@ export function TechExplorer({ onOpenProject, defaultTool = 'PHP' }) {
                       type="button"
                       aria-pressed={isActive}
                       onClick={() => handleSelectTool(tech.name)}
-                      className={`group text-left min-h-[56px] px-3.5 py-3 rounded-xl border transition-all duration-150 flex items-center justify-between gap-3 active:scale-[0.99] ${
+                      className={`group inline-flex items-center gap-2.5 min-h-[46px] px-3.5 py-2 rounded-xl border transition-all duration-150 active:scale-[0.98] ${
                         isActive
-                          ? 'bg-[var(--surface-card)] border-[var(--accent-primary)] ring-1 ring-[var(--accent-primary)] editorial-card'
-                          : 'bg-[var(--surface-card)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)]'
+                          ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)] font-semibold'
+                          : 'bg-[var(--surface-card)] text-[var(--ink-primary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)]'
                       }`}
                     >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div
-                          className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
+                      <TechIcon
+                        name={tech.icon}
+                        colored={!isActive}
+                        theme={theme}
+                        className={`w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-110 ${
+                          isActive
+                            ? 'text-[var(--accent-on-primary)]'
+                            : ''
+                        }`}
+                      />
+                      <span className="text-sm leading-none whitespace-nowrap">
+                        {tech.name}
+                      </span>
+                      {projectCount > 0 && (
+                        <span
+                          className={`font-mono text-[11px] leading-none px-1.5 py-0.5 rounded ${
                             isActive
-                              ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)]'
-                              : 'bg-[var(--surface-band)] text-[var(--ink-secondary)] border-[var(--border-subtle)] group-hover:text-[var(--ink-primary)]'
+                              ? 'bg-[var(--accent-on-primary)]/15 text-[var(--accent-on-primary)]'
+                              : 'bg-[var(--surface-band)] text-[var(--ink-muted)]'
                           }`}
                         >
-                          <TechIcon name={tech.icon} className="w-4 h-4" />
-                        </div>
-                        <div className="min-w-0">
-                          <p
-                            className={`text-sm font-semibold leading-tight truncate ${
-                              isActive ? 'text-[var(--accent-text)]' : 'text-[var(--ink-primary)]'
-                            }`}
-                          >
-                            {tech.name}
-                          </p>
-                          <p className="mt-0.5 text-xs text-[var(--ink-muted)] truncate">
-                            {tech.role}
-                          </p>
-                        </div>
-                      </div>
-
-                      <span
-                        className={`font-mono text-[11px] px-2 py-0.5 rounded-md border shrink-0 ${
-                          isActive
-                            ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent-primary)]/40 font-semibold'
-                            : 'bg-[var(--surface-band)] text-[var(--ink-muted)] border-[var(--border-subtle)]'
-                        }`}
-                      >
-                        {projectCount > 0 ? `${projectCount} proyek` : 'Alur'}
-                      </span>
+                          {projectCount}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
-              </div>
+              </GsapStaggerGroup>
             </div>
           ))}
         </div>
 
         {/* Right (5 cols, Desktop lg+): Sticky Live Proof Inspector */}
         <div className="hidden lg:block lg:col-span-5 lg:sticky lg:top-28 min-w-0">
-          <div className="rounded-2xl bg-[var(--surface-card)] border border-[var(--border-subtle)] editorial-card overflow-hidden">
+          <SpotlightCard className="rounded-2xl bg-[var(--surface-card)] border border-[var(--border-subtle)] editorial-card overflow-hidden">
             {/* Inspector Header */}
             <div className="px-5 py-4 bg-[var(--surface-band)] border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
               <span className="font-mono text-xs text-[var(--accent-text)] font-semibold">
@@ -493,7 +503,7 @@ export function TechExplorer({ onOpenProject, defaultTool = 'PHP' }) {
                 </motion.div>
               </AnimatePresence>
             </div>
-          </div>
+          </SpotlightCard>
         </div>
       </div>
 

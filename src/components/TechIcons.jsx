@@ -1,138 +1,151 @@
+import { useId } from 'react';
+import {
+  siCss,
+  siFigma,
+  siGit,
+  siGithub,
+  siHtml5,
+  siJavascript,
+  siLaravel,
+  siMysql,
+  siNodedotjs,
+  siPhp,
+  siReact,
+  siTailwindcss,
+} from 'simple-icons';
+
+const SIMPLE_ICON_MAP = {
+  html: siHtml5,
+  css: siCss,
+  javascript: siJavascript,
+  react: siReact,
+  tailwind: siTailwindcss,
+  nodejs: siNodedotjs,
+  php: siPhp,
+  laravel: siLaravel,
+  mysql: siMysql,
+  git: siGit,
+  github: siGithub,
+  figma: siFigma,
+};
+
+// Authentic brand colors calibrated for clean legibility on both Dark and Light surfaces
+const BRAND_COLORS = {
+  html: { dark: '#E34F26', light: '#E34F26' },
+  css: { dark: '#9B72F2', light: '#663399' },
+  javascript: { dark: '#F7DF1E', light: '#C89B00' },
+  react: { dark: '#61DAFB', light: '#0284C7' },
+  tailwind: { dark: '#38BDF8', light: '#0891B2' },
+  nodejs: { dark: '#68B857', light: '#44883E' },
+  php: { dark: '#99A0E0', light: '#5F64A0' },
+  laravel: { dark: '#FF3B30', light: '#E02418' },
+  mysql: { dark: '#5FA8D3', light: '#00618A' },
+  git: { dark: '#F05032', light: '#DE3F22' },
+  github: { dark: 'currentColor', light: 'currentColor' },
+  vscode: { dark: '#38A8FF', light: '#007ACC' },
+  antigravity: { dark: '#4285F4', light: '#4285F4' },
+  figma: { dark: '#F24E1E', light: '#F24E1E' },
+};
+
+const ANTIGRAVITY_PATH =
+  'M12 2.4C10.1 2.4 8.65 3.85 7.45 6.45C5.6 10.45 3.95 14.3 2.55 18.25C1.9 20.05 3.25 21.6 5.05 21.35C6.6 21.15 7.7 19.75 8.85 17.9C10.05 15.95 11.0 13.7 12 13.7C13.0 13.7 13.95 15.95 15.15 17.9C16.3 19.75 17.4 21.15 18.95 21.35C20.75 21.6 22.1 20.05 21.45 18.25C20.05 14.3 18.4 10.45 16.55 6.45C15.35 3.85 13.9 2.4 12 2.4Z';
+
 /**
- * Monochrome vector brand icons for each technology in the stack,
- * harmonized with the dual-theme editorial palette via currentColor.
+ * Official vector brand icons powered by simple-icons + crisp vectors for VS Code & Google Antigravity IDE.
+ * Supports monochrome (currentColor) for UI badges and authentic brand colors (`colored`) for logo strips.
  */
-export function TechIcon({ name, className = 'w-4 h-4' }) {
-  switch (name) {
-    case 'html':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path d="M4 3L5.6 19.2L12 21L18.4 19.2L20 3H4Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-          <path d="M8 7.5H16L15.6 11.5H9.2L9.5 14.5L12 15.2L14.5 14.5L14.7 12.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'css':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path d="M4 3L5.6 19.2L12 21L18.4 19.2L20 3H4Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-          <path d="M8 7.5H16L15.4 15L12 16L8.6 15L8.4 12.8M9 11.2H15.6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'javascript':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M11 10.5V16C11 17.1 10.2 17.5 9.2 17.5C8.5 17.5 8 17.2 7.7 16.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          <path d="M16.8 11.3C16.4 10.7 15.7 10.4 15 10.4C14 10.4 13.4 11 13.4 11.8C13.4 12.7 14.1 13.1 15.2 13.5C16.3 13.9 17 14.4 17 15.5C17 16.7 16.1 17.5 14.8 17.5C13.8 17.5 13 17 12.6 16.3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        </svg>
-      );
-    case 'react':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <circle cx="12" cy="12" r="2" fill="currentColor" />
-          <ellipse cx="12" cy="12" rx="9" ry="3.6" stroke="currentColor" strokeWidth="1.5" />
-          <ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)" stroke="currentColor" strokeWidth="1.5" />
-          <ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)" stroke="currentColor" strokeWidth="1.5" />
-        </svg>
-      );
-    case 'tailwind':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path
-            d="M6.5 10.5C7.3 7.5 9.2 6 12 6C15.5 6 16.2 8.4 18 8.8C19.2 9.1 20.2 8.6 21 7.6C20.2 10.6 18.3 12.1 15.5 12.1C12 12.1 11.3 9.7 9.5 9.3C8.3 9 7.3 9.5 6.5 10.5Z"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M3 16.4C3.8 13.4 5.7 11.9 8.5 11.9C12 11.9 12.7 14.3 14.5 14.7C15.7 15 16.7 14.5 17.5 13.5C16.7 16.5 14.8 18 12 18C8.5 18 7.8 15.6 6 15.2C4.8 14.9 3.8 15.4 3 16.4Z"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinejoin="round"
-          />
-        </svg>
-      );
-    case 'nodejs':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path d="M12 2.5L20 7.2V16.8L12 21.5L4 16.8V7.2L12 2.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-          <path d="M9.2 14.8V9.2L14.8 14.8V9.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'php':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <ellipse cx="12" cy="12" rx="9.5" ry="6" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M6.8 14.2V9.8H8.6C9.5 9.8 10 10.3 10 11.1C10 11.9 9.5 12.4 8.6 12.4H6.8M11.6 9.8V14.2M11.6 11.8H14M14 9.8V14.2M15.8 14.2V9.8H17.5C18.3 9.8 18.8 10.3 18.8 11.1C18.8 11.9 18.3 12.4 17.5 12.4H15.8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'laravel':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path d="M3.5 6.5L7.5 4.2L11.5 6.5V14.5L15.5 12.2L19.5 14.5V18.2L11.5 21L3.5 16.5V6.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-          <path d="M3.5 6.5L7.5 8.8L11.5 6.5M7.5 8.8V16.8L11.5 14.5M15.5 12.2V16.2L11.5 18.5" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'mysql':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <ellipse cx="12" cy="6" rx="7.5" ry="3" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M4.5 6V18C4.5 19.66 7.86 21 12 21C16.14 21 19.5 19.66 19.5 18V6" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M4.5 12C4.5 13.66 7.86 15 12 15C16.14 15 19.5 13.66 19.5 12" stroke="currentColor" strokeWidth="1.6" />
-        </svg>
-      );
-    case 'git':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <rect x="4.5" y="4.5" width="15" height="15" rx="2" transform="rotate(45 12 12)" stroke="currentColor" strokeWidth="1.5" />
-          <circle cx="12" cy="8.5" r="1.3" fill="currentColor" />
-          <circle cx="12" cy="15.5" r="1.3" fill="currentColor" />
-          <circle cx="15.5" cy="12" r="1.3" fill="currentColor" />
-          <path d="M12 9.8V14.2M12.9 9.4L14.6 11.1" stroke="currentColor" strokeWidth="1.5" />
-        </svg>
-      );
-    case 'github':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path
-            d="M9 19C4.5 20.3 4.5 16.5 3 16M15 21V17.5C15 16.5 15.1 16.1 14.5 15.5C17.3 15.2 20 14.1 20 9.5C20 8.2 19.5 7 18.7 6.1C19.1 5.1 19 3.9 18.6 3C18.6 3 17.5 2.7 15.1 4.3C13.1 3.8 10.9 3.8 8.9 4.3C6.5 2.7 5.4 3 5.4 3C5 3.9 4.9 5.1 5.3 6.1C4.5 7 4 8.2 4 9.5C4 14.1 6.7 15.2 9.5 15.5C8.9 16.1 8.9 16.7 9 17.5V21"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      );
-    case 'vscode':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path d="M16.5 3.5L20 5.3V18.7L16.5 20.5L8.2 13.8L4.8 16.4L3.5 15.5V8.5L4.8 7.6L8.2 10.2L16.5 3.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-          <path d="M16.5 3.5V20.5" stroke="currentColor" strokeWidth="1.4" />
-        </svg>
-      );
-    case 'antigravity':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path d="M5.5 19L12 4.5L18.5 19" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M8.4 13.8C10.5 12.6 13.5 12.6 15.6 13.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          <circle cx="12" cy="9.2" r="1.1" fill="currentColor" />
-        </svg>
-      );
-    case 'figma':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path d="M9.5 3.5H12V9H9.5C8 9 6.8 7.8 6.8 6.25C6.8 4.7 8 3.5 9.5 3.5Z" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M12 3.5H14.5C16 3.5 17.2 4.7 17.2 6.25C17.2 7.8 16 9 14.5 9H12V3.5Z" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M9.5 9H12V14.5H9.5C8 14.5 6.8 13.3 6.8 11.75C6.8 10.2 8 9 9.5 9Z" stroke="currentColor" strokeWidth="1.5" />
-          <circle cx="14.6" cy="11.75" r="2.75" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M9.5 14.5H12V17.25C12 18.8 10.8 20 9.25 20C7.7 20 6.8 18.8 6.8 17.25C6.8 15.7 8 14.5 9.5 14.5Z" stroke="currentColor" strokeWidth="1.5" />
-        </svg>
-      );
-    default:
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" strokeWidth="1.6" />
-        </svg>
-      );
+export function TechIcon({ name, className = 'w-4 h-4', colored = false, theme = 'dark' }) {
+  const uid = useId().replace(/:/g, '');
+  const brandFill = colored
+    ? BRAND_COLORS[name]?.[theme === 'light' ? 'light' : 'dark'] || 'currentColor'
+    : 'currentColor';
+
+  if (name === 'figma' && colored) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+        <path d="M8.5 2H12V8.5H8.5C6.705 8.5 5.25 7.045 5.25 5.25C5.25 3.455 6.705 2 8.5 2Z" fill="#F24E1E" />
+        <path d="M12 2H15.5C17.295 2 18.75 3.455 18.75 5.25C18.75 7.045 17.295 8.5 15.5 8.5H12V2Z" fill="#FF7262" />
+        <path d="M12 8.5H15.5C17.295 8.5 18.75 9.955 18.75 11.75C18.75 13.545 17.295 15 15.5 15C13.705 15 12.25 13.545 12.25 11.75V8.5H12Z" fill="#1ABCFE" />
+        <path d="M8.5 8.5H12V15H8.5C6.705 15 5.25 13.545 5.25 11.75C5.25 9.955 6.705 8.5 8.5 8.5Z" fill="#A259FF" />
+        <path d="M8.5 15H12V18.25C12 20.045 10.545 21.5 8.75 21.5C6.955 21.5 5.5 20.045 5.5 18.25C5.5 16.455 6.705 15 8.5 15Z" fill="#0ACF83" />
+      </svg>
+    );
   }
+
+  const officialIcon = SIMPLE_ICON_MAP[name];
+  if (officialIcon) {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill={brandFill}
+        className={className}
+        aria-hidden="true"
+      >
+        <path d={officialIcon.path} />
+      </svg>
+    );
+  }
+
+  if (name === 'vscode') {
+    return (
+      <svg viewBox="0 0 24 24" fill={brandFill} className={className} aria-hidden="true">
+        <path d="M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zm-5.146 14.861L10.826 12l7.178-5.448v10.896z" />
+      </svg>
+    );
+  }
+
+  if (name === 'antigravity') {
+    if (!colored) {
+      return (
+        <svg viewBox="0 0 24 24" fill={brandFill} className={className} aria-hidden="true">
+          <path d={ANTIGRAVITY_PATH} />
+        </svg>
+      );
+    }
+
+    const clipId = `ag-clip-${uid}`;
+    const redId = `ag-red-${uid}`;
+    const yellowId = `ag-yellow-${uid}`;
+    const greenId = `ag-green-${uid}`;
+    const blueId = `ag-blue-${uid}`;
+
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+        <defs>
+          <clipPath id={clipId}>
+            <path d={ANTIGRAVITY_PATH} />
+          </clipPath>
+          <radialGradient id={blueId} cx="62%" cy="24%" r="62%">
+            <stop offset="0%" stopColor="#4285F4" />
+            <stop offset="100%" stopColor="#4285F4" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={redId} cx="26%" cy="46%" r="54%">
+            <stop offset="0%" stopColor="#EA4335" />
+            <stop offset="100%" stopColor="#EA4335" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={yellowId} cx="20%" cy="88%" r="52%">
+            <stop offset="0%" stopColor="#FBBC05" />
+            <stop offset="100%" stopColor="#FBBC05" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={greenId} cx="80%" cy="84%" r="56%">
+            <stop offset="0%" stopColor="#34A853" />
+            <stop offset="100%" stopColor="#34A853" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <g clipPath={`url(#${clipId})`}>
+          <rect width="24" height="24" fill="#4285F4" />
+          <rect width="24" height="24" fill={`url(#${redId})`} />
+          <rect width="24" height="24" fill={`url(#${yellowId})`} />
+          <rect width="24" height="24" fill={`url(#${greenId})`} />
+          <rect width="24" height="24" fill={`url(#${blueId})`} />
+        </g>
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <rect x="4" y="4" width="16" height="16" rx="2.5" stroke={brandFill} strokeWidth="1.8" />
+    </svg>
+  );
 }

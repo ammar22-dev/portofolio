@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import {
   Award,
   BookOpen,
@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { RouteLink } from '../context/RouterContext';
 import { EDITABLE_RECORDS, EDUCATION } from '../data/portfolioData';
+import { GsapStaggerGroup } from './GsapEffects';
 import { HairlineDraw } from './MotionPrimitives';
 import { Reveal } from './Reveal';
 import { SectionHeader } from './SectionHeader';
@@ -26,6 +27,17 @@ const RECORD_ICONS = {
 export function Education() {
   const prefersReducedMotion = useReducedMotion();
   const tabRefs = useRef([]);
+  const timelineRef = useRef(null);
+
+  const { scrollYProgress: timelineProgress } = useScroll({
+    target: timelineRef,
+    offset: ['start 80%', 'end 55%'],
+  });
+  const smoothTimelineScale = useSpring(timelineProgress, {
+    stiffness: 140,
+    damping: 26,
+    restDelta: 0.001,
+  });
 
   const visibleRecords = EDITABLE_RECORDS.filter(
     (record) => record.entries.length > 0 || record.showContactCta
@@ -100,7 +112,13 @@ export function Education() {
               <p className="text-xs font-medium text-[var(--ink-muted)] mb-2.5">
                 Fokus Mata Kuliah Utama
               </p>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2 gap-x-4 gap-y-2">
+              <GsapStaggerGroup
+                as="ul"
+                x={-14}
+                y={0}
+                stagger={0.055}
+                className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2 gap-x-4 gap-y-2"
+              >
                 {EDUCATION.coursework.map((course) => (
                   <li
                     key={course}
@@ -113,7 +131,7 @@ export function Education() {
                     <span>{course}</span>
                   </li>
                 ))}
-              </ul>
+              </GsapStaggerGroup>
             </div>
           </div>
 
@@ -169,6 +187,7 @@ export function Education() {
 
             {/* Active Panel Content (Open Surface, Less Boxy Chrome) */}
             <div
+              ref={timelineRef}
               role="tabpanel"
               id={`panel-${activeRecord.id}`}
               aria-labelledby={`tab-${activeRecord.id}`}
@@ -195,17 +214,36 @@ export function Education() {
                     </div>
 
                     {activeRecord.entries.length > 0 ? (
-                      <div className="space-y-4">
+                      <div className="relative pl-6 space-y-6">
+                        {/* Static Hairline Rail */}
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-[7px] top-2 bottom-2 w-px bg-[var(--border-subtle)]"
+                        />
+                        {/* Scroll-Drawn Editorial Progress Spine */}
+                        <motion.span
+                          aria-hidden="true"
+                          style={
+                            prefersReducedMotion
+                              ? undefined
+                              : { scaleY: smoothTimelineScale, transformOrigin: '50% 0%' }
+                          }
+                          className="absolute left-[7px] top-2 bottom-2 w-px bg-[var(--accent-primary)]"
+                        />
+
                         {activeRecord.entries.map((entry, idx) => (
-                          <div
-                            key={idx}
-                            className="pt-4 border-t border-[var(--border-subtle)] first:pt-0 first:border-t-0"
-                          >
+                          <div key={idx} className="relative">
+                            <span
+                              aria-hidden="true"
+                              className="absolute -left-6 top-1.5 w-3.5 h-3.5 rounded-full bg-[var(--surface-card)] border-2 border-[var(--accent-primary)] flex items-center justify-center"
+                            >
+                              <span className="w-1 h-1 rounded-full bg-[var(--accent-primary)]" />
+                            </span>
                             <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-2">
                               <h3 className="font-display text-base sm:text-lg font-semibold text-[var(--ink-primary)]">
                                 {entry.title}
                               </h3>
-                              <span className="font-mono text-xs text-[var(--ink-muted)] shrink-0">
+                              <span className="font-mono text-xs text-[var(--accent-text)] shrink-0">
                                 {entry.period}
                               </span>
                             </div>

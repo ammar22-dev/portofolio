@@ -15,6 +15,7 @@ export function AppWindowFrame({
   shotPosition,
   onInspect,
   inspectLabel = 'Buka Studi Kasus',
+  parallax = true,
   children,
   className = '',
 }) {
@@ -25,6 +26,7 @@ export function AppWindowFrame({
     offset: ['start end', 'end start'],
   });
   const parallaxY = useTransform(scrollYProgress, [0, 1], ['-3.5%', '3.5%']);
+  const useParallax = parallax && !prefersReducedMotion;
 
   return (
     <div
@@ -73,9 +75,9 @@ export function AppWindowFrame({
         </div>
       </div>
 
-      {/* Interactive Screenshot Stage with Scroll-Driven Micro-Parallax */}
+      {/* Interactive Screenshot Stage with Optional Scroll-Driven Micro-Parallax */}
       <CursorInspectStage label={inspectLabel} className="bg-[var(--surface-ground)]">
-        {prefersReducedMotion ? (
+        {!useParallax ? (
           children
         ) : (
           <motion.div
