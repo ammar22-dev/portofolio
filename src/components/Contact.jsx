@@ -100,7 +100,8 @@ export function Contact({ standalone = false }) {
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [deliveryStatus, setDeliveryStatus] = useState('idle'); // 'idle' | 'sent' | 'fallback'
+  const [deliveryStatus, setDeliveryStatus] = useState('idle'); // 'idle' | 'sent' | 'activation' | 'fallback'
+  const [deliveryNote, setDeliveryNote] = useState('');
   const [lastPayload, setLastPayload] = useState(null);
   const [copyStatus, setCopyStatus] = useState('idle');
   const [messageCopyStatus, setMessageCopyStatus] = useState('idle');
@@ -242,31 +243,68 @@ export function Contact({ standalone = false }) {
           signal: controller.signal,
         });
         const data = await res.json().catch(() => ({}));
-        return Boolean(res.ok && data?.success);
+        if (res.ok && data?.success) {
+          return { status: 'sent', note: '' };
+        }
+        return {
+          status: 'fallback',
+          note: data?.message || 'Layanan Web3Forms belum merespons.',
+        };
       }
+
+      // FormSubmit works best with FormData (avoids strict JSON CORS preflight)
+      const isLocalHost =
+        typeof window !== 'undefined' &&
+        ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
+
+      const formData = new FormData();
+      formData.append('name', safePayload.name);
+      formData.append('email', safePayload.email);
+      formData.append('_subject', `[Portofolio] ${safePayload.subject}`);
+      formData.append('message', safePayload.message);
+      formData.append('_template', 'table');
+      formData.append('_captcha', 'false');
+      formData.append('_honey', '');
 
       const res = await fetch(`https://formsubmit.co/ajax/${PROFILE.links.email}`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({
-          name: safePayload.name,
-          email: safePayload.email,
-          _subject: `[Portofolio] ${safePayload.subject}`,
-          message: safePayload.message,
-          _template: 'table',
-          _captcha: 'false',
-          _honey: '',
-        }),
+        body: formData,
         signal: controller.signal,
       });
 
       const data = await res.json().catch(() => ({}));
-      return Boolean(res.ok && (data?.success === 'true' || data?.success === true));
+      const serverMsg = String(data?.message || '');
+
+      if (res.ok && (data?.success === 'true' || data?.success === true)) {
+        return { status: 'sent', note: '' };
+      }
+
+      if (/activat/i.test(serverMsg)) {
+        return {
+          status: 'activation',
+          note: `FormSubmit mengirim email aktivasi 1 kali ke ${PROFILE.links.email}. Buka inbox Gmail lalu klik "Activate Form" agar pesan selanjutnya masuk otomatis.`,
+        };
+      }
+
+      if (isLocalHost) {
+        return {
+          status: 'fallback',
+          note: 'FormSubmit memblokir pengiriman dari localhost. Coba langsung di domain Vercel kamu, atau pasang VITE_WEB3FORMS_KEY (gratis di web3forms.com) agar bisa kirim langsung dari localhost maupun Vercel.',
+        };
+      }
+
+      return {
+        status: 'fallback',
+        note: serverMsg || 'Pengiriman otomatis sedang tidak tersedia, silakan gunakan tombol kirim manual di bawah.',
+      };
     } catch {
-      return false;
+      return {
+        status: 'fallback',
+        note: 'Koneksi ke server email terputus atau diblokir browser/adblocker. Silakan gunakan tombol WhatsApp, Email, atau Salin Teks di bawah.',
+      };
     } finally {
       window.clearTimeout(timeoutId);
     }
@@ -298,23 +336,27 @@ export function Contact({ standalone = false }) {
     setSending(true);
     setErrors({});
 
-    const delivered = await dispatchDirectDelivery(safePayload);
+    const result = await dispatchDirectDelivery(safePayload);
 
     setSending(false);
     setLastPayload(safePayload);
     setSubmitted(true);
     setMessageCopyStatus('idle');
     setForm(INITIAL_FORM);
+    setDeliveryStatus(result.status);
+    setDeliveryNote(result.note);
 
-    if (delivered) {
-      setDeliveryStatus('sent');
+    if (result.status === 'sent') {
       toast.success('Pesan terkirim langsung ke inbox Ammar', {
         description: `Balasan akan dikirim ke ${safePayload.email}.`,
       });
+    } else if (result.status === 'activation') {
+      toast.info('Perlu aktivasi 1 kali di Gmail', {
+        description: `Cek inbox ${PROFILE.links.email} dan klik Activate Form.`,
+      });
     } else {
-      setDeliveryStatus('fallback');
-      toast.info('Kirim otomatis belum merespons', {
-        description: 'Pesan sudah disiapkan. Pilih kirim lewat Email, WhatsApp, atau salin teks.',
+      toast.info('Kirim otomatis belum aktif', {
+        description: 'Pesan aman dan siap dikirim lewat WhatsApp, Email, atau Salin Teks.',
       });
     }
   };
@@ -322,11 +364,14 @@ export function Contact({ standalone = false }) {
   const handleRetryDirectSend = async () => {
     if (!lastPayload || sending) return;
     setSending(true);
-    const delivered = await dispatchDirectDelivery(lastPayload);
+    const result = await dispatchDirectDelivery(lastPayload);
     setSending(false);
-    if (delivered) {
-      setDeliveryStatus('sent');
+    setDeliveryStatus(result.status);
+    setDeliveryNote(result.note);
+    if (result.status === 'sent') {
       toast.success('Pesan berhasil terkirim ke inbox Ammar');
+    } else if (result.status === 'activation') {
+      toast.info('Cek email aktivasi dari FormSubmit di Gmail kamu');
     } else {
       toast.error('Masih belum dapat mengirim otomatis', {
         description: 'Gunakan tombol WhatsApp, Email, atau Salin Teks di bawah.',
@@ -619,7 +664,9 @@ export function Contact({ standalone = false }) {
                       <h3 className="font-display text-lg font-semibold text-[var(--ink-primary)]">
                         {deliveryStatus === 'sent'
                           ? 'Pesan Terkirim Langsung'
-                          : 'Pesan Siap Dikirim Manual'}
+                          : deliveryStatus === 'activation'
+                            ? 'Konfirmasi Aktivasi Form 1 Kali'
+                            : 'Pesan Siap Dikirim Manual'}
                       </h3>
                       <p className="mt-1.5 text-sm text-[var(--ink-secondary)] leading-relaxed">
                         {deliveryStatus === 'sent' ? (
@@ -628,10 +675,12 @@ export function Contact({ standalone = false }) {
                             Pesan kamu sudah masuk ke inbox <span className="font-mono text-[var(--ink-primary)]">{PROFILE.links.email}</span>. Jika butuh respons lebih cepat, kamu juga bisa lanjut lewat WhatsApp.
                           </>
                         ) : (
-                          <>
-                            Terima kasih, <span className="text-[var(--ink-primary)] font-medium">{lastPayload.name}</span>.
-                            Pengiriman otomatis sedang tidak tersedia, tapi pesanmu aman. Pilih kirim lewat Email, WhatsApp, atau salin teks di bawah.
-                          </>
+                          deliveryNote || (
+                            <>
+                              Terima kasih, <span className="text-[var(--ink-primary)] font-medium">{lastPayload.name}</span>.
+                              Pengiriman otomatis sedang tidak tersedia, tapi pesanmu aman. Pilih kirim lewat Email, WhatsApp, atau salin teks di bawah.
+                            </>
+                          )
                         )}
                       </p>
                     </div>
@@ -650,7 +699,7 @@ export function Contact({ standalone = false }) {
                   </div>
 
                   <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
-                    {deliveryStatus === 'fallback' && (
+                    {(deliveryStatus === 'fallback' || deliveryStatus === 'activation') && (
                       <button
                         type="button"
                         disabled={sending}
